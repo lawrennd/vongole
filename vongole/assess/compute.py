@@ -5,6 +5,7 @@ Extends lynguine's engine with a verified component registry (CIP-0001).
 
 from __future__ import annotations
 
+import inspect
 from typing import Any, Mapping
 
 import lynguine.assess.compute
@@ -80,6 +81,7 @@ class Compute(lynguine.assess.compute.Compute):
         )
 
     def gcf_(self, function, data):
+        """Preserve lynguine's ``gcf_`` signature; annotate restricted lookups."""
         try:
             return super().gcf_(function, data)
         except ValueError as exc:
@@ -87,10 +89,21 @@ class Compute(lynguine.assess.compute.Compute):
                 raise self._restricted_lookup_error(function, exc) from exc
             raise
 
-    def gca_(self, function, **kwargs):
+    def gca_(self, *args, **kwargs):
+        """Forward to lynguine ``gca_``; annotate restricted lookups.
+
+        Parameter list is bound to the installed lynguine engine via
+        ``__signature__`` so referia/vongole stay aligned across lynguine
+        versions (e.g. with or without ``on_error``).
+        """
         try:
-            return super().gca_(function, **kwargs)
+            return super().gca_(*args, **kwargs)
         except ValueError as exc:
             if self._compute_profile == PROFILE_RESTRICTED:
+                function = args[0] if args else kwargs.get("function", "<unknown>")
                 raise self._restricted_lookup_error(function, exc) from exc
             raise
+
+
+# Keep inspect.signature(Compute.gca_) identical to the installed lynguine engine.
+Compute.gca_.__signature__ = inspect.signature(lynguine.assess.compute.Compute.gca_)

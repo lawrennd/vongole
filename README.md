@@ -8,15 +8,15 @@ Design source of truth: [lynguine CIP-0007](https://github.com/lawrennd/lynguine
 
 ## Status
 
-Alpha (`0.1.0a2`). CIP-0001 Phase 2b–2d delivered locally:
+Alpha (`0.1.0a2`). CIP-0001 **Closed** (`compressed: false`); REQ-0001–0003 **Validated** (package side):
 
 - `vongole.Compute` subclasses `lynguine.assess.compute.Compute`
 - Admission API: `register_component` / `Spec` / `Evidence` (L0/L1)
 - First pure seed batch (numeric + simple text; extras-heavy deferred)
 - Restricted profile + harness (no referia dependency)
-- CI runs import smoke + full pytest (includes harness)
+- CI runs import smoke + harness smoke + full pytest
 
-Still open: family extras population, referia inheritance (CIP-0007 Phases 3–5), CIP-0001 Close.
+Still open: docs compression, family extras when deferred seeds land, referia inheritance (CIP-0007 Phases 3–5).
 
 ## Install
 
@@ -82,7 +82,7 @@ For referia development once it inherits vongole, install editable vongole into 
 | `tests/` | Admission, seeds, harness, import smoke |
 | `tenets/vongole/` | Project tenets (WHY) |
 | `requirements/` | Requirements (WHAT) — REQ-0001–0003 |
-| `cip/cip0001.md` | Starting CIP (HOW) — In Progress |
+| `cip/cip0001.md` | Starting CIP (HOW) — Closed (`compressed: false`) |
 | `backlog/infrastructure/` | Phase 2b–2d tasks (Completed) |
 
 ## Governance
