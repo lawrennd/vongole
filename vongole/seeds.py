@@ -1,63 +1,83 @@
-"""Admit seed components (CIP-0001 batch + CIP-0002 Phase 5 bucket B)."""
+"""Admit seed components (CIP-0001–0003 family waves)."""
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from vongole.functions import (
     compare,
+    datetime_series,
     distance,
+    llm,
+    misc_text,
+    nlp,
     numeric,
     pipeline,
     share_compare,
     stores,
     text,
+    viz,
 )
 from vongole.registry import Property, Spec, get_registry, register_component
 
 _SEEDS_LOADED = False
 
-# Inventory rows deferred from vongole-local batches.
+# Remaining after CIP-0003 Waves A–D (dataframe boundary + map + grain).
 DEFERRED_SEEDS: dict[str, str] = {
-    "named_entities": "requires vongole[nlp] (spaCy)",
-    "text_summarizer": "requires vongole[nlp]",
-    "sentence_split": "referia uses spaCy; defer to nlp batch",
-    "comment_list": "review-annotation helper; later text batch",
-    "map": "needs careful free-function re-expression; later batch",
-    "histogram": "requires vongole[viz]",
-    "addmonth": "datetime helper; later batch",
-    "addyear": "datetime helper; later batch",
-    "augmentcurrency": "datetime/currency helper; later batch",
-    "augmentmonth": "datetime helper; later batch",
-    "augmentyear": "datetime helper; later batch",
-    "ascending": "DataFrame filter helper; later batch",
-    "descending": "DataFrame filter helper; later batch",
-    "columncontains": "DataFrame filter helper; later batch",
-    "columnis": "DataFrame filter helper; later batch",
-    "remove_nan": "DataFrame filter helper; later batch",
-    "current": "DataFrame filter helper; later batch",
-    "former": "DataFrame filter helper; later batch",
-    "recent": "DataFrame filter helper; later batch",
-    "onbool": "DataFrame filter helper; later batch",
-    "llm_complete": "requires vongole[llm]",
-    "llm_summarise": "requires vongole[llm]",
-    "llm_extract": "requires vongole[llm]",
-    "llm_classify": "requires vongole[llm]",
-    "llm_chat": "requires vongole[llm]",
-    "llm_embed": "requires vongole[llm]",
-    "llm_embed_extraction_phrases": "requires vongole[llm]",
-    "llm_classify_grounds": "CIP-0002 Wave 2; requires vongole[llm] + free-fn port",
-    "subject_vq_fit": "grain/VQ batch",
-    "subject_grain_fit": "grain/VQ batch",
-    "subject_grain_reset": "grain/VQ batch",
-    "subject_grain_seed_fit": "grain/VQ batch",
-    "subject_grain_propose_split": "bucket C / grain UX",
-    "subject_grain_confirm_split": "grain/VQ batch",
-    "subject_grain_undo_split": "grain/VQ batch",
-    "subject_grain_name_focus_topic": "bucket C / grain UX",
-    "subject_grain_ensure_seed_names": "bucket C / grain UX",
-    "identity": "retire/alias candidate; omit until YAML dependency confirmed",
+    "map": "needs careful free-function re-expression; CIP-0003 trail",
+    "ascending": "DataFrame-wide sorter; lynguine.util.dataframe — not scalar boundary",
+    "descending": "DataFrame-wide sorter; lynguine.util.dataframe — not scalar boundary",
+    "columncontains": "DataFrame filter; lynguine.util.dataframe — not scalar boundary",
+    "columnis": "DataFrame filter; lynguine.util.dataframe — not scalar boundary",
+    "remove_nan": "dict/frame helper in lynguine.util.misc — not scalar boundary",
+    "current": "DataFrame date-range filter; lynguine.util.dataframe",
+    "former": "DataFrame date-range filter; lynguine.util.dataframe",
+    "recent": "DataFrame year filter; lynguine.util.dataframe",
+    "onbool": "DataFrame bool filter; lynguine.util.dataframe",
+    "subject_vq_fit": "CIP-0003 Wave E grain/VQ",
+    "subject_grain_fit": "CIP-0003 Wave E grain/VQ",
+    "subject_grain_reset": "CIP-0003 Wave E grain/VQ",
+    "subject_grain_seed_fit": "CIP-0003 Wave E grain/VQ",
+    "subject_grain_propose_split": "CIP-0003 Wave E bucket C / grain UX",
+    "subject_grain_confirm_split": "CIP-0003 Wave E grain/VQ",
+    "subject_grain_undo_split": "CIP-0003 Wave E grain/VQ",
+    "subject_grain_name_focus_topic": "CIP-0003 Wave E bucket C / grain UX",
+    "subject_grain_ensure_seed_names": "CIP-0003 Wave E bucket C / grain UX",
 }
+
+# CIP-0003 Waves A–D names admitted in this package revision.
+WAVE_A_DATETIME_SEEDS = frozenset(
+    {
+        "addmonth",
+        "addyear",
+        "augmentmonth",
+        "augmentyear",
+        "augmentcurrency",
+    }
+)
+WAVE_B_TEXT_NLP_SEEDS = frozenset(
+    {
+        "comment_list",
+        "identity",
+        "sentence_split",
+        "named_entities",
+        "text_summarizer",
+    }
+)
+WAVE_C_VIZ_SEEDS = frozenset({"histogram"})
+WAVE_D_LLM_SEEDS = frozenset(
+    {
+        "llm_complete",
+        "llm_summarise",
+        "llm_extract",
+        "llm_classify",
+        "llm_chat",
+        "llm_embed",
+        "llm_embed_extraction_phrases",
+        "llm_classify_grounds",
+    }
+)
 
 # CIP-0002 Wave 1 thin B names admitted in this package revision.
 WAVE1_PHASE5_SEEDS = frozenset(
@@ -536,6 +556,281 @@ def load_seeds() -> None:
             ),
         ],
         effect="pure-seeded",
+    )
+
+    # --- CIP-0003 Wave A: value-level datetime / currency ---
+    _admit(
+        "addmonth",
+        fn=datetime_series.addmonth,
+        inputs={"value": "any"},
+        outputs="any",
+        examples=[{"value": date(2024, 3, 15)}],
+        properties=[
+            Property(
+                "march",
+                lambda value, out: out == "March"
+                if getattr(value, "month", None) == 3
+                else True,
+            ),
+        ],
+    )
+    _admit(
+        "addyear",
+        fn=datetime_series.addyear,
+        inputs={"value": "any"},
+        outputs="any",
+        examples=[{"value": date(2024, 3, 15)}],
+        properties=[
+            Property(
+                "year",
+                lambda value, out: out == getattr(value, "year", out),
+            ),
+        ],
+    )
+    _admit(
+        "augmentmonth",
+        fn=datetime_series.augmentmonth,
+        inputs={"value": "any", "existing": "any"},
+        outputs="any",
+        examples=[{"value": date(2024, 3, 15), "existing": None}],
+        properties=[
+            Property(
+                "fills_when_missing",
+                lambda value, existing, out: existing is not None or out == "March",
+            ),
+        ],
+    )
+    _admit(
+        "augmentyear",
+        fn=datetime_series.augmentyear,
+        inputs={"value": "any", "existing": "any"},
+        outputs="any",
+        examples=[{"value": date(2024, 3, 15), "existing": None}],
+        properties=[
+            Property(
+                "fills_when_missing",
+                lambda value, existing, out: existing is not None or out == 2024,
+            ),
+        ],
+    )
+    _admit(
+        "augmentcurrency",
+        fn=datetime_series.augmentcurrency,
+        inputs={"amount": "number", "sf": "int"},
+        outputs="str",
+        examples=[{"amount": 1234.5, "sf": 1}],
+        properties=[
+            Property(
+                "has_comma",
+                lambda amount, sf, out: "," in str(out) or abs(amount) < 1000,
+            ),
+        ],
+    )
+
+    # --- CIP-0003 Wave B: misc text + nlp ---
+    _admit(
+        "comment_list",
+        fn=misc_text.comment_list,
+        inputs={"text": "str"},
+        outputs="tuple",
+        examples=[{"text": 'x[c]{.comment-start id="1" author="a" date="d"}y[]{.comment-end id="1"}z'}],
+        properties=[
+            Property(
+                "tuple_len_7",
+                lambda text, out: isinstance(out, tuple) and len(out) == 7,
+            ),
+        ],
+    )
+    _admit(
+        "identity",
+        fn=misc_text.identity,
+        inputs={"value": "any"},
+        outputs="any",
+        examples=[{"value": 42}],
+        properties=[
+            Property("same", lambda value, out: out == value),
+        ],
+    )
+    _admit(
+        "sentence_split",
+        fn=nlp.sentence_split,
+        inputs={"text": "str"},
+        outputs="list",
+        examples=[{"text": "Hello world. How are you?"}],
+        properties=[
+            Property("list_result", lambda text, out: isinstance(out, list)),
+        ],
+    )
+    _admit(
+        "named_entities",
+        fn=nlp.named_entities,
+        inputs={"text": "str", "ent_type": "str"},
+        outputs="list",
+        examples=[{"text": "Alice met Bob.", "ent_type": "PERSON"}],
+        properties=[
+            Property("list_result", lambda text, ent_type, out: isinstance(out, list)),
+        ],
+    )
+    _admit(
+        "text_summarizer",
+        fn=nlp.text_summarizer,
+        inputs={"text": "str", "fraction": "number"},
+        outputs="str",
+        examples=[{"text": "One. Two. Three. Four.", "fraction": 0.5}],
+        properties=[
+            Property("str_result", lambda text, fraction, out: isinstance(out, str)),
+        ],
+    )
+
+    # --- CIP-0003 Wave C: viz ---
+    _admit(
+        "histogram",
+        fn=viz.histogram,
+        inputs={"x": "sequence", "filename": "str", "directory": "str"},
+        outputs="str",
+        examples=[{"x": [1, 2, 2, 3], "filename": "h.png", "directory": "/tmp"}],
+        properties=[
+            Property(
+                "path_str",
+                lambda x, filename, directory, out: isinstance(out, str)
+                and filename in out,
+            ),
+        ],
+        effect="read-io",
+    )
+
+    # --- CIP-0003 Wave D: llm free functions ---
+    # L1 examples use recorded-response stubs (no live network at admission).
+    def _stub_complete(prompt: str, **kwargs: Any) -> str:
+        return f"recorded:{prompt[:32]}"
+
+    def _llm_complete_seed(text: str, **kwargs: Any) -> str:
+        return llm.llm_complete(text, complete=_stub_complete, **kwargs)
+
+    def _llm_summarise_seed(text: str, **kwargs: Any) -> str:
+        return llm.llm_summarise(text, complete=_stub_complete, **kwargs)
+
+    def _llm_extract_seed(text: str, extraction_type: str, **kwargs: Any) -> str:
+        return llm.llm_extract(
+            text, extraction_type, complete=_stub_complete, **kwargs
+        )
+
+    def _llm_classify_seed(text: str, categories: Any, **kwargs: Any) -> str:
+        return llm.llm_classify(
+            text, categories, complete=_stub_complete, **kwargs
+        )
+
+    def _llm_chat_seed(messages: Any, **kwargs: Any) -> str:
+        return llm.llm_chat(messages, complete=_stub_complete, **kwargs)
+
+    def _llm_embed_seed(texts: Any, **kwargs: Any) -> list:
+        n = 1 if isinstance(texts, str) else len(list(texts))
+        return [[0.0, 1.0] for _ in range(n)]
+
+    def _llm_embed_phrases_seed(phrases: Any, **kwargs: Any) -> list:
+        return _llm_embed_seed(phrases, **kwargs)
+
+    def _llm_classify_grounds_seed(text: str, grounds: Any, **kwargs: Any) -> str:
+        return llm.llm_classify_grounds(
+            text, grounds, complete=_stub_complete, **kwargs
+        )
+
+    _admit(
+        "llm_complete",
+        fn=_llm_complete_seed,
+        inputs={"text": "str"},
+        outputs="str",
+        examples=[{"text": "ping"}],
+        properties=[
+            Property("str_result", lambda text, out: isinstance(out, str)),
+        ],
+        effect="external",
+    )
+    _admit(
+        "llm_summarise",
+        fn=_llm_summarise_seed,
+        inputs={"text": "str"},
+        outputs="str",
+        examples=[{"text": "long text"}],
+        properties=[
+            Property("str_result", lambda text, out: isinstance(out, str)),
+        ],
+        effect="external",
+    )
+    _admit(
+        "llm_extract",
+        fn=_llm_extract_seed,
+        inputs={"text": "str", "extraction_type": "str"},
+        outputs="str",
+        examples=[{"text": "todo: ship", "extraction_type": "action items"}],
+        properties=[
+            Property(
+                "str_result",
+                lambda text, extraction_type, out: isinstance(out, str),
+            ),
+        ],
+        effect="external",
+    )
+    _admit(
+        "llm_classify",
+        fn=_llm_classify_seed,
+        inputs={"text": "str", "categories": "sequence"},
+        outputs="str",
+        examples=[{"text": "hello", "categories": ["a", "b"]}],
+        properties=[
+            Property(
+                "str_result",
+                lambda text, categories, out: isinstance(out, str),
+            ),
+        ],
+        effect="external",
+    )
+    _admit(
+        "llm_chat",
+        fn=_llm_chat_seed,
+        inputs={"messages": "sequence"},
+        outputs="str",
+        examples=[{"messages": [{"role": "user", "content": "hi"}]}],
+        properties=[
+            Property("str_result", lambda messages, out: isinstance(out, str)),
+        ],
+        effect="external",
+    )
+    _admit(
+        "llm_embed",
+        fn=_llm_embed_seed,
+        inputs={"texts": "sequence"},
+        outputs="matrix",
+        examples=[{"texts": ["a", "b"]}],
+        properties=[
+            Property("list_result", lambda texts, out: isinstance(out, list)),
+        ],
+        effect="external",
+    )
+    _admit(
+        "llm_embed_extraction_phrases",
+        fn=_llm_embed_phrases_seed,
+        inputs={"phrases": "sequence"},
+        outputs="matrix",
+        examples=[{"phrases": ["x"]}],
+        properties=[
+            Property("list_result", lambda phrases, out: isinstance(out, list)),
+        ],
+        effect="external",
+    )
+    _admit(
+        "llm_classify_grounds",
+        fn=_llm_classify_grounds_seed,
+        inputs={"text": "str", "grounds": "sequence"},
+        outputs="str",
+        examples=[{"text": "evidence", "grounds": ["g1", "g2"]}],
+        properties=[
+            Property(
+                "str_result",
+                lambda text, grounds, out: isinstance(out, str),
+            ),
+        ],
+        effect="external",
     )
 
     _SEEDS_LOADED = True

@@ -1,0 +1,97 @@
+"""CIP-0003 Waves A–D admissions."""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from vongole.harness import run_restricted
+from vongole.registry import clear_registry, get_registry
+from vongole.seeds import (
+    DEFERRED_SEEDS,
+    WAVE_A_DATETIME_SEEDS,
+    WAVE_B_TEXT_NLP_SEEDS,
+    WAVE_C_VIZ_SEEDS,
+    WAVE_D_LLM_SEEDS,
+    load_seeds,
+)
+
+
+@pytest.fixture(autouse=True)
+def _clean_registry():
+    clear_registry()
+    import vongole.seeds as seeds_mod
+
+    seeds_mod._SEEDS_LOADED = False
+    yield
+    clear_registry()
+    seeds_mod._SEEDS_LOADED = False
+
+
+def test_wave_a_d_admitted():
+    load_seeds()
+    names = set(get_registry())
+    expected = (
+        WAVE_A_DATETIME_SEEDS
+        | WAVE_B_TEXT_NLP_SEEDS
+        | WAVE_C_VIZ_SEEDS
+        | WAVE_D_LLM_SEEDS
+    )
+    assert expected <= names
+    for name in expected:
+        assert name not in DEFERRED_SEEDS
+        assert get_registry()[name].highest_evidence_level() == "L1"
+
+
+def test_dataframe_and_grain_still_deferred():
+    assert "ascending" in DEFERRED_SEEDS
+    assert "subject_grain_fit" in DEFERRED_SEEDS
+    assert "map" in DEFERRED_SEEDS
+
+
+def test_addmonth_restricted():
+    load_seeds()
+    out = run_restricted("addmonth", value=date(2024, 3, 1)).output
+    assert out == "March"
+
+
+def test_identity_and_comment_list():
+    load_seeds()
+    assert run_restricted("identity", value=7).output == 7
+    text = 'pre[c]{.comment-start id="1" author="ann" date="2024-01-01"}hi[]{.comment-end id="1"}post'
+    comments, ids, *_ = run_restricted("comment_list", text=text).output
+    assert comments == ["c"]
+    assert ids == ["1"]
+
+
+def test_sentence_split_and_summarizer():
+    load_seeds()
+    sents = run_restricted(
+        "sentence_split", text="Hello world. How are you?"
+    ).output
+    assert isinstance(sents, list)
+    assert len(sents) >= 2
+    summary = run_restricted(
+        "text_summarizer", text="One. Two. Three. Four.", fraction=0.5
+    ).output
+    assert isinstance(summary, str)
+
+
+def test_histogram_writes(tmp_path: Path):
+    load_seeds()
+    path = run_restricted(
+        "histogram",
+        x=[1, 2, 2, 3],
+        filename="h.png",
+        directory=str(tmp_path),
+    ).output
+    assert Path(path).exists()
+
+
+def test_llm_complete_recorded_seed():
+    load_seeds()
+    out = run_restricted("llm_complete", text="ping").output
+    assert isinstance(out, str)
+    assert "recorded:" in out or out

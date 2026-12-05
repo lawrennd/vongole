@@ -1,12 +1,12 @@
 ---
 id: "2026-12-05_populate-family-extras-deferred-seeds"
 title: "Populate vongole family extras when deferred seed batches land"
-status: "Proposed"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-05"
 last_updated: "2026-12-05"
 category: "infrastructure"
-related_cips: ["0001"]
+related_cips: ["0001", "0003"]
 owner: "lawrennd"
 dependencies: []
 tags:
@@ -27,10 +27,10 @@ tags:
 
 ## Acceptance Criteria
 
-- [ ] Extra packages declared with real dependency pins when first seed in that family is admitted
-- [ ] Restricted / admission errors name the missing extra
-- [ ] Deferred list shrinks with reasons updated as rows move to admitted
-- [ ] Tests cover at least one optional-extra path (skip or mark if heavy deps unavailable in CI)
+- [x] Extra packages declared with real dependency pins when first seed in that family is admitted
+- [x] Restricted / admission errors name the missing extra
+- [x] Deferred list shrinks with reasons updated as rows move to admitted
+- [x] Tests cover at least one optional-extra path (skip or mark if heavy deps unavailable in CI)
 
 ## Implementation Notes
 
@@ -47,3 +47,7 @@ tags:
 ### 2026-12-05
 
 Task created on CIP-0001 Close.
+
+### 2026-12-05 (Completed via CIP-0003)
+
+`nlp` / `llm` / `viz` pins landed with Waves B–D; fallbacks keep default CI green without extras.
