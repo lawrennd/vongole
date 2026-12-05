@@ -1,15 +1,23 @@
-"""Admit first-batch seed components and document deferred inventory rows."""
+"""Admit seed components (CIP-0001 batch + CIP-0002 Phase 5 bucket B)."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from vongole.functions import numeric, text
+from vongole.functions import (
+    compare,
+    distance,
+    numeric,
+    pipeline,
+    share_compare,
+    stores,
+    text,
+)
 from vongole.registry import Property, Spec, get_registry, register_component
 
 _SEEDS_LOADED = False
 
-# Inventory rows deferred from this vongole-local batch (lynguine seed-inventory).
+# Inventory rows deferred from vongole-local batches.
 DEFERRED_SEEDS: dict[str, str] = {
     "named_entities": "requires vongole[nlp] (spaCy)",
     "text_summarizer": "requires vongole[nlp]",
@@ -38,28 +46,46 @@ DEFERRED_SEEDS: dict[str, str] = {
     "llm_chat": "requires vongole[llm]",
     "llm_embed": "requires vongole[llm]",
     "llm_embed_extraction_phrases": "requires vongole[llm]",
-    "cosine_ground_cost": "requires vongole[distance] / later geometry batch",
-    "emd_distance_matrix": "requires vongole[distance]",
-    "classical_mds": "requires vongole[distance]",
-    "permanova": "requires vongole[distance]",
-    "permdisp": "requires vongole[distance]",
-    "axis_correlates": "requires vongole[distance]",
-    "document_soft_topic_distributions": "grain/distance batch",
-    "topic_means_from_responsibilities": "grain/distance batch",
+    "llm_classify_grounds": "CIP-0002 Wave 2; requires vongole[llm] + free-fn port",
     "subject_vq_fit": "grain/VQ batch",
     "subject_grain_fit": "grain/VQ batch",
     "subject_grain_reset": "grain/VQ batch",
     "subject_grain_seed_fit": "grain/VQ batch",
-    "subject_grain_propose_split": "grain/VQ batch",
+    "subject_grain_propose_split": "bucket C / grain UX",
     "subject_grain_confirm_split": "grain/VQ batch",
     "subject_grain_undo_split": "grain/VQ batch",
-    "subject_grain_name_focus_topic": "grain/VQ batch",
-    "subject_grain_ensure_seed_names": "grain/VQ batch",
-    "named_store_status": "pipeline introspection; later batch",
-    "pipeline_dag_figure": "pipeline introspection; later batch",
-    "pipeline_stage_params_md": "pipeline introspection; later batch",
+    "subject_grain_name_focus_topic": "bucket C / grain UX",
+    "subject_grain_ensure_seed_names": "bucket C / grain UX",
     "identity": "retire/alias candidate; omit until YAML dependency confirmed",
 }
+
+# CIP-0002 Wave 1 thin B names admitted in this package revision.
+WAVE1_PHASE5_SEEDS = frozenset(
+    {
+        "named_store_status",
+        "run_wordlist_floor",
+        "run_question_type_stress",
+        "pipeline_dag_figure",
+        "pipeline_stage_params_md",
+    }
+)
+
+# CIP-0002 Wave 2 share-compare B names.
+WAVE2_SHARE_SEEDS = frozenset(
+    {
+        "run_format_share_compare",
+        "run_basis_share_compare",
+    }
+)
+
+# CIP-0002 Wave 2 distance façade (EMD via vongole[distance] / POT optional).
+WAVE2_DISTANCE_SEEDS = frozenset(
+    {
+        "run_document_distance_analysis",
+    }
+)
+
+WAVE2_PHASE5_SEEDS = WAVE2_SHARE_SEEDS | WAVE2_DISTANCE_SEEDS
 
 
 def _admit(
@@ -289,6 +315,227 @@ def load_seeds() -> None:
                 lambda lst, out: out == [len(x) for x in lst],
             ),
         ],
+    )
+
+    # --- CIP-0002 Wave 1 thin B (Phase 5 free-function batch) ---
+    _admit(
+        "run_wordlist_floor",
+        fn=compare.run_wordlist_floor,
+        inputs={"quotes": "sequence"},
+        outputs="tuple",
+        examples=[{"quotes": ["when I was young", "theory only"]}],
+        properties=[
+            Property(
+                "tuple_len_2",
+                lambda quotes, out: isinstance(out, tuple) and len(out) == 2,
+            ),
+            Property(
+                "rows_list",
+                lambda quotes, out: isinstance(out[0], list),
+            ),
+        ],
+        effect="pure",
+    )
+    _admit(
+        "run_question_type_stress",
+        fn=compare.run_question_type_stress,
+        inputs={"contexts": "sequence"},
+        outputs="tuple",
+        examples=[
+            {
+                "contexts": [
+                    "Have you ever dealt with this in your work?",
+                    "What do you think?",
+                ]
+            }
+        ],
+        properties=[
+            Property(
+                "tuple_len_3",
+                lambda contexts, out: isinstance(out, tuple) and len(out) == 3,
+            ),
+            Property(
+                "n_bot_nonneg",
+                lambda contexts, out: out[2] >= 0,
+            ),
+        ],
+        effect="pure",
+    )
+    _admit(
+        "pipeline_dag_figure",
+        fn=pipeline.pipeline_dag_figure,
+        inputs={"manifest": "mapping"},
+        outputs="mapping",
+        examples=[
+            {
+                "manifest": {
+                    "nodes": [
+                        {
+                            "id": "a",
+                            "title": "A",
+                            "permalink": "a",
+                            "parameters": [],
+                        },
+                        {
+                            "id": "b",
+                            "title": "B",
+                            "permalink": "b",
+                            "parameters": [],
+                        },
+                    ],
+                    "edges": [{"from": "a", "to": "b"}],
+                }
+            }
+        ],
+        properties=[
+            Property(
+                "has_data_layout",
+                lambda manifest, out: isinstance(out, dict)
+                and "data" in out
+                and "layout" in out,
+            ),
+        ],
+        effect="pure",
+    )
+    _admit(
+        "pipeline_stage_params_md",
+        fn=pipeline.pipeline_stage_params_md,
+        inputs={"manifest": "mapping", "stage_id": "str"},
+        outputs="str",
+        examples=[
+            {
+                "manifest": {
+                    "nodes": [
+                        {
+                            "id": "stage1",
+                            "title": "Stage",
+                            "permalink": "s1",
+                            "parameters": [
+                                {
+                                    "key": "n",
+                                    "cost_class": "cheap",
+                                    "multiverse_eligible": True,
+                                }
+                            ],
+                        }
+                    ]
+                },
+                "stage_id": "stage1",
+            }
+        ],
+        properties=[
+            Property(
+                "markdown_table",
+                lambda manifest, stage_id, out: isinstance(out, str)
+                and "| Parameter |" in out,
+            ),
+        ],
+        effect="pure",
+    )
+    _admit(
+        "named_store_status",
+        fn=stores.named_store_status,
+        inputs={"interface": "mapping"},
+        outputs="mapping",
+        examples=[
+            {
+                "interface": {
+                    "output": {
+                        "filename": "scores.yml",
+                        "type": "yaml",
+                        "directory": "/tmp",
+                    }
+                }
+            }
+        ],
+        properties=[
+            Property(
+                "dict_result",
+                lambda interface, out: isinstance(out, dict),
+            ),
+            Property(
+                "reports_output",
+                lambda interface, out: "output" in out,
+            ),
+        ],
+        effect="read-io",
+    )
+
+    # --- CIP-0002 Wave 2 share-compare B ---
+    _admit(
+        "run_format_share_compare",
+        fn=share_compare.run_format_share_compare,
+        inputs={"doc_ids": "sequence", "responsibilities": "matrix"},
+        outputs="tuple",
+        examples=[
+            {
+                "doc_ids": ["d1", "d2"],
+                "responsibilities": [[1.0, 0.0], [0.0, 1.0]],
+            }
+        ],
+        properties=[
+            Property(
+                "tuple_result",
+                lambda doc_ids, responsibilities, out: isinstance(out, tuple)
+                and len(out) == 7,
+            ),
+        ],
+        effect="pure-seeded",
+    )
+    _admit(
+        "run_basis_share_compare",
+        fn=share_compare.run_basis_share_compare,
+        inputs={"bases": "sequence", "formats": "sequence", "doc_ids": "sequence"},
+        outputs="tuple",
+        examples=[
+            {
+                "bases": ["personal_experience", "principle"],
+                "formats": ["workshop", "chatbot"],
+                "doc_ids": ["d1", "d2"],
+            }
+        ],
+        properties=[
+            Property(
+                "tuple_len_5",
+                lambda bases, formats, doc_ids, out: isinstance(out, tuple)
+                and len(out) == 5,
+            ),
+        ],
+        effect="pure-seeded",
+    )
+
+    # --- CIP-0002 Wave 2 distance façade ---
+    _admit(
+        "run_document_distance_analysis",
+        fn=distance.run_document_distance_analysis,
+        inputs={
+            "embeddings": "matrix",
+            "doc_ids": "sequence",
+            "responsibilities": "matrix",
+        },
+        outputs="tuple",
+        examples=[
+            {
+                "embeddings": [[1.0, 0.0], [0.0, 1.0], [0.7, 0.3], [0.2, 0.8]],
+                "doc_ids": ["d1", "d1", "d2", "d2"],
+                "responsibilities": [
+                    [1.0, 0.0],
+                    [0.8, 0.2],
+                    [0.1, 0.9],
+                    [0.0, 1.0],
+                ],
+            }
+        ],
+        properties=[
+            Property(
+                "tuple_len_18",
+                lambda embeddings, doc_ids, responsibilities, out: isinstance(
+                    out, tuple
+                )
+                and len(out) == 18,
+            ),
+        ],
+        effect="pure-seeded",
     )
 
     _SEEDS_LOADED = True

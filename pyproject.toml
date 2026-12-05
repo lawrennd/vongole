@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vongole"
-version = "0.1.0a2"
+version = "0.1.0a3"
 description = "Verified assessment compute registry for the lynguine DOA stack."
 readme = "README.md"
 license = "MIT"
@@ -23,6 +23,7 @@ classifiers = [
 ]
 dependencies = [
     "lynguine>=0.1.2",
+    "numpy>=1.26",
     # lynguine still imports liquid.filter (python-liquid 2.x). 3.0 drops that
     # module and is selected on Python 3.13 unless constrained here.
     "python-liquid>=2,<3",
@@ -32,7 +33,9 @@ dependencies = [
 # Family extras are declared now; dependency pins land with seed migration.
 nlp = []
 llm = []
-distance = []
+distance = [
+    "pot>=0.9.4",
+]
 viz = []
 
 [project.urls]
