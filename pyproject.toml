@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vongole"
+version = "0.1.0a1"
+description = "Verified assessment compute registry for the lynguine DOA stack."
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Neil D. Lawrence", email = "lawrennd@gmail.com" },
+]
+requires-python = ">=3.11.5,<4.0"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+]
+dependencies = [
+    "lynguine>=0.1.2",
+]
+
+[project.optional-dependencies]
+# Family extras are declared now; dependency pins land with seed migration.
+nlp = []
+llm = []
+distance = []
+viz = []
+
+[project.urls]
+Homepage = "https://github.com/lawrennd/vongole"
+Documentation = "https://github.com/lawrennd/lynguine/blob/main/cip/cip0007.md"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3,<10",
+    "pytest-cov>=6.0.0,<7",
+]
+
+[tool.uv.sources]
+# Default CI / clone installs lynguine from GitHub main. For local stacks, override
+# with: uv sync --directory .  after `uv pip install -e ../lynguine` (see README).
+lynguine = { git = "https://github.com/lawrennd/lynguine.git", branch = "main" }
+
+[tool.hatch.build.targets.wheel]
+packages = ["vongole"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
