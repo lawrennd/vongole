@@ -65,8 +65,18 @@ For referia development once it inherits vongole, install editable vongole into 
 |------|------|
 | `vongole/assess/compute.py` | `Compute` subclass (registry later) |
 | `tests/` | Import / smoke tests |
-| `tenets/vongole/` | Project tenets (user content) |
-| `cip/`, `backlog/` | VibeSafe slots (install VibeSafe for full tooling) |
+| `tenets/vongole/` | Project tenets (WHY) |
+| `requirements/` | Requirements (WHAT) — REQ-0001–0003 |
+| `cip/cip0001.md` | Starting CIP (HOW) — Proposed; points at lynguine CIP-0007 |
+| `backlog/` | Tasks (DO) — created after CIP-0001 Accept |
+
+## Governance
+
+| Layer | Artifacts |
+|-------|-----------|
+| WHY | `verified-component-registry`, `tempered-verification`, `extend-lynguine-dont-fork` |
+| WHAT | [REQ-0001](requirements/req0001_verified-component-admission.md), [REQ-0002](requirements/req0002_restricted-compute-profile.md), [REQ-0003](requirements/req0003_lynguine-dependent-compute-package.md) |
+| HOW | [CIP-0001](cip/cip0001.md) (local) · lynguine [CIP-0007](https://github.com/lawrennd/lynguine/blob/main/cip/cip0007.md) (cross-repo) |
 
 ## Related
 

@@ -49,6 +49,11 @@ htmlcov/
 .ruff_cache/
 .mypy_cache/
 
+# Runtime / local
+lynguine.log
+*.code-workspace
+*.code-workspace~
+
 # OS / editor
 .DS_Store
 .idea/
