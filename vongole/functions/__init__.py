@@ -1,5 +1,13 @@
 """Seed and registered assessment component implementations."""
 
-from . import numeric, text
+from . import compare, distance, numeric, pipeline, share_compare, stores, text
 
-__all__ = ["numeric", "text"]
+__all__ = [
+    "compare",
+    "distance",
+    "numeric",
+    "pipeline",
+    "share_compare",
+    "stores",
+    "text",
+]
