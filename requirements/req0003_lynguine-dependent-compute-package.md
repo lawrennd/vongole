@@ -1,7 +1,7 @@
 ---
 id: "0003"
 title: "vongole is a lynguine-dependent assessment package with an inheritable Compute"
-status: "Implemented"
+status: "Validated"
 priority: "High"
 created: "2026-12-05"
 last_updated: "2026-12-05"
@@ -37,7 +37,7 @@ vongole installs as its own distribution that depends on lynguine. It exposes a 
 
 ## Notes
 
-`0.1.0a2` satisfies package criteria. Extras remain declared but empty until deferred seeds require them (selectable today; populated later).
+Package-side Validated with CIP-0001 Close (`0.1.0a2`). Extras remain declared but empty until deferred seeds require them (selectable today; populated later).
 
 ## References
 
@@ -53,3 +53,7 @@ Requirement created (Ready). Skeleton (`0.1.0a1`) satisfied the first two criter
 ### 2026-12-05
 
 Status → Implemented. README editable-install docs refreshed; extras remain empty placeholders for deferred seeds.
+
+### 2026-12-05
+
+Status → Validated (package side). Install/subclass/smoke verified under `uv`; CIP-0001 Closed.

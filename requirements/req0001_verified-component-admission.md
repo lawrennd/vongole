@@ -1,7 +1,7 @@
 ---
 id: "0001"
 title: "YAML-callable assessment compute is admitted through a verified registry"
-status: "Implemented"
+status: "Validated"
 priority: "High"
 created: "2026-12-05"
 last_updated: "2026-12-05"
@@ -41,7 +41,7 @@ Assessment functions that configurations may call by name are admitted into vong
 
 Cross-repo design detail lives in [lynguine CIP-0007](https://github.com/lawrennd/lynguine/blob/main/cip/cip0007.md) and its verification note. This requirement states the vongole-facing outcome only.
 
-Package side for the first pure batch is Implemented via CIP-0001 Phase 2b–2c. Validated / Closed awaits broader seed coverage and referia consumer confirmation (CIP-0007 Phases 3–5).
+Package-side Validated with CIP-0001 Close (first pure batch + admission API). Broader seed coverage and referia consumer confirmation remain lynguine CIP-0007 Phases 3–5 and do not reopen this package-side validation.
 
 ## References
 
@@ -57,3 +57,7 @@ Requirement created (Ready). Package skeleton exists; admission API not yet impl
 ### 2026-12-05
 
 Status → Implemented. `register_component` + first seed batch + restricted fail-closed resolution land in `0.1.0a2`.
+
+### 2026-12-05
+
+Status → Validated (package side). Gate: import + harness smoke, pytest 24 passed, VibeSafe structure validator clean. CIP-0001 Closed.

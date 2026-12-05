@@ -1,3 +1,19 @@
+---
+id: "verified-component-registry"
+title: "Verified Component Registry"
+created: "2026-12-05"
+last_updated: "2026-12-05"
+version: "0.1"
+status: "Active"
+last_reviewed: "2026-12-05"
+review_frequency: "Quarterly"
+tags:
+- tenet
+- registry
+- admission
+- verification
+---
+
 # Project Tenet: Verified Component Registry
 
 ## Description

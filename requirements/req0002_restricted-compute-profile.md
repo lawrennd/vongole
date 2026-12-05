@@ -1,7 +1,7 @@
 ---
 id: "0002"
 title: "Assessment compute can run under an explicit restricted profile"
-status: "Implemented"
+status: "Validated"
 priority: "High"
 created: "2026-12-05"
 last_updated: "2026-12-05"
@@ -39,7 +39,7 @@ Consumers can select a restricted compute profile that only resolves names admit
 
 Timing of “sole mode” is sequenced in lynguine CIP-0007 Phase 5. This requirement is the lasting outcome vongole must support.
 
-Package side Implemented in CIP-0001 Phase 2d (`compute_profile="restricted"`, `vongole.harness`). Sole-mode flip remains out of scope here.
+Package-side Validated with CIP-0001 Close (`compute_profile="restricted"`, `vongole.harness`). Sole-mode flip remains lynguine CIP-0007 Phase 5 and does not reopen this validation.
 
 ## References
 
@@ -55,3 +55,7 @@ Requirement created (Ready).
 ### 2026-12-05
 
 Status → Implemented. Restricted profile + harness + CI pytest coverage in `0.1.0a2`.
+
+### 2026-12-05
+
+Status → Validated (package side). Restricted smoke + `assert_rejects_unknown`; pytest harness suite green. CIP-0001 Closed.

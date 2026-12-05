@@ -1,3 +1,19 @@
+---
+id: "tempered-verification"
+title: "Tempered Verification"
+created: "2026-12-05"
+last_updated: "2026-12-05"
+version: "0.1"
+status: "Active"
+last_reviewed: "2026-12-05"
+review_frequency: "Quarterly"
+tags:
+- tenet
+- verification
+- evidence
+- gates
+---
+
 # Project Tenet: Tempered Verification
 
 ## Description

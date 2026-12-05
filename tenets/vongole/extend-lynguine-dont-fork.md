@@ -1,3 +1,20 @@
+---
+id: "extend-lynguine-dont-fork"
+title: "Extend lynguine, Don't Fork It"
+created: "2026-12-05"
+last_updated: "2026-12-05"
+version: "0.1"
+status: "Active"
+last_reviewed: "2026-12-05"
+review_frequency: "Quarterly"
+conflicts_with: []
+tags:
+- tenet
+- lynguine
+- inheritance
+- doa
+---
+
 # Project Tenet: Extend lynguine, Don't Fork It
 
 ## Description
