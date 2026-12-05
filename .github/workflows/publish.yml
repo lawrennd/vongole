@@ -46,10 +46,16 @@ jobs:
         uvx twine check dist/*
 
     - name: Publish to PyPI
+      # Prefer OIDC Trusted Publishing; fall back to PYPI_API_TOKEN if set.
       env:
         UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
       run: |
-        uv publish
+        if [ -n "${UV_PUBLISH_TOKEN}" ]; then
+          uv publish
+        else
+          unset UV_PUBLISH_TOKEN
+          uv publish --trusted-publishing always
+        fi
 
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
