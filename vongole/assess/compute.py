@@ -80,6 +80,7 @@ class Compute(lynguine.assess.compute.Compute):
         )
 
     def gcf_(self, function, data):
+        """Preserve lynguine's ``gcf_`` signature; annotate restricted lookups."""
         try:
             return super().gcf_(function, data)
         except ValueError as exc:
@@ -87,9 +88,35 @@ class Compute(lynguine.assess.compute.Compute):
                 raise self._restricted_lookup_error(function, exc) from exc
             raise
 
-    def gca_(self, function, **kwargs):
+    def gca_(
+        self,
+        function,
+        field=None,
+        refresh=False,
+        args={},
+        row_args={},
+        view_args={},
+        function_args={},
+        subseries_args={},
+        column_args={},
+        mode=None,
+        separator=None,
+    ):
+        """Preserve lynguine's ``gca_`` signature; annotate restricted lookups."""
         try:
-            return super().gca_(function, **kwargs)
+            return super().gca_(
+                function,
+                field=field,
+                refresh=refresh,
+                args=args,
+                row_args=row_args,
+                view_args=view_args,
+                function_args=function_args,
+                subseries_args=subseries_args,
+                column_args=column_args,
+                mode=mode,
+                separator=separator,
+            )
         except ValueError as exc:
             if self._compute_profile == PROFILE_RESTRICTED:
                 raise self._restricted_lookup_error(function, exc) from exc

@@ -64,6 +64,16 @@ def test_interface_profile_selection():
     assert compute.compute_profile == PROFILE_RESTRICTED
 
 
+def test_gca_preserves_lynguine_signature():
+    import inspect
+
+    import lynguine.assess.compute as lynguine_compute
+
+    parent = list(inspect.signature(lynguine_compute.Compute.gca_).parameters)
+    child = list(inspect.signature(Compute.gca_).parameters)
+    assert child == parent
+
+
 def test_recorded_response_store_stub():
     store = recorded_responses()
     store.record("llm_complete", {"text": "canned"})
