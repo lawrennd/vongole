@@ -1,7 +1,7 @@
 ---
 id: "0001"
 title: "YAML-callable assessment compute is admitted through a verified registry"
-status: "Ready"
+status: "Implemented"
 priority: "High"
 created: "2026-12-05"
 last_updated: "2026-12-05"
@@ -31,15 +31,17 @@ Assessment functions that configurations may call by name are admitted into vong
 
 ## Acceptance Criteria
 
-- [ ] Every vongole YAML-callable assessment name has a registry entry with identity, spec, implementation, and evidence
-- [ ] Missing or non-admitted names raise actionable errors (no silent no-op)
-- [ ] Bound methods / context-receiving callables are not admitted; free functions with declared inputs are
-- [ ] Evidence can be raised (gate versions) without changing the callable name or breaking existing configs
-- [ ] Name collisions with lynguine access compute are rejected or explicitly aliased with a retirement path
+- [x] Every vongole YAML-callable assessment name has a registry entry with identity, spec, implementation, and evidence
+- [x] Missing or non-admitted names raise actionable errors (no silent no-op)
+- [x] Bound methods / context-receiving callables are not admitted; free functions with declared inputs are
+- [x] Evidence can be raised (gate versions) without changing the callable name or breaking existing configs
+- [x] Name collisions with lynguine access compute are rejected or explicitly aliased with a retirement path
 
 ## Notes
 
 Cross-repo design detail lives in [lynguine CIP-0007](https://github.com/lawrennd/lynguine/blob/main/cip/cip0007.md) and its verification note. This requirement states the vongole-facing outcome only.
+
+Package side for the first pure batch is Implemented via CIP-0001 Phase 2b–2c. Validated / Closed awaits broader seed coverage and referia consumer confirmation (CIP-0007 Phases 3–5).
 
 ## References
 
@@ -51,3 +53,7 @@ Cross-repo design detail lives in [lynguine CIP-0007](https://github.com/lawrenn
 ### 2026-12-05
 
 Requirement created (Ready). Package skeleton exists; admission API not yet implemented.
+
+### 2026-12-05
+
+Status → Implemented. `register_component` + first seed batch + restricted fail-closed resolution land in `0.1.0a2`.

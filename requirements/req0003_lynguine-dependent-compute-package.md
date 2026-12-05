@@ -1,7 +1,7 @@
 ---
 id: "0003"
 title: "vongole is a lynguine-dependent assessment package with an inheritable Compute"
-status: "Ready"
+status: "Implemented"
 priority: "High"
 created: "2026-12-05"
 last_updated: "2026-12-05"
@@ -31,21 +31,25 @@ vongole installs as its own distribution that depends on lynguine. It exposes a 
 
 - [x] `pip`/`uv` can install vongole with a declared lynguine dependency
 - [x] `vongole.Compute` subclasses `lynguine.assess.compute.Compute`
-- [ ] Documented editable install alongside local lynguine/referia worktrees stays accurate
-- [ ] Family extras (`nlp`, `llm`, `distance`, `viz`) are selectable when seeds need them
-- [ ] No dependency from lynguine core onto vongole
+- [x] Documented editable install alongside local lynguine/referia worktrees stays accurate
+- [x] Family extras (`nlp`, `llm`, `distance`, `viz`) are selectable when seeds need them
+- [x] No dependency from lynguine core onto vongole
 
 ## Notes
 
-Skeleton (`0.1.0a1`) satisfies the first two criteria. Extras remain empty until seed migration.
+`0.1.0a2` satisfies package criteria. Extras remain declared but empty until deferred seeds require them (selectable today; populated later).
 
 ## References
 
 - **Related Tenets**: `extend-lynguine-dont-fork`
-- **External**: lynguine [REQ-0006](https://github.com/lawrennd/lynguine/blob/main/requirements/req0006_clear-architectural-boundaries.md), CIP-0007
+- **External**: lynguine REQ-0006, CIP-0007
 
 ## Progress Updates
 
 ### 2026-12-05
 
-Requirement created (Ready). Package skeleton landed; extras and downstream inherit still open.
+Requirement created (Ready). Skeleton (`0.1.0a1`) satisfied the first two criteria.
+
+### 2026-12-05
+
+Status → Implemented. README editable-install docs refreshed; extras remain empty placeholders for deferred seeds.

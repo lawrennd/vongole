@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vongole"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Verified assessment compute registry for the lynguine DOA stack."
 readme = "README.md"
 license = "MIT"

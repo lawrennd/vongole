@@ -26,6 +26,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --group dev
       - name: Import smoke
-        run: uv run python -c "from vongole import Compute; assert Compute"
+        run: uv run python -c "from vongole import Compute, register_component; assert Compute and register_component"
+      - name: Restricted harness smoke
+        run: uv run python -c "from vongole.harness import run_restricted; assert run_restricted('word_count', text='a b').output == 2"
       - name: Run tests
         run: uv run pytest

@@ -8,10 +8,15 @@ Design source of truth: [lynguine CIP-0007](https://github.com/lawrennd/lynguine
 
 ## Status
 
-Alpha skeleton (`0.1.0a1`).
+Alpha (`0.1.0a2`). CIP-0001 Phase 2b–2d delivered locally:
 
 - `vongole.Compute` subclasses `lynguine.assess.compute.Compute`
-- Admission API, seed migration from referia, and restricted harness are **not** in this commit (CIP-0007 Phase 2b–2d)
+- Admission API: `register_component` / `Spec` / `Evidence` (L0/L1)
+- First pure seed batch (numeric + simple text; extras-heavy deferred)
+- Restricted profile + harness (no referia dependency)
+- CI runs import smoke + full pytest (includes harness)
+
+Still open: family extras population, referia inheritance (CIP-0007 Phases 3–5), CIP-0001 Close.
 
 ## Install
 
@@ -23,7 +28,7 @@ uv sync
 pip install "vongole @ git+https://github.com/lawrennd/vongole.git"
 ```
 
-Optional family extras are declared (`nlp`, `llm`, `distance`, `viz`) but empty until seeds land:
+Optional family extras are declared (`nlp`, `llm`, `distance`, `viz`) but still empty until deferred seeds land:
 
 ```bash
 uv sync --extra llm
@@ -53,8 +58,14 @@ poetry install   # once poetry/uv lock story is settled
 Smoke check:
 
 ```bash
-uv run python -c "from vongole import Compute; print(Compute)"
+uv run python -c "from vongole import Compute, register_component; print(Compute)"
 uv run pytest
+```
+
+Restricted harness without referia:
+
+```bash
+uv run python -c "from vongole.harness import run_restricted; print(run_restricted('word_count', text='a b c').output)"
 ```
 
 For referia development once it inherits vongole, install editable vongole into the same environment as editable lynguine and referia.
@@ -63,12 +74,16 @@ For referia development once it inherits vongole, install editable vongole into 
 
 | Path | Role |
 |------|------|
-| `vongole/assess/compute.py` | `Compute` subclass (registry later) |
-| `tests/` | Import / smoke tests |
+| `vongole/registry.py` | Admission API (`register_component`, Spec, Evidence) |
+| `vongole/seeds.py` | First pure seed batch + deferred inventory |
+| `vongole/functions/` | Seed implementations (numeric, text) |
+| `vongole/assess/compute.py` | `Compute` with restricted / unrestricted profiles |
+| `vongole/harness.py` | Restricted harness + recorded-response stub |
+| `tests/` | Admission, seeds, harness, import smoke |
 | `tenets/vongole/` | Project tenets (WHY) |
 | `requirements/` | Requirements (WHAT) — REQ-0001–0003 |
-| `cip/cip0001.md` | Starting CIP (HOW) — Proposed; points at lynguine CIP-0007 |
-| `backlog/` | Tasks (DO) — created after CIP-0001 Accept |
+| `cip/cip0001.md` | Starting CIP (HOW) — In Progress |
+| `backlog/infrastructure/` | Phase 2b–2d tasks (Completed) |
 
 ## Governance
 
@@ -81,4 +96,4 @@ For referia development once it inherits vongole, install editable vongole into 
 ## Related
 
 - lynguine CIP-0007 — package split and verified registry
-- lynguine CIP-0011 — honest three-phase compute in the base engine (prerequisite for phase claims)
+- lynguine CIP-0011 — honest three-phase compute in the base engine (not a blocker for Phase 2b–2d)
