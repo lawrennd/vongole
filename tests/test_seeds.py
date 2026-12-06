@@ -5,7 +5,12 @@ from __future__ import annotations
 import pytest
 
 from vongole.registry import clear_registry, get_registry
-from vongole.seeds import DEFERRED_SEEDS, deferred_seed_names, load_seeds
+from vongole.seeds import (
+    DEFERRED_SEEDS,
+    OUT_OF_SCOPE_SEEDS,
+    deferred_seed_names,
+    load_seeds,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -50,13 +55,14 @@ def test_load_seeds_admits_first_batch():
         assert entry.spec.effect == "pure"
 
 
-def test_deferred_inventory_documented():
+def test_deferred_inventory_empty_after_cip0003_close():
     deferred = deferred_seed_names()
-    assert "ascending" in deferred
-    assert "map" in deferred
-    assert "subject_grain_fit" not in deferred
-    assert "llm_complete" not in deferred
+    assert deferred == {}
     assert deferred == DEFERRED_SEEDS
+    assert "ascending" in OUT_OF_SCOPE_SEEDS
+    assert "map" in OUT_OF_SCOPE_SEEDS
+    assert "subject_grain_fit" not in OUT_OF_SCOPE_SEEDS
+    assert "llm_complete" not in OUT_OF_SCOPE_SEEDS
 
 
 def test_seed_word_count_behaviour():

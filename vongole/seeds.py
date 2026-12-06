@@ -24,8 +24,7 @@ from vongole.registry import Property, Spec, get_registry, register_component
 
 _SEEDS_LOADED = False
 
-# Remaining after CIP-0003 Waves A–E (dataframe boundary + map).
-# Wave E bucket-C UX names dropped from inventory (CIP-001E); not admitted.
+# CIP-0003 Close disposition: not admitted to vongole; remain lynguine (or UX).
 _DROPPED_WAVE_E_UX: dict[str, str] = {
     "subject_grain_propose_split": (
         "CIP-0003 Wave E drop: CIP-001E bucket C interactive grain UX"
@@ -38,18 +37,46 @@ _DROPPED_WAVE_E_UX: dict[str, str] = {
     ),
 }
 
-DEFERRED_SEEDS: dict[str, str] = {
-    "map": "needs careful free-function re-expression; CIP-0003 trail",
-    "ascending": "DataFrame-wide sorter; lynguine.util.dataframe — not scalar boundary",
-    "descending": "DataFrame-wide sorter; lynguine.util.dataframe — not scalar boundary",
-    "columncontains": "DataFrame filter; lynguine.util.dataframe — not scalar boundary",
-    "columnis": "DataFrame filter; lynguine.util.dataframe — not scalar boundary",
-    "remove_nan": "dict/frame helper in lynguine.util.misc — not scalar boundary",
-    "current": "DataFrame date-range filter; lynguine.util.dataframe",
-    "former": "DataFrame date-range filter; lynguine.util.dataframe",
-    "recent": "DataFrame year filter; lynguine.util.dataframe",
-    "onbool": "DataFrame bool filter; lynguine.util.dataframe",
+_OUT_OF_SCOPE_LYNGUINE: dict[str, str] = {
+    "ascending": (
+        "CIP-0003 Close: remain lynguine.util.dataframe (DataFrame-wide)"
+    ),
+    "descending": (
+        "CIP-0003 Close: remain lynguine.util.dataframe (DataFrame-wide)"
+    ),
+    "columncontains": (
+        "CIP-0003 Close: remain lynguine.util.dataframe (DataFrame filter)"
+    ),
+    "columnis": (
+        "CIP-0003 Close: remain lynguine.util.dataframe (DataFrame filter)"
+    ),
+    "remove_nan": (
+        "CIP-0003 Close: remain lynguine.util.misc (dict helper, not scalar)"
+    ),
+    "current": (
+        "CIP-0003 Close: remain lynguine.util.dataframe (date-range filter)"
+    ),
+    "former": (
+        "CIP-0003 Close: remain lynguine.util.dataframe (date-range filter)"
+    ),
+    "recent": (
+        "CIP-0003 Close: remain lynguine.util.dataframe (year filter)"
+    ),
+    "onbool": (
+        "CIP-0003 Close: remain lynguine.util.dataframe (bool filter)"
+    ),
+    "map": (
+        "CIP-0003 Close: no free-function boundary; not admitted to vongole"
+    ),
 }
+
+OUT_OF_SCOPE_SEEDS: dict[str, str] = {
+    **_DROPPED_WAVE_E_UX,
+    **_OUT_OF_SCOPE_LYNGUINE,
+}
+
+# Empty after CIP-0003 Close (Wave F naming is a separate optional trail).
+DEFERRED_SEEDS: dict[str, str] = {}
 
 # CIP-0003 Waves A–D names admitted in this package revision.
 WAVE_A_DATETIME_SEEDS = frozenset(
