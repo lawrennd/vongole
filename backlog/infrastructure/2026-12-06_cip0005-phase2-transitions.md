@@ -1,7 +1,7 @@
 ---
 id: "2026-12-06_cip0005-phase2-transitions"
 title: "CIP-0005 Phase 2: TopicCatalogue / SplitProposal + transitions"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-06"
 last_updated: "2026-12-06"
@@ -30,10 +30,10 @@ derived views under `vongole/functions/grain/transitions/` (Accept: not
 
 ## Acceptance Criteria
 
-- [ ] Frozen dataclasses + transition functions live under `grain/transitions/`
-- [ ] Derived views: `topic_tree_markdown`, `topic_local_planes` (pure; not stored state)
-- [ ] Transition property tests: undo/confirm identities, genealogy, tree keys
-- [ ] Soft ~400-line module guard under `grain/transitions/`
+- [x] Frozen dataclasses + transition functions live under `grain/transitions/`
+- [x] Derived views: `topic_tree_markdown`, `topic_local_planes` (pure; not stored state)
+- [x] Transition property tests: undo/confirm identities, genealogy, tree keys
+- [x] Soft ~400-line module guard under `grain/transitions/`
 
 ## Related
 
@@ -41,3 +41,9 @@ derived views under `vongole/functions/grain/transitions/` (Accept: not
 - Depends on: `2026-12-06_cip0005-phase1-golden-l2`
 - Blocks: `2026-12-06_cip0005-phase2-adapters-admit`
 - Related: `2026-12-06_cip0005-catalogue-naming-tidy` (optional fold after Close)
+
+## Progress Updates
+
+### 2026-12-06
+Completed on `cip0005-phase2-transitions`: package + property tests; subjects
+still wrap the pre-transition tuple surface until the adapters task.
