@@ -24,7 +24,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
-        run: uv sync --group dev
+        # grain extra pulls scikit-learn for MPPCA / CIP-0005 tests
+        run: uv sync --group dev --extra grain
       - name: Import smoke
         run: uv run python -c "from vongole import Compute, register_component; assert Compute and register_component"
       - name: Restricted harness smoke
