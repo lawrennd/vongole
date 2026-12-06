@@ -8,7 +8,7 @@ Design source of truth: [lynguine CIP-0007](https://github.com/lawrennd/lynguine
 
 ## Status
 
-Alpha (`0.1.0a4`). CIP-0001–0004 **Closed**; CIP-0005 **Accepted** (grain MPPCA decompose, Phases 1–2). REQ-0001–0003 **Validated** (package side):
+Alpha (`0.1.0a4`). CIP-0001–0004 **Closed**; CIP-0005 **In Progress** (grain MPPCA decompose, Phases 1–2). REQ-0001–0003 **Validated** (package side):
 
 - `vongole.Compute` subclasses `lynguine.assess.compute.Compute`
 - Admission API: `register_component` / `Spec` / `Evidence` (L0 Spec↔signature, L1 examples)
