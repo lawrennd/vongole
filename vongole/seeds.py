@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from datetime import date
-from typing import Any
+from typing import Any, Mapping
 
 from vongole.functions import (
     compare,
@@ -167,7 +167,7 @@ def _admit(
     *,
     fn: Any,
     inputs: dict[str, str],
-    outputs: str,
+    outputs: str | dict[str, str],
     examples: list[dict[str, Any]],
     properties: list[Property],
     effect: str = "pure",
@@ -952,11 +952,53 @@ def load_seeds() -> None:
     ]
     _grain_phrases = ["a", "b", "c", "d", "e", "f"]
 
-    def _vq_tuple_ok(embeddings, out) -> bool:
-        return isinstance(out, tuple) and len(out) == 8
+    def _has_keys(out, keys) -> bool:
+        return isinstance(out, Mapping) and all(k in out for k in keys)
 
-    def _catalogue_tuple_ok(embeddings, out) -> bool:
-        return isinstance(out, tuple) and len(out) >= 8
+    _catalogue_out = {
+        "responsibilities": "matrix",
+        "uq_by_topic": "mapping",
+        "uq_spec": "mapping",
+        "topic_keys": "sequence",
+        "topic_labels": "mapping",
+        "topic_parent": "mapping",
+        "topic_tree": "str",
+        "focus_topic": "str",
+    }
+    _propose_undo_out = {
+        "uq_spec": "mapping",
+        "uq_by_topic": "mapping",
+        "topic_keys": "sequence",
+        "responsibilities": "matrix",
+        "focus_topic": "str",
+        "topic_labels": "mapping",
+        "topic_parent": "mapping",
+        "topic_tree": "str",
+        "pending_proposal": "mapping",
+        "split_undo": "mapping",
+    }
+    _confirm_out = {
+        "uq_spec": "mapping",
+        "uq_by_topic": "mapping",
+        "pending_proposal": "mapping",
+        "split_undo": "mapping",
+    }
+    _vq_out = {
+        "cluster_ids": "sequence",
+        "codebook_embeddings": "matrix",
+        "codebook_phrases": "sequence",
+        "vq_mass": "sequence",
+        "vq_spec": "str",
+        "n_vq": "int",
+        "vq_inertia": "number",
+        "vq_n_phrases": "int",
+    }
+    _reset_out = {
+        **_catalogue_out,
+        "pending_proposal": "mapping",
+        "split_undo": "mapping",
+        "selected": "str",
+    }
 
     _grain_effect = "state-passing"
     _admit(
@@ -969,7 +1011,7 @@ def load_seeds() -> None:
             "seed": "int",
             "force_refit": "bool",
         },
-        outputs="tuple",
+        outputs=_vq_out,
         examples=[
             {
                 "embeddings": _grain_emb,
@@ -981,9 +1023,9 @@ def load_seeds() -> None:
         ],
         properties=[
             Property(
-                "vq_tuple",
+                "vq_record",
                 lambda embeddings, phrases, n_vq, seed, force_refit, out: (
-                    isinstance(out, tuple) and len(out) == 8 and out[5] == n_vq
+                    _has_keys(out, _vq_out) and out["n_vq"] == n_vq
                 ),
             )
         ],
@@ -999,7 +1041,7 @@ def load_seeds() -> None:
             "force_refit": "bool",
             "seed": "int",
         },
-        outputs="tuple",
+        outputs=_catalogue_out,
         examples=[
             {
                 "embeddings": _grain_emb,
@@ -1011,9 +1053,9 @@ def load_seeds() -> None:
         ],
         properties=[
             Property(
-                "catalogue_tuple",
+                "catalogue_record",
                 lambda embeddings, phrases, k, force_refit, seed, out: (
-                    isinstance(out, tuple) and len(out) >= 8
+                    _has_keys(out, _catalogue_out)
                 ),
             )
         ],
@@ -1030,7 +1072,7 @@ def load_seeds() -> None:
             "force_refit": "bool",
             "seed": "int",
         },
-        outputs="tuple",
+        outputs=_catalogue_out,
         examples=[
             {
                 "embeddings": _grain_emb,
@@ -1043,9 +1085,9 @@ def load_seeds() -> None:
         ],
         properties=[
             Property(
-                "catalogue_tuple",
+                "catalogue_record",
                 lambda embeddings, phrases, cluster_method, n_clusters, force_refit, seed, out: (
-                    isinstance(out, tuple) and len(out) >= 8
+                    _has_keys(out, _catalogue_out)
                 ),
             )
         ],
@@ -1060,7 +1102,7 @@ def load_seeds() -> None:
             "cluster_method": "str",
             "seed": "int",
         },
-        outputs="tuple",
+        outputs=_reset_out,
         examples=[
             {
                 "embeddings": _grain_emb,
@@ -1071,9 +1113,9 @@ def load_seeds() -> None:
         ],
         properties=[
             Property(
-                "reset_tuple",
+                "reset_record",
                 lambda embeddings, phrases, cluster_method, seed, out: (
-                    isinstance(out, tuple) and len(out) >= 8
+                    _has_keys(out, _reset_out)
                 ),
             )
         ],
@@ -1090,7 +1132,7 @@ def load_seeds() -> None:
             "seed": "int",
             "n_children": "int",
         },
-        outputs="tuple",
+        outputs=_propose_undo_out,
         examples=[
             {
                 "embeddings": _grain_emb,
@@ -1110,9 +1152,9 @@ def load_seeds() -> None:
         ],
         properties=[
             Property(
-                "propose_tuple",
+                "propose_record",
                 lambda embeddings, responsibilities, focus_topic, sigma2, seed, n_children, out: (
-                    isinstance(out, tuple) and len(out) == 10
+                    _has_keys(out, _propose_undo_out)
                 ),
             )
         ],
@@ -1122,13 +1164,12 @@ def load_seeds() -> None:
         "subject_grain_confirm_split",
         fn=grain.subject_grain_confirm_split,
         inputs={"pending_proposal": "mapping"},
-        outputs="tuple",
+        outputs=_confirm_out,
         examples=[{"pending_proposal": {}}],
         properties=[
             Property(
-                "confirm_tuple",
-                lambda pending_proposal, out: isinstance(out, tuple)
-                and len(out) == 4,
+                "confirm_record",
+                lambda pending_proposal, out: _has_keys(out, _confirm_out),
             )
         ],
         effect=_grain_effect,
@@ -1137,7 +1178,7 @@ def load_seeds() -> None:
         "subject_grain_undo_split",
         fn=grain.subject_grain_undo_split,
         inputs={"split_undo": "mapping"},
-        outputs="tuple",
+        outputs=_propose_undo_out,
         examples=[
             {
                 "split_undo": {
@@ -1153,8 +1194,8 @@ def load_seeds() -> None:
         ],
         properties=[
             Property(
-                "undo_tuple",
-                lambda split_undo, out: isinstance(out, tuple) and len(out) == 10,
+                "undo_record",
+                lambda split_undo, out: _has_keys(out, _propose_undo_out),
             )
         ],
         effect=_grain_effect,

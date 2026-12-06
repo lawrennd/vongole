@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Mapping
 
 import numpy as np
 
@@ -11,7 +11,6 @@ from .catalogue import (
     as_embedding_matrix,
     format_topic_tree_markdown,
     phrase_list,
-    responsibilities_present,
     topic_keys,
     topic_parent_map,
 )
@@ -78,7 +77,7 @@ def _pack_catalogue(
     topic_labels: Any = None,
     topic_parent: Any = None,
     focus_topic: Any = None,
-) -> tuple:
+) -> dict[str, Any]:
     keys = topic_keys(R.shape[1])
     labels = (
         dict(topic_labels)
@@ -95,16 +94,16 @@ def _pack_catalogue(
         keys, labels, parent, focus, responsibilities=R
     )
     spec = figure_map.get(focus) or next(iter(figure_map.values()), {})
-    return (
-        R.tolist(),
-        figure_map,
-        spec,
-        keys,
-        labels,
-        parent,
-        tree,
-        focus,
-    )
+    return {
+        "responsibilities": R.tolist(),
+        "uq_by_topic": figure_map,
+        "uq_spec": spec,
+        "topic_keys": keys,
+        "topic_labels": labels,
+        "topic_parent": parent,
+        "topic_tree": tree,
+        "focus_topic": focus,
+    }
 
 
 def _hard_figure_map(
@@ -153,7 +152,7 @@ def subject_grain_fit(
     cluster_method: str = "mppca",
     n_clusters: int = 8,
     k: int | None = None,
-    force_refit: bool = False,
+    force_refit: bool = False,  # accepted; ignored (CIP-001F memo replaces it)
     responsibilities=None,
     uq_by_topic=None,
     uq_spec=None,
@@ -174,14 +173,15 @@ def subject_grain_fit(
     lens_weight: str = "uniform",
     vq_mass=None,
     **_kwargs,
-):
+) -> Mapping[str, Any]:
     """Fit the grain catalogue for ``cluster_method``.
 
     ``mppca`` keeps the CIP-0015 k=1 seed (or ``k``). Hard methods use
-    ``n_clusters`` and write one-hot ``R``. Skip-if-``R``-present unless
-    ``force_refit``, and only when ``R`` rows match the current embeddings
-    (codebook ``m``, not leftover phrase-level scores).
+    ``n_clusters`` and write one-hot ``R``. Skip-if-unchanged is engine
+    memoisation (CIP-001F); ``force_refit`` is accepted and ignored.
     """
+    del force_refit, responsibilities, uq_by_topic, uq_spec
+    del topic_keys_existing, topic_labels, topic_parent, topic_tree, focus_topic
     method = str(cluster_method or "mppca").strip().lower()
     if method not in SOFT_METHODS | HARD_METHODS:
         raise ValueError(
@@ -190,25 +190,6 @@ def subject_grain_fit(
         )
 
     X = as_embedding_matrix(embeddings)
-    if not force_refit and responsibilities_present(responsibilities):
-        R_exist = np.asarray(responsibilities, dtype=float)
-        if R_exist.ndim == 2 and R_exist.shape[0] == X.shape[0]:
-            from .mppca import subject_grain_seed_fit
-
-            return subject_grain_seed_fit(
-                embeddings,
-                phrases=phrases,
-                force_refit=False,
-                responsibilities=responsibilities,
-                uq_by_topic=uq_by_topic,
-                uq_spec=uq_spec,
-                topic_keys_existing=topic_keys_existing,
-                topic_labels=topic_labels,
-                topic_parent=topic_parent,
-                topic_tree=topic_tree,
-                focus_topic=focus_topic,
-            )
-
     weights = _lens_row_weights(X.shape[0], lens_weight, vq_mass, method)
 
     if method == "mppca":
@@ -222,12 +203,11 @@ def subject_grain_fit(
             sigma2_mode=sigma2_mode,
             em_accept=em_accept,
             k=k_use,
-            force_refit=True,
             seed=int(seed),
             row_weights=weights,
         )
 
-    n_k = int(n_clusters) if n_clusters is not None else 8
+    n_k = 8 if n_clusters is None else int(n_clusters)
     if method == "kmeans":
         packed = fit_kmeans(
             X,
@@ -269,7 +249,7 @@ def subject_grain_reset(
     cluster_method: str = "mppca",
     n_clusters: int = 8,
     **kwargs,
-):
+) -> Mapping[str, Any]:
     """Refit: MPPCA returns to k=1; hard methods refit current ``n_clusters``."""
     method = str(cluster_method or "mppca").strip().lower()
     extra = dict(kwargs)
@@ -278,16 +258,19 @@ def subject_grain_reset(
     if method == "mppca":
         k_use = 1
     else:
-        k_use = int(n_clusters) if n_clusters is not None else 8
-    out = subject_grain_fit(
-        embeddings,
-        phrases=phrases,
-        cluster_method=method,
-        n_clusters=k_use,
-        k=k_use,
-        force_refit=True,
-        **extra,
+        k_use = 8 if n_clusters is None else int(n_clusters)
+    out = dict(
+        subject_grain_fit(
+            embeddings,
+            phrases=phrases,
+            cluster_method=method,
+            n_clusters=k_use,
+            k=k_use,
+            **extra,
+        )
     )
     pending, undo = _empty_pending()
-    selected = ""
-    return (*out, pending, undo, selected)
+    out["pending_proposal"] = pending
+    out["split_undo"] = undo
+    out["selected"] = ""
+    return out

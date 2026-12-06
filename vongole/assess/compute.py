@@ -80,6 +80,17 @@ class Compute(lynguine.assess.compute.Compute):
             f"registry_size={len(get_registry())})"
         )
 
+    def resolve_arg_types(self, fname: str) -> Mapping[str, str] | None:
+        """Expose admitted ``Spec.inputs`` for lynguine CIP-001F coercion.
+
+        Unknown / non-admitted names return ``None`` so the engine leaves
+        arguments untouched (YAML ``arg_types`` can still override).
+        """
+        entry = get_registry().get(fname)
+        if entry is None:
+            return None
+        return dict(entry.spec.inputs)
+
     def gcf_(self, function, data):
         """Preserve lynguine's ``gcf_`` signature; annotate restricted lookups."""
         try:
