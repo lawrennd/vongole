@@ -217,6 +217,8 @@ def _admit(
         stored_l1=stored,
     )
     if _RUN_L1:
+        from vongole.evidence import append_mppca_core_l2_to_collected
+
         entry = get_registry()[name]
         gates = [
             {
@@ -228,13 +230,17 @@ def _admit(
             }
             for ev in entry.primary().evidence
         ]
-        _EVIDENCE_COLLECTED[name] = component_evidence_record(
+        record = component_evidence_record(
             name=name,
             implementation=fn,
             spec=spec,
             examples=examples,
             gates=gates,
         )
+        l2 = append_mppca_core_l2_to_collected(name, record)
+        if l2 is not None:
+            entry.primary().evidence.append(l2)
+        _EVIDENCE_COLLECTED[name] = record
 
 
 def load_seeds() -> None:

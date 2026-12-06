@@ -83,6 +83,13 @@ def test_load_seeds_uses_stored_evidence_without_reverify(monkeypatch):
     assert calls["l1"] == 0, "stored evidence path must not re-run L1 properties"
     entry = get_registry()["subject_vq_fit"]
     assert entry.highest_evidence_level() == "L1"
+    # CIP-0005: Layer-2 mppca callers carry stored L2 without re-fitting.
+    grain = get_registry()["subject_grain_seed_fit"]
+    assert grain.highest_evidence_level() == "L2"
+    assert any(
+        e.gate_id == "mppca-core-properties" and e.level == "L2"
+        for e in grain.primary().evidence
+    )
 
 
 def test_reverify_rewrites_evidence(monkeypatch):

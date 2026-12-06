@@ -49,6 +49,10 @@ def test_propose_admitted_and_naming_still_dropped():
     assert "subject_grain_ensure_seed_names" in _DROPPED_WAVE_E_UX
     assert get_registry()["subject_grain_propose_split"].spec.effect == "state-passing"
     assert get_registry()["subject_grain_seed_fit"].spec.effect == "state-passing"
+    assert get_registry()["subject_grain_seed_fit"].highest_evidence_level() == "L2"
+    assert get_registry()["subject_grain_propose_split"].highest_evidence_level() == "L2"
+    assert get_registry()["subject_grain_fit"].highest_evidence_level() == "L2"
+    assert get_registry()["subject_grain_confirm_split"].highest_evidence_level() == "L1"
 
 
 def test_propose_restricted_harness():

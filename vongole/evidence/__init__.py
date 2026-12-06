@@ -1,7 +1,10 @@
-"""Stored L0/L1 evidence artefacts (CIP-0004).
+"""Stored L0/L1/L2 evidence artefacts (CIP-0004, CIP-0005).
 
 CI / ``VONGOLE_REVERIFY_L1=1`` runs property examples and writes JSON.
 Runtime admission loads that record by default so import does not re-fit grain.
+
+CIP-0005 records gate ``mppca-core-properties`` as L2 on admitted Layer-2
+grain components that call the MPPCA core (not on unregistered core helpers).
 """
 
 from __future__ import annotations
@@ -15,6 +18,19 @@ from typing import Any, Callable, Mapping, Sequence
 from vongole.registry import AdmissionError, Evidence, Spec
 
 EVIDENCE_FORMAT_VERSION = 1
+
+# CIP-0005: L2 core-properties gate on Layer-2 admits that call mppca_fit /
+# propose_split (confirm/undo are catalogue packing only — no core call).
+MPPCA_CORE_L2_COMPONENTS: frozenset[str] = frozenset(
+    {
+        "subject_grain_seed_fit",
+        "subject_grain_propose_split",
+        "subject_grain_fit",
+    }
+)
+MPPCA_CORE_PROPERTIES_GATE_ID = "mppca-core-properties"
+MPPCA_CORE_PROPERTIES_GATE_VERSION = "1"
+MPPCA_CORE_PROPERTIES_ARTEFACT = "tests/test_cip0005_phase1_mppca.py"
 
 
 def default_evidence_path() -> Path:
@@ -133,6 +149,60 @@ def component_evidence_record(
     }
 
 
+def mppca_core_properties_gate_record(
+    *,
+    recorded: date | None = None,
+) -> dict[str, str]:
+    """JSON gate dict for CIP-0005 L2 ``mppca-core-properties``."""
+    when = recorded or datetime.now(timezone.utc).date()
+    return {
+        "level": "L2",
+        "gate_id": MPPCA_CORE_PROPERTIES_GATE_ID,
+        "gate_version": MPPCA_CORE_PROPERTIES_GATE_VERSION,
+        "recorded": when.isoformat(),
+        "artefact": MPPCA_CORE_PROPERTIES_ARTEFACT,
+    }
+
+
+def mppca_core_properties_evidence(
+    *,
+    recorded: date | None = None,
+) -> Evidence:
+    """Live Evidence object for CIP-0005 L2 ``mppca-core-properties``."""
+    when = recorded or datetime.now(timezone.utc).date()
+    return Evidence(
+        level="L2",
+        gate_id=MPPCA_CORE_PROPERTIES_GATE_ID,
+        gate_version=MPPCA_CORE_PROPERTIES_GATE_VERSION,
+        recorded=when,
+        artefact=MPPCA_CORE_PROPERTIES_ARTEFACT,
+    )
+
+
+def _evidence_from_gate(
+    gate: Mapping[str, Any],
+    *,
+    stored: Mapping[str, Any],
+    default_level: str,
+    default_gate_id: str,
+) -> Evidence:
+    recorded_raw = gate.get("recorded") or stored.get("recorded")
+    if isinstance(recorded_raw, str):
+        recorded = date.fromisoformat(recorded_raw[:10])
+    else:
+        recorded = datetime.now(timezone.utc).date()
+    return Evidence(
+        level=str(gate.get("level") or default_level),
+        gate_id=str(gate.get("gate_id") or default_gate_id),
+        gate_version=str(gate.get("gate_version") or "1"),
+        recorded=recorded,
+        artefact=str(
+            gate.get("artefact")
+            or f"stored:{stored.get('examples_sha256', '')[:12]}"
+        ),
+    )
+
+
 def attach_stored_l1(
     name: str,
     *,
@@ -168,19 +238,61 @@ def attach_stored_l1(
     l1_gates = [g for g in gates if g.get("level") == "L1"]
     if not l1_gates:
         raise AdmissionError(f"Stored evidence for {name!r} has no L1 gate")
-    gate = l1_gates[-1]
-    recorded_raw = gate.get("recorded") or stored.get("recorded")
-    if isinstance(recorded_raw, str):
-        recorded = date.fromisoformat(recorded_raw[:10])
-    else:
-        recorded = datetime.now(timezone.utc).date()
-    return Evidence(
-        level="L1",
-        gate_id=str(gate.get("gate_id") or "property-examples"),
-        gate_version=str(gate.get("gate_version") or "1"),
-        recorded=recorded,
-        artefact=str(
-            gate.get("artefact")
-            or f"stored:{stored.get('examples_sha256', '')[:12]}"
-        ),
+    return _evidence_from_gate(
+        l1_gates[-1],
+        stored=stored,
+        default_level="L1",
+        default_gate_id="property-examples",
     )
+
+
+def attach_stored_higher_gates(
+    name: str,
+    *,
+    stored: Mapping[str, Any],
+) -> list[Evidence]:
+    """Attach L2+ gates from a stored record; enforce CIP-0005 core L2 when required."""
+    gates = stored.get("gates") or []
+    higher = [g for g in gates if str(g.get("level") or "") not in {"", "L0", "L1"}]
+    out = [
+        _evidence_from_gate(
+            g,
+            stored=stored,
+            default_level="L2",
+            default_gate_id="stored-higher",
+        )
+        for g in higher
+    ]
+    if name in MPPCA_CORE_L2_COMPONENTS:
+        has_core = any(
+            e.gate_id == MPPCA_CORE_PROPERTIES_GATE_ID and e.level == "L2" for e in out
+        )
+        if not has_core:
+            raise AdmissionError(
+                f"Stored evidence for {name!r} missing L2 gate "
+                f"{MPPCA_CORE_PROPERTIES_GATE_ID!r}; "
+                "re-run with VONGOLE_REVERIFY_L1=1"
+            )
+    return out
+
+
+def append_mppca_core_l2_to_collected(
+    name: str,
+    collected: dict[str, Any],
+    *,
+    recorded: date | None = None,
+) -> Evidence | None:
+    """During reverify, append the CIP-0005 L2 gate to a collected record."""
+    if name not in MPPCA_CORE_L2_COMPONENTS:
+        return None
+    when = recorded or datetime.now(timezone.utc).date()
+    gate = mppca_core_properties_gate_record(recorded=when)
+    gates = list(collected.get("gates") or [])
+    if any(
+        g.get("level") == "L2" and g.get("gate_id") == MPPCA_CORE_PROPERTIES_GATE_ID
+        for g in gates
+    ):
+        return mppca_core_properties_evidence(recorded=when)
+    gates.append(gate)
+    collected["gates"] = gates
+    return mppca_core_properties_evidence(recorded=when)

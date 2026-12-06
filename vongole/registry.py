@@ -331,7 +331,7 @@ def register_component(
     # run_l1/_should_run_l1() so the artefact path can skip re-execution.
     if examples is not None:
         if stored_l1 is not None and run_l1 is not True:
-            from vongole.evidence import attach_stored_l1
+            from vongole.evidence import attach_stored_higher_gates, attach_stored_l1
 
             evidence.append(
                 attach_stored_l1(
@@ -341,6 +341,9 @@ def register_component(
                     examples=examples,
                     stored=stored_l1,
                 )
+            )
+            evidence.extend(
+                attach_stored_higher_gates(name, stored=stored_l1)
             )
         elif run_l1 is False:
             raise AdmissionError(

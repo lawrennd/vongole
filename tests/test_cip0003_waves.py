@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pytest
 
+from vongole.evidence import MPPCA_CORE_L2_COMPONENTS
 from vongole.harness import run_restricted
-from vongole.registry import clear_registry, get_registry
+from vongole.registry import LEVEL_RANK, clear_registry, get_registry
 from vongole.seeds import (
     DEFERRED_SEEDS,
     OUT_OF_SCOPE_SEEDS,
@@ -48,7 +49,13 @@ def test_wave_a_e_admitted():
     for name in expected:
         assert name not in DEFERRED_SEEDS
         assert name not in OUT_OF_SCOPE_SEEDS
-        assert get_registry()[name].highest_evidence_level() == "L1"
+        level = get_registry()[name].highest_evidence_level()
+        assert level is not None
+        assert LEVEL_RANK[level] >= LEVEL_RANK["L1"]
+        if name in MPPCA_CORE_L2_COMPONENTS:
+            assert level == "L2"
+        else:
+            assert level == "L1"
 
 
 def test_deferred_empty_after_close():
