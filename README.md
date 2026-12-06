@@ -8,7 +8,7 @@ Design source of truth: [lynguine CIP-0007](https://github.com/lawrennd/lynguine
 
 ## Status
 
-Alpha (`0.1.0a2`). CIP-0001 **Closed** (`compressed: false`); REQ-0001–0003 **Validated** (package side):
+Alpha (`0.1.0a4`). CIP-0001 / CIP-0002 **Closed**; CIP-0003 **In Progress** (Waves A–D admitted; Wave E grain deferred). REQ-0001–0003 **Validated** (package side):
 
 - `vongole.Compute` subclasses `lynguine.assess.compute.Compute`
 - Admission API: `register_component` / `Spec` / `Evidence` (L0/L1)

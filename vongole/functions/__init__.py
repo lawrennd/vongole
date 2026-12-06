@@ -1,13 +1,31 @@
 """Seed and registered assessment component implementations."""
 
-from . import compare, distance, numeric, pipeline, share_compare, stores, text
+from . import (
+    compare,
+    datetime_series,
+    distance,
+    llm,
+    misc_text,
+    nlp,
+    numeric,
+    pipeline,
+    share_compare,
+    stores,
+    text,
+    viz,
+)
 
 __all__ = [
     "compare",
+    "datetime_series",
     "distance",
+    "llm",
+    "misc_text",
+    "nlp",
     "numeric",
     "pipeline",
     "share_compare",
     "stores",
     "text",
+    "viz",
 ]

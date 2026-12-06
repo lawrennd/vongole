@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vongole"
-version = "0.1.0a3"
+version = "0.1.0a4"
 description = "Verified assessment compute registry for the lynguine DOA stack."
 readme = "README.md"
 license = "MIT"
@@ -30,13 +30,19 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Family extras are declared now; dependency pins land with seed migration.
-nlp = []
-llm = []
+# CIP-0003 family extras — pins land with deferred seed admission.
+nlp = [
+    "spacy>=3.7,<4",
+]
+llm = [
+    "openai>=1.40,<2",
+]
 distance = [
     "pot>=0.9.4",
 ]
-viz = []
+viz = [
+    "matplotlib>=3.8,<4",
+]
 
 [project.urls]
 Homepage = "https://github.com/lawrennd/vongole"
