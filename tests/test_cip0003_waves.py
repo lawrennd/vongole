@@ -168,7 +168,7 @@ def test_grain_vq_and_fit_restricted():
     vq = run_restricted(
         "subject_vq_fit", embeddings=emb, n_vq=3, seed=0, force_refit=True
     ).output
-    assert isinstance(vq, tuple) and len(vq) == 8
+    assert isinstance(vq, dict) and len(vq) == 8 and vq["n_vq"] == 3
     fit = run_restricted(
         "subject_grain_fit",
         embeddings=emb,
@@ -177,8 +177,13 @@ def test_grain_vq_and_fit_restricted():
         force_refit=True,
         seed=0,
     ).output
-    assert isinstance(fit, tuple) and len(fit) >= 8
+    assert isinstance(fit, dict) and "responsibilities" in fit
     confirm = run_restricted(
         "subject_grain_confirm_split", pending_proposal={}
     ).output
-    assert confirm == (None, None, None, None)
+    assert confirm == {
+        "uq_spec": None,
+        "uq_by_topic": None,
+        "pending_proposal": None,
+        "split_undo": None,
+    }

@@ -1,21 +1,19 @@
-"""YAML-facing grain catalogue adapters over transitions (CIP-0005 Phase 2).
+"""YAML-facing grain catalogue adapters over transitions (CIP-0005 Phase 3–4).
 
-Packing helpers (``_catalogue_from_fields`` / ``_*_fields``) are the only
-place positional tuples are assembled; they go away in Phase 3 once lynguine
-named multi-output lands. Coercion stays here until Spec-driven coercion
-exists in the engine.
+Adapters return name→value mappings for lynguine named multi-output
+(CIP-001F). Argument coercion and skip-if-unchanged memoisation live in the
+engine; ``force_refit`` remains an accepted unused argument for one alpha.
 """
 
 from __future__ import annotations
 
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Mapping, MutableMapping, Sequence
 
 import numpy as np
 
 from ..catalogue import (
     as_embedding_matrix as _as_embedding_matrix,
     phrase_list as _phrase_list,
-    responsibilities_present as _responsibilities_present,
     topic_keys,
     topic_parent_map as _topic_parent_map,
 )
@@ -37,29 +35,35 @@ from .geometry import rebuild_uq_by_topic
 from .ppca import DEFAULT_EM_ACCEPT, DEFAULT_TOPIC_SIGMA2, fit_weighted_ppca
 from .types import as_fit_dict
 
-
-def _coerce_float(value: Any, default: float) -> float:
-    """Return a finite float; missing/NaN/unparseable → *default*."""
-    if value is None or value == "":
-        return float(default)
-    try:
-        parsed = float(value)
-    except (TypeError, ValueError):
-        return float(default)
-    if parsed != parsed:  # NaN
-        return float(default)
-    return parsed
-
-
-def _coerce_int(value: Any, default: int) -> int:
-    """Return an int; missing/NaN/unparseable → *default*."""
-    if value is None or value == "":
-        return int(default)
-    try:
-        parsed = int(float(value))
-    except (TypeError, ValueError):
-        return int(default)
-    return parsed
+# Stable output field names (CIP-0005 Phase 3 / CIP-001F named multi-output).
+SEED_FIT_FIELDS: tuple[str, ...] = (
+    "responsibilities",
+    "uq_by_topic",
+    "uq_spec",
+    "topic_keys",
+    "topic_labels",
+    "topic_parent",
+    "topic_tree",
+    "focus_topic",
+)
+PROPOSE_UNDO_FIELDS: tuple[str, ...] = (
+    "uq_spec",
+    "uq_by_topic",
+    "topic_keys",
+    "responsibilities",
+    "focus_topic",
+    "topic_labels",
+    "topic_parent",
+    "topic_tree",
+    "pending_proposal",
+    "split_undo",
+)
+CONFIRM_FIELDS: tuple[str, ...] = (
+    "uq_spec",
+    "uq_by_topic",
+    "pending_proposal",
+    "split_undo",
+)
 
 
 def _topic_index(keys: Sequence[str], focus: str) -> int:
@@ -116,7 +120,7 @@ def _catalogue_from_fields(
     )
 
 
-def _seed_fit_fields(
+def _seed_fit_record(
     cat: TopicCatalogue,
     X: np.ndarray,
     phrases: Any,
@@ -124,8 +128,8 @@ def _seed_fit_fields(
     *,
     component_fits: Sequence[dict] | None = None,
     mass_threshold: float = 0.05,
-) -> tuple:
-    """Pack catalogue + derived planes/tree into the admitted 8-tuple."""
+) -> dict[str, Any]:
+    """Pack catalogue + derived planes/tree into the admitted seed record."""
     phrase_list = _phrase_list(phrases, X.shape[0])
     uq_map = rebuild_uq_by_topic(
         X,
@@ -137,16 +141,16 @@ def _seed_fit_fields(
     focus = cat.focus
     tree = topic_tree_markdown(cat, mass_threshold=float(mass_threshold))
     spec = uq_map.get(focus) or next(iter(uq_map.values()), {})
-    return (
-        cat.responsibilities.tolist(),
-        uq_map,
-        spec,
-        list(cat.keys),
-        dict(cat.labels),
-        dict(cat.parent),
-        tree,
-        focus,
-    )
+    return {
+        "responsibilities": cat.responsibilities.tolist(),
+        "uq_by_topic": uq_map,
+        "uq_spec": spec,
+        "topic_keys": list(cat.keys),
+        "topic_labels": dict(cat.labels),
+        "topic_parent": dict(cat.parent),
+        "topic_tree": tree,
+        "focus_topic": focus,
+    }
 
 
 def subject_grain_seed_fit(
@@ -156,7 +160,7 @@ def subject_grain_seed_fit(
     sigma2_mode: str = "fixed",
     em_accept: int = 40,
     k: int = 1,
-    force_refit: bool = False,
+    force_refit: bool = False,  # accepted; ignored (CIP-001F memo replaces it)
     responsibilities=None,
     uq_by_topic=None,
     uq_spec=None,
@@ -168,48 +172,24 @@ def subject_grain_seed_fit(
     seed: int = 0,
     row_weights=None,
     **_kwargs,
-):
-    """k=1 (or k) MPPCA seed on a packed corpus row (CIP-0015).
+) -> Mapping[str, Any]:
+    """k=1 (or k) MPPCA seed on a packed corpus row (CIP-0015 / CIP-0005).
 
-    Adapter over ``grain_seed``. Skip-if-already-fit remains here until
-    engine memoisation (Phase 4 / lynguine CIP-001F).
-    Returns
-    ``(responsibilities, uq_by_topic, uq_spec, topic_keys, topic_labels,
-    topic_parent, topic_tree, focus_topic)``.
+    Returns a name→value mapping for lynguine named multi-output::
+
+        responsibilities, uq_by_topic, uq_spec, topic_keys, topic_labels,
+        topic_parent, topic_tree, focus_topic
     """
+    del force_refit, responsibilities, uq_by_topic, uq_spec
+    del topic_keys_existing, topic_labels, topic_parent, topic_tree, focus_topic
     X = _as_embedding_matrix(embeddings)
     if X.ndim != 2:
         raise ValueError(
             f"subject_grain_seed_fit embeddings must be 2-D, got shape {X.shape}"
         )
-    if not force_refit and _responsibilities_present(responsibilities):
-        R_exist = np.asarray(responsibilities, float)
-        if R_exist.ndim == 2 and R_exist.shape[0] == X.shape[0]:
-            cat = _catalogue_from_fields(
-                responsibilities=R_exist,
-                topic_keys_existing=topic_keys_existing or _kwargs.get("topic_keys"),
-                topic_labels=topic_labels,
-                topic_parent=topic_parent,
-                focus_topic=focus_topic,
-            )
-            uq_map = uq_by_topic if isinstance(uq_by_topic, dict) else {}
-            spec = uq_spec if isinstance(uq_spec, dict) else (
-                uq_map.get(cat.focus) or next(iter(uq_map.values()), {})
-            )
-            tree = topic_tree or topic_tree_markdown(cat)
-            return (
-                responsibilities,
-                uq_map,
-                spec,
-                list(cat.keys),
-                dict(cat.labels),
-                dict(cat.parent),
-                tree,
-                cat.focus,
-            )
 
-    k_i = int(k) if k is not None else 1
-    max_iter = int(em_accept) if em_accept is not None else 40
+    k_i = 1 if k is None else int(k)
+    max_iter = 40 if em_accept is None else int(em_accept)
     mode = str(sigma2_mode or "fixed").strip().lower()
     weights = row_weights
     if mode == "profile":
@@ -218,24 +198,19 @@ def subject_grain_seed_fit(
         )
         fit = as_fit_dict(profiled["fit"])
         s2 = float(profiled["sigma2"])
+        keys = topic_keys(fit["responsibilities"].shape[1])
         cat = TopicCatalogue(
-            keys=tuple(topic_keys(fit["responsibilities"].shape[1])),
+            keys=tuple(keys),
             responsibilities=np.asarray(fit["responsibilities"], float),
-            labels={
-                key: f"Topic {i}"
-                for i, key in enumerate(topic_keys(fit["responsibilities"].shape[1]))
-            },
-            parent={
-                key: None
-                for key in topic_keys(fit["responsibilities"].shape[1])
-            },
-            focus=topic_keys(fit["responsibilities"].shape[1])[0],
+            labels={key: f"Topic {i}" for i, key in enumerate(keys)},
+            parent={key: None for key in keys},
+            focus=keys[0],
         )
-        return _seed_fit_fields(
+        return _seed_fit_record(
             cat, X, phrases, s2, component_fits=fit.get("component_fits")
         )
 
-    s2 = float(sigma2) if sigma2 not in (None, "") else DEFAULT_TOPIC_SIGMA2
+    s2 = DEFAULT_TOPIC_SIGMA2 if sigma2 is None else float(sigma2)
     cat = grain_seed(
         X,
         k_i,
@@ -247,7 +222,7 @@ def subject_grain_seed_fit(
     # Re-fit component_fits for plane rebuild (grain_seed does not expose them).
     R = cat.responsibilities
     cfs = [fit_weighted_ppca(X, R[:, j], s2, seed=int(seed)) for j in range(R.shape[1])]
-    return _seed_fit_fields(cat, X, phrases, s2, component_fits=cfs)
+    return _seed_fit_record(cat, X, phrases, s2, component_fits=cfs)
 
 
 def subject_grain_propose_split(
@@ -255,8 +230,8 @@ def subject_grain_propose_split(
     responsibilities: Any,
     phrases: Any = None,
     focus_topic: Any = "T0",
-    sigma2: float = 0.05,
-    em_accept: int = 40,
+    sigma2: float | None = None,
+    em_accept: int | None = None,
     mass_threshold: float = 0.05,
     n_children: int = 2,
     topic_labels: Any = None,
@@ -265,19 +240,20 @@ def subject_grain_propose_split(
     cluster_method: Any = "mppca",
     topic_keys_existing: Any = None,
     **_kwargs,
-) -> tuple:
+) -> Mapping[str, Any]:
     """Propose a soft split via ``grain_propose_split``; pack pending/undo.
 
     Returns
     -------
-    tuple
-        ``(uq_spec, uq_by_topic, topic_keys, responsibilities, focus_topic,
-        topic_labels, topic_parent, topic_tree, pending_proposal, split_undo)``.
+    Mapping
+        ``uq_spec``, ``uq_by_topic``, ``topic_keys``, ``responsibilities``,
+        ``focus_topic``, ``topic_labels``, ``topic_parent``, ``topic_tree``,
+        ``pending_proposal``, ``split_undo``.
     """
     require_soft_method(cluster_method)
     X = _as_embedding_matrix(embeddings)
-    s2 = _coerce_float(sigma2, DEFAULT_TOPIC_SIGMA2)
-    em_iters = max(1, _coerce_int(em_accept, DEFAULT_EM_ACCEPT))
+    s2 = DEFAULT_TOPIC_SIGMA2 if sigma2 is None else float(sigma2)
+    em_iters = max(1, DEFAULT_EM_ACCEPT if em_accept is None else int(em_accept))
     phrase_list = _phrase_list(phrases, len(X))
 
     before = _catalogue_from_fields(
@@ -387,9 +363,9 @@ def subject_grain_propose_split(
         proposed = planes_after_accept.get(focus_new) or next(
             iter(planes_after_accept.values()), {}
         )
-    uq_by_topic = dict(planes_after_accept)
+    uq_by_topic_out: MutableMapping[str, Any] = dict(planes_after_accept)
     for ck in proposal.child_keys:
-        uq_by_topic[ck] = proposed
+        uq_by_topic_out[ck] = proposed
 
     pending_proposal = {
         "kind": "split",
@@ -412,42 +388,53 @@ def subject_grain_propose_split(
         },
     }
     tree = topic_tree_markdown(after, mass_threshold=float(mass_threshold))
-    return (
-        proposed,
-        uq_by_topic,
-        list(after.keys),
-        R_new.tolist(),
-        focus_new,
-        labels_out,
-        parent_out,
-        tree,
-        pending_proposal,
-        split_undo,
-    )
+    return {
+        "uq_spec": proposed,
+        "uq_by_topic": dict(uq_by_topic_out),
+        "topic_keys": list(after.keys),
+        "responsibilities": R_new.tolist(),
+        "focus_topic": focus_new,
+        "topic_labels": labels_out,
+        "topic_parent": parent_out,
+        "topic_tree": tree,
+        "pending_proposal": pending_proposal,
+        "split_undo": split_undo,
+    }
 
 
 def subject_grain_confirm_split(
     pending_proposal: Any = None,
-) -> tuple:
+) -> Mapping[str, Any]:
     """Seal a proposed split: overlay → per-topic planes; clear pending/undo.
 
     Does not touch EM controls.
 
     Returns
     -------
-    tuple
-        ``(uq_spec, uq_by_topic, pending_proposal, split_undo)``.
+    Mapping
+        ``uq_spec``, ``uq_by_topic``, ``pending_proposal``, ``split_undo``.
     """
+    empty = {
+        "uq_spec": None,
+        "uq_by_topic": None,
+        "pending_proposal": None,
+        "split_undo": None,
+    }
     if not isinstance(pending_proposal, dict) or not pending_proposal:
-        return (None, None, None, None)
+        return empty
     planes = pending_proposal.get("planes_after_accept")
     focus = pending_proposal.get("focus")
     if not isinstance(planes, dict) or not planes:
-        return (None, None, None, None)
+        return empty
     uq_spec = planes.get(focus) if focus is not None else None
     if uq_spec is None:
         uq_spec = next(iter(planes.values()), {})
-    return (uq_spec, planes, None, None)
+    return {
+        "uq_spec": uq_spec,
+        "uq_by_topic": planes,
+        "pending_proposal": None,
+        "split_undo": None,
+    }
 
 
 def subject_grain_undo_split(
@@ -455,15 +442,13 @@ def subject_grain_undo_split(
     embeddings: Any = None,
     phrases: Any = None,
     sigma2: Any = None,
-) -> tuple:
+) -> Mapping[str, Any]:
     """Reject a proposed split: restore catalogue geometry; clear pending/undo.
 
     Returns
     -------
-    tuple
-        ``(uq_spec, uq_by_topic, topic_keys, responsibilities, focus_topic,
-        topic_labels, topic_parent, topic_tree, pending_proposal, split_undo)``
-        — last two cleared.
+    Mapping
+        Same keys as propose (``pending_proposal`` / ``split_undo`` cleared).
     """
     if not isinstance(split_undo, dict) or not split_undo:
         raise ValueError("No split_undo snapshot — nothing to reject.")
@@ -492,15 +477,15 @@ def subject_grain_undo_split(
     if uq_spec is None and isinstance(uq_by_topic, dict) and uq_by_topic:
         uq_spec = uq_by_topic.get(cat.focus) or next(iter(uq_by_topic.values()), {})
     tree = topic_tree_markdown(cat)
-    return (
-        uq_spec,
-        uq_by_topic,
-        list(cat.keys),
-        cat.responsibilities.tolist(),
-        cat.focus,
-        dict(cat.labels),
-        dict(cat.parent),
-        tree,
-        None,
-        None,
-    )
+    return {
+        "uq_spec": uq_spec,
+        "uq_by_topic": uq_by_topic,
+        "topic_keys": list(cat.keys),
+        "responsibilities": cat.responsibilities.tolist(),
+        "focus_topic": cat.focus,
+        "topic_labels": dict(cat.labels),
+        "topic_parent": dict(cat.parent),
+        "topic_tree": tree,
+        "pending_proposal": None,
+        "split_undo": None,
+    }

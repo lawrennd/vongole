@@ -1,13 +1,16 @@
-"""CIP-0005 Phase 2: subject adapters + admission boundary."""
+"""CIP-0005 Phase 2–4: subject adapters + admission boundary."""
 
 from __future__ import annotations
+
+from typing import Mapping
 
 import numpy as np
 import pytest
 
 from vongole.functions.grain.mppca.subjects import (
+    SEED_FIT_FIELDS,
     _catalogue_from_fields,
-    _seed_fit_fields,
+    _seed_fit_record,
     subject_grain_propose_split,
     subject_grain_seed_fit,
 )
@@ -53,6 +56,9 @@ def test_propose_admitted_and_naming_still_dropped():
     assert get_registry()["subject_grain_propose_split"].highest_evidence_level() == "L2"
     assert get_registry()["subject_grain_fit"].highest_evidence_level() == "L2"
     assert get_registry()["subject_grain_confirm_split"].highest_evidence_level() == "L1"
+    seed_spec = get_registry()["subject_grain_seed_fit"].spec
+    assert isinstance(seed_spec.outputs, Mapping)
+    assert set(seed_spec.outputs) == set(SEED_FIT_FIELDS)
 
 
 def test_propose_restricted_harness():
@@ -66,7 +72,7 @@ def test_propose_restricted_harness():
         force_refit=True,
         seed=0,
     ).output
-    R = seed_out[0]
+    R = seed_out["responsibilities"]
     out = run_restricted(
         "subject_grain_propose_split",
         embeddings=emb,
@@ -76,22 +82,21 @@ def test_propose_restricted_harness():
         seed=1,
         n_children=2,
     ).output
-    assert isinstance(out, tuple) and len(out) == 10
-    assert isinstance(out[8], dict) and out[8].get("kind") == "split"
-    assert isinstance(out[9], dict) and "responsibilities" in out[9]
+    assert isinstance(out, Mapping) and len(out) == 10
+    assert isinstance(out["pending_proposal"], dict) and out["pending_proposal"].get("kind") == "split"
+    assert isinstance(out["split_undo"], dict) and "responsibilities" in out["split_undo"]
 
 
 def test_adapter_round_trip_seed_fields():
     X = np.asarray(_emb(seed=3), dtype=float)
     cat = grain_seed(X, k=2, sigma2=0.02, seed=3, max_iter=10)
-    packed = _seed_fit_fields(cat, X, [f"p{i}" for i in range(len(X))], 0.02)
-    R, _uq, _spec, keys, labels, parent, _tree, focus = packed
+    packed = _seed_fit_record(cat, X, [f"p{i}" for i in range(len(X))], 0.02)
     again = _catalogue_from_fields(
-        responsibilities=R,
-        topic_keys_existing=keys,
-        topic_labels=labels,
-        topic_parent=parent,
-        focus_topic=focus,
+        responsibilities=packed["responsibilities"],
+        topic_keys_existing=packed["topic_keys"],
+        topic_labels=packed["topic_labels"],
+        topic_parent=packed["topic_parent"],
+        focus_topic=packed["focus_topic"],
     )
     assert again.keys == cat.keys
     assert again.focus == cat.focus
@@ -100,10 +105,10 @@ def test_adapter_round_trip_seed_fields():
     assert dict(again.parent) == dict(cat.parent)
 
 
-def test_seed_adapter_tuple_shape():
+def test_seed_adapter_record_shape():
     emb = _emb(seed=4)
     out = subject_grain_seed_fit(
         emb, phrases=[f"p{i}" for i in range(len(emb))], k=2, force_refit=True, seed=4
     )
-    assert isinstance(out, tuple) and len(out) == 8
-    assert np.asarray(out[0]).shape[1] == 2
+    assert isinstance(out, Mapping) and set(out) >= set(SEED_FIT_FIELDS)
+    assert np.asarray(out["responsibilities"]).shape[1] == 2
