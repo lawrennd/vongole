@@ -33,9 +33,8 @@ _SEEDS_LOADED = False
 
 # CIP-0003 Close disposition: not admitted to vongole; remain lynguine (or UX).
 _DROPPED_WAVE_E_UX: dict[str, str] = {
-    "subject_grain_propose_split": (
-        "CIP-0003 Wave E drop: CIP-001E bucket C interactive grain UX"
-    ),
+    # CIP-0005: propose is a state-passing transition (admitted). Bucket-C
+    # drop narrows to interaction-only UX (buttons / naming) in referia.
     "subject_grain_name_focus_topic": (
         "CIP-0003 Wave E drop: CIP-001E bucket C interactive grain UX"
     ),
@@ -123,6 +122,7 @@ WAVE_E_GRAIN_SEEDS = frozenset(
         "subject_grain_fit",
         "subject_grain_reset",
         "subject_grain_seed_fit",
+        "subject_grain_propose_split",
         "subject_grain_confirm_split",
         "subject_grain_undo_split",
     }
@@ -952,6 +952,7 @@ def load_seeds() -> None:
     def _catalogue_tuple_ok(embeddings, out) -> bool:
         return isinstance(out, tuple) and len(out) >= 8
 
+    _grain_effect = "state-passing"
     _admit(
         "subject_vq_fit",
         fn=grain.subject_vq_fit,
@@ -980,6 +981,7 @@ def load_seeds() -> None:
                 ),
             )
         ],
+        effect=_grain_effect,
     )
     _admit(
         "subject_grain_seed_fit",
@@ -1009,6 +1011,7 @@ def load_seeds() -> None:
                 ),
             )
         ],
+        effect=_grain_effect,
     )
     _admit(
         "subject_grain_fit",
@@ -1040,6 +1043,7 @@ def load_seeds() -> None:
                 ),
             )
         ],
+        effect=_grain_effect,
     )
     _admit(
         "subject_grain_reset",
@@ -1067,6 +1071,46 @@ def load_seeds() -> None:
                 ),
             )
         ],
+        effect=_grain_effect,
+    )
+    _admit(
+        "subject_grain_propose_split",
+        fn=grain.subject_grain_propose_split,
+        inputs={
+            "embeddings": "matrix",
+            "responsibilities": "matrix",
+            "focus_topic": "str",
+            "sigma2": "float",
+            "seed": "int",
+            "n_children": "int",
+        },
+        outputs="tuple",
+        examples=[
+            {
+                "embeddings": _grain_emb,
+                "responsibilities": [
+                    [1.0, 0.0],
+                    [1.0, 0.0],
+                    [0.0, 1.0],
+                    [0.0, 1.0],
+                    [0.5, 0.5],
+                    [0.5, 0.5],
+                ],
+                "focus_topic": "T0",
+                "sigma2": 0.05,
+                "seed": 0,
+                "n_children": 2,
+            }
+        ],
+        properties=[
+            Property(
+                "propose_tuple",
+                lambda embeddings, responsibilities, focus_topic, sigma2, seed, n_children, out: (
+                    isinstance(out, tuple) and len(out) == 10
+                ),
+            )
+        ],
+        effect=_grain_effect,
     )
     _admit(
         "subject_grain_confirm_split",
@@ -1081,6 +1125,7 @@ def load_seeds() -> None:
                 and len(out) == 4,
             )
         ],
+        effect=_grain_effect,
     )
     _admit(
         "subject_grain_undo_split",
@@ -1106,6 +1151,7 @@ def load_seeds() -> None:
                 lambda split_undo, out: isinstance(out, tuple) and len(out) == 10,
             )
         ],
+        effect=_grain_effect,
     )
 
     if (
