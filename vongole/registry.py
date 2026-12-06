@@ -158,12 +158,27 @@ def get_component(name: str) -> ComponentEntry:
         ) from exc
 
 
+_LYNGUINE_ACCESS_NAMES: frozenset[str] | None = None
+
+
 def lynguine_access_names() -> frozenset[str]:
     """Names already owned by lynguine access compute (must not be shadowed)."""
+    global _LYNGUINE_ACCESS_NAMES
+    if _LYNGUINE_ACCESS_NAMES is not None:
+        return _LYNGUINE_ACCESS_NAMES
     import lynguine.assess.compute
 
     compute = lynguine.assess.compute.Compute({})
-    return frozenset(entry["name"] for entry in compute._compute_functions_list())
+    _LYNGUINE_ACCESS_NAMES = frozenset(
+        entry["name"] for entry in compute._compute_functions_list()
+    )
+    return _LYNGUINE_ACCESS_NAMES
+
+
+def clear_lynguine_access_name_cache() -> None:
+    """Test helper: drop cached lynguine access names."""
+    global _LYNGUINE_ACCESS_NAMES
+    _LYNGUINE_ACCESS_NAMES = None
 
 
 def _is_bound_method(fn: Callable[..., Any]) -> bool:
@@ -188,6 +203,62 @@ def _today() -> date:
     return datetime.now(timezone.utc).date()
 
 
+def _should_run_l1() -> bool:
+    """True when L1 properties should execute (reverify or missing artefact)."""
+    import os
+
+    flag = os.environ.get("VONGOLE_REVERIFY_L1", "").strip().lower()
+    if flag in {"1", "true", "yes", "on"}:
+        return True
+    if flag in {"0", "false", "no", "off"}:
+        return False
+    # Default: run when no stored evidence artefact is present.
+    from vongole.evidence import default_evidence_path, evidence_artefact_present
+
+    return not evidence_artefact_present(default_evidence_path())
+
+
+def check_spec_signature(
+    name: str,
+    spec: Spec,
+    implementation: Callable[..., Any],
+) -> None:
+    """L0: every Spec.inputs key must appear on the free-function signature.
+
+    ``**kwargs`` / VAR_KEYWORD satisfies any Spec key (and injectable extras
+    such as ``complete=`` that are not Spec inputs).
+    """
+    try:
+        sig = inspect.signature(implementation)
+    except (TypeError, ValueError) as exc:
+        raise AdmissionError(
+            f"Refusing {name!r}: cannot inspect implementation signature ({exc})"
+        ) from exc
+    params = sig.parameters
+    has_var_keyword = any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
+    )
+    named = {
+        p.name
+        for p in params.values()
+        if p.kind
+        in (
+            inspect.Parameter.POSITIONAL_ONLY,
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            inspect.Parameter.KEYWORD_ONLY,
+        )
+    }
+    missing = [key for key in spec.inputs if key not in named and not has_var_keyword]
+    if missing:
+        qual = getattr(implementation, "__qualname__", repr(implementation))
+        mod = getattr(implementation, "__module__", "")
+        raise AdmissionError(
+            f"Refusing {name!r}: Spec.inputs {missing} not in signature "
+            f"of {mod}.{qual} (parameters={sorted(named)}; "
+            f"var_keyword={'yes' if has_var_keyword else 'no'})"
+        )
+
+
 def register_component(
     name: str,
     *,
@@ -198,13 +269,16 @@ def register_component(
     implementation_version: str = "1",
     examples: Sequence[Mapping[str, Any]] | None = None,
     l1_call_kwargs: Mapping[str, Any] | None = None,
+    run_l1: bool | None = None,
+    stored_l1: Mapping[str, Any] | None = None,
     context: bool = False,
     allow_shadow_lynguine: bool = False,
 ) -> ComponentEntry:
     """Admit a free-function assessment component.
 
-    Records L0 evidence on success. When ``examples`` are provided, runs
-    declared properties and records L1 evidence as well.
+    Records L0 evidence on success (declared Spec + signature check). When
+    ``examples`` are provided and L1 should run, executes properties.
+    Otherwise attaches stored L1 evidence when ``stored_l1`` is supplied.
 
     ``l1_call_kwargs`` are merged into every L1 example call only (e.g. an
     injectable ``complete=`` stub). They are not part of the admitted Spec
@@ -231,6 +305,7 @@ def register_component(
         )
 
     spec.validate()
+    check_spec_signature(name, spec, implementation)
 
     if name in _REGISTRY:
         raise AdmissionError(f"Name collision: {name!r} is already admitted")
@@ -244,30 +319,51 @@ def register_component(
     evidence = [
         Evidence(
             level="L0",
-            gate_id="declared-spec",
+            gate_id="spec-signature",
             gate_version="1",
             recorded=_today(),
             artefact=f"spec@{spec.version}",
         )
     ]
 
+    # Direct callers (and unit tests): run L1 when examples are given unless
+    # stored_l1 is supplied or run_l1 is explicitly False. Seed loading passes
+    # run_l1/_should_run_l1() so the artefact path can skip re-execution.
     if examples is not None:
-        _run_l1_properties(
-            name,
-            spec,
-            implementation,
-            examples,
-            call_kwargs=l1_call_kwargs,
-        )
-        evidence.append(
-            Evidence(
-                level="L1",
-                gate_id="property-examples",
-                gate_version="1",
-                recorded=_today(),
-                artefact=f"{len(examples)} examples",
+        if stored_l1 is not None and run_l1 is not True:
+            from vongole.evidence import attach_stored_l1
+
+            evidence.append(
+                attach_stored_l1(
+                    name,
+                    implementation=implementation,
+                    spec=spec,
+                    examples=examples,
+                    stored=stored_l1,
+                )
             )
-        )
+        elif run_l1 is False:
+            raise AdmissionError(
+                f"L1 for {name!r} requires stored_l1 evidence when "
+                "run_l1=False (set VONGOLE_REVERIFY_L1=1 to regenerate)"
+            )
+        else:
+            _run_l1_properties(
+                name,
+                spec,
+                implementation,
+                examples,
+                call_kwargs=l1_call_kwargs,
+            )
+            evidence.append(
+                Evidence(
+                    level="L1",
+                    gate_id="property-examples",
+                    gate_version="1",
+                    recorded=_today(),
+                    artefact=f"{len(examples)} examples",
+                )
+            )
 
     impl = Implementation(
         kind=kind,
@@ -341,23 +437,48 @@ def _run_l1_properties(
             f"{sorted(overlap)}"
         )
     for i, example in enumerate(examples):
-        kwargs = {k: example[k] for k in input_names if k in example}
-        missing = set(input_names) - set(kwargs)
+        undeclared = set(example) - set(input_names)
+        if undeclared:
+            raise AdmissionError(
+                f"Example {i} for {name!r} has undeclared keys "
+                f"{sorted(undeclared)}; Spec.inputs={input_names}. "
+                "Pass non-Spec injectables via l1_call_kwargs only."
+            )
+        missing = set(input_names) - set(example)
         if missing:
             raise AdmissionError(
                 f"Example {i} for {name!r} missing inputs {sorted(missing)}"
             )
+        kwargs = {k: example[k] for k in input_names}
         out = implementation(**kwargs, **extra)
-        check_kwargs = dict(kwargs)
         for prop in spec.properties:
-            try:
-                ok = prop.check(*[check_kwargs[k] for k in input_names], out)
-            except TypeError:
-                ok = prop.check(**check_kwargs, out=out)
+            ok = _invoke_property_check(prop, input_names, kwargs, out)
             if not ok:
                 raise AdmissionError(
                     f"L1 property {prop.name!r} failed for {name!r} on example {i}"
                 )
+
+
+def _invoke_property_check(
+    prop: Property,
+    input_names: Sequence[str],
+    kwargs: Mapping[str, Any],
+    out: Any,
+) -> bool:
+    """Call a property check using its signature; do not swallow check errors."""
+    try:
+        sig = inspect.signature(prop.check)
+    except (TypeError, ValueError):
+        return bool(prop.check(*[kwargs[k] for k in input_names], out))
+    params = list(sig.parameters.values())
+    accepts_var_keyword = any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in params
+    )
+    if accepts_var_keyword or any(
+        p.kind == inspect.Parameter.KEYWORD_ONLY for p in params
+    ):
+        return bool(prop.check(**dict(kwargs), out=out))
+    return bool(prop.check(*[kwargs[k] for k in input_names], out))
 
 
 def admitted_compute_entries(

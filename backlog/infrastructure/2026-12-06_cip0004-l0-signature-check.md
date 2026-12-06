@@ -1,7 +1,7 @@
 ---
 id: "2026-12-06_cip0004-l0-signature-check"
 title: "CIP-0004: L0 Spec ↔ signature check on admission"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-06"
 last_updated: "2026-12-06"
@@ -25,10 +25,15 @@ On `register_component`, require `inspect.signature(implementation)` to cover ev
 
 ## Acceptance Criteria
 
-- [ ] Spec input missing from signature → admission refused
-- [ ] `**kwargs` / VAR_KEYWORD satisfies undeclared Spec extras policy as documented
-- [ ] Unit tests cover pass and fail paths
+- [x] Spec input missing from signature → admission refused
+- [x] `**kwargs` / VAR_KEYWORD satisfies undeclared Spec extras policy as documented
+- [x] Unit tests cover pass and fail paths
 
 ## Related
 
 - CIP: 0004
+
+## Progress Updates
+
+### 2026-12-06
+Implemented `check_spec_signature` in `vongole/registry.py`; tests in `tests/test_cip0004_gates.py`.

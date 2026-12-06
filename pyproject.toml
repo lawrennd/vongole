@@ -65,6 +65,10 @@ lynguine = { git = "https://github.com/lawrennd/lynguine.git", branch = "main" }
 [tool.hatch.build.targets.wheel]
 packages = ["vongole"]
 
+# CIP-0004 stored L1 artefact (not a .py module member by default).
+[tool.hatch.build.targets.wheel.force-include]
+"vongole/evidence/seeds.json" = "vongole/evidence/seeds.json"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [

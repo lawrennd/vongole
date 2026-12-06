@@ -1,0 +1,1182 @@
+{
+  "components": {
+    "add": {
+      "example_count": 2,
+      "examples_sha256": "9d69ede515cec8d31e129f67ad56d25e9453c0e494cd9119b38f5ee548a00336",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "2 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "add",
+      "qualname": "add",
+      "spec_version": "1"
+    },
+    "addmonth": {
+      "example_count": 1,
+      "examples_sha256": "9e74163d9e70627a9487c48e44db80f7e7101920cb6b3eafb6d9c777a2d54fee",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.datetime_series",
+      "name": "addmonth",
+      "qualname": "addmonth",
+      "spec_version": "1"
+    },
+    "addyear": {
+      "example_count": 1,
+      "examples_sha256": "9e74163d9e70627a9487c48e44db80f7e7101920cb6b3eafb6d9c777a2d54fee",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.datetime_series",
+      "name": "addyear",
+      "qualname": "addyear",
+      "spec_version": "1"
+    },
+    "augmentcurrency": {
+      "example_count": 1,
+      "examples_sha256": "44b8631c9b582ea4b4f10c1bd90aff188556eba29dd3694bec9091ad2e391b0b",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.datetime_series",
+      "name": "augmentcurrency",
+      "qualname": "augmentcurrency",
+      "spec_version": "1"
+    },
+    "augmentmonth": {
+      "example_count": 1,
+      "examples_sha256": "2e075f19dfafeff0fa9a3c5d2b6814de52b2dcb4f7c51394d7ca5adffb2091fa",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.datetime_series",
+      "name": "augmentmonth",
+      "qualname": "augmentmonth",
+      "spec_version": "1"
+    },
+    "augmentyear": {
+      "example_count": 1,
+      "examples_sha256": "2e075f19dfafeff0fa9a3c5d2b6814de52b2dcb4f7c51394d7ca5adffb2091fa",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.datetime_series",
+      "name": "augmentyear",
+      "qualname": "augmentyear",
+      "spec_version": "1"
+    },
+    "comment_list": {
+      "example_count": 1,
+      "examples_sha256": "fae2efbc34e8ca9885fb0df771774545377b9c4c21391d40dda3025fa9bd5584",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.misc_text",
+      "name": "comment_list",
+      "qualname": "comment_list",
+      "spec_version": "1"
+    },
+    "dot": {
+      "example_count": 1,
+      "examples_sha256": "59fa2cd2e67b4119e25670af210a823b8505e7d3670de1a8f9e598e74edcfd2b",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "dot",
+      "qualname": "dot",
+      "spec_version": "1"
+    },
+    "gte": {
+      "example_count": 2,
+      "examples_sha256": "ba2f9f5300627cb0e046dd076b28ef11af1332ab8f6b2cc4b50ec2971478f7c6",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "2 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "gte",
+      "qualname": "gte",
+      "spec_version": "1"
+    },
+    "histogram": {
+      "example_count": 1,
+      "examples_sha256": "c58c8379d7bacbeaef55964f9b0608a57b9c7ec2d914f631c35b61fe6c381417",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.viz",
+      "name": "histogram",
+      "qualname": "histogram",
+      "spec_version": "1"
+    },
+    "identity": {
+      "example_count": 1,
+      "examples_sha256": "23adce5adbaf0784b704ee66ab28208bec9fd91771995bfdc8bab61434e9a230",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.misc_text",
+      "name": "identity",
+      "qualname": "identity",
+      "spec_version": "1"
+    },
+    "len": {
+      "example_count": 1,
+      "examples_sha256": "d9d2044a3ebfd8d3b7d354c5d3c61453e829c2750feb6296d573dab378d40750",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "len",
+      "qualname": "len_values",
+      "spec_version": "1"
+    },
+    "list_lengths": {
+      "example_count": 1,
+      "examples_sha256": "e850245121b241b8de6d68584139e8b54cad2080230f54ed2e539835f99fe712",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.text",
+      "name": "list_lengths",
+      "qualname": "list_lengths",
+      "spec_version": "1"
+    },
+    "llm_chat": {
+      "example_count": 1,
+      "examples_sha256": "55b8d9bbefa2e0b37b503f5b0cf6fa3cbcffde492c0d57e4b94326a721c2b994",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.llm",
+      "name": "llm_chat",
+      "qualname": "llm_chat",
+      "spec_version": "1"
+    },
+    "llm_classify": {
+      "example_count": 1,
+      "examples_sha256": "25696452cc264ebb92fc3c5f31eda3a6fb63dd08b26f4410110797fa560a0cbd",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.llm",
+      "name": "llm_classify",
+      "qualname": "llm_classify",
+      "spec_version": "1"
+    },
+    "llm_classify_grounds": {
+      "example_count": 1,
+      "examples_sha256": "559e789ff840c224239948e28ff1d241da132cd125c73654e93730f9bc131841",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.llm",
+      "name": "llm_classify_grounds",
+      "qualname": "llm_classify_grounds",
+      "spec_version": "1"
+    },
+    "llm_complete": {
+      "example_count": 1,
+      "examples_sha256": "426752c97a6e942e521332fb36868e1d0413a735d94feb6ba436c07be2433594",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.llm",
+      "name": "llm_complete",
+      "qualname": "llm_complete",
+      "spec_version": "1"
+    },
+    "llm_embed": {
+      "example_count": 1,
+      "examples_sha256": "45d99042d82e2644c2b0c3e9f2a227a608bfaf7d9ee848c03853d5f29cdab386",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.llm",
+      "name": "llm_embed",
+      "qualname": "llm_embed",
+      "spec_version": "1"
+    },
+    "llm_embed_extraction_phrases": {
+      "example_count": 1,
+      "examples_sha256": "c14461d331dac50e8f5610b22f0f97f27640fcf6f8ef669ffad373f5cc5bdf21",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.llm",
+      "name": "llm_embed_extraction_phrases",
+      "qualname": "llm_embed_extraction_phrases",
+      "spec_version": "1"
+    },
+    "llm_extract": {
+      "example_count": 1,
+      "examples_sha256": "ef80d188d34c9395234940e968d27bf5816f4565532aedaf0257c81afccccd77",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.llm",
+      "name": "llm_extract",
+      "qualname": "llm_extract",
+      "spec_version": "1"
+    },
+    "llm_summarise": {
+      "example_count": 1,
+      "examples_sha256": "55859c2f1a59b914d25f4f44eb6f0f9e7c3368801a448b2822147079b7881614",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.llm",
+      "name": "llm_summarise",
+      "qualname": "llm_summarise",
+      "spec_version": "1"
+    },
+    "lte": {
+      "example_count": 1,
+      "examples_sha256": "687a566109d3f2238106757e12939ec3186e4390fe150dc4866852af883afc90",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "lte",
+      "qualname": "lte",
+      "spec_version": "1"
+    },
+    "matmul": {
+      "example_count": 1,
+      "examples_sha256": "fcd0322e07825b9b4a397ff56b94662534e092c7dee67d01688367d49d2097e9",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "matmul",
+      "qualname": "matmul",
+      "spec_version": "1"
+    },
+    "max": {
+      "example_count": 1,
+      "examples_sha256": "6cbedab2119eb7c32d6492a1d84b608a2006d1f4c637d171d4ec8037d040eea6",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "max",
+      "qualname": "max_values",
+      "spec_version": "1"
+    },
+    "multiply": {
+      "example_count": 1,
+      "examples_sha256": "c381d15c338c17b28fbe85f2895b035a3bef21b3459245ea9fa71c7a6f1dee59",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "multiply",
+      "qualname": "multiply",
+      "spec_version": "1"
+    },
+    "named_entities": {
+      "example_count": 1,
+      "examples_sha256": "e9cbbc0d33f4512f4db671a1a2ce94cb8af3bda18d469d7e56425c6e74b6cd75",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.nlp",
+      "name": "named_entities",
+      "qualname": "named_entities",
+      "spec_version": "1"
+    },
+    "named_store_status": {
+      "example_count": 1,
+      "examples_sha256": "0bc5ff559f3c381e016ef4f32d6c894fb08e3be839d78b24955075446e6b00fe",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.stores",
+      "name": "named_store_status",
+      "qualname": "named_store_status",
+      "spec_version": "1"
+    },
+    "next_integer": {
+      "example_count": 1,
+      "examples_sha256": "f46cec62c493c1601b5cdb10e9641979aa755f5a33e3195befb12c374dfc4bb4",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "next_integer",
+      "qualname": "next_integer",
+      "spec_version": "1"
+    },
+    "paragraph_split": {
+      "example_count": 1,
+      "examples_sha256": "b816ccbfe8e3eba9b59fa5303ebbb9c984bf8eb24408c3ee3a75fe8464860aeb",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.text",
+      "name": "paragraph_split",
+      "qualname": "paragraph_split",
+      "spec_version": "1"
+    },
+    "pipeline_dag_figure": {
+      "example_count": 1,
+      "examples_sha256": "a065b46d88ed475e5db656beecdda48fda2cc3d1019eb8e0df486d9dae739c2e",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.pipeline",
+      "name": "pipeline_dag_figure",
+      "qualname": "pipeline_dag_figure",
+      "spec_version": "1"
+    },
+    "pipeline_stage_params_md": {
+      "example_count": 1,
+      "examples_sha256": "1d2769cc900c749b34a3d2156d30f41b48083434c8b488000ad7e4cc3e07714f",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.pipeline",
+      "name": "pipeline_stage_params_md",
+      "qualname": "pipeline_stage_params_md",
+      "spec_version": "1"
+    },
+    "return_longest": {
+      "example_count": 1,
+      "examples_sha256": "bd9617ee19aeb2b1bfa6995512a0407bd8ade397a4b8b7f42989173a3ccaccb1",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.text",
+      "name": "return_longest",
+      "qualname": "return_longest",
+      "spec_version": "1"
+    },
+    "return_shortest": {
+      "example_count": 1,
+      "examples_sha256": "bd9617ee19aeb2b1bfa6995512a0407bd8ade397a4b8b7f42989173a3ccaccb1",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.text",
+      "name": "return_shortest",
+      "qualname": "return_shortest",
+      "spec_version": "1"
+    },
+    "run_basis_share_compare": {
+      "example_count": 1,
+      "examples_sha256": "6dd0e0ba4807923e8dff42b34143a9db984828efcdf514136d6b69cc528f5731",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.share_compare",
+      "name": "run_basis_share_compare",
+      "qualname": "run_basis_share_compare",
+      "spec_version": "1"
+    },
+    "run_document_distance_analysis": {
+      "example_count": 1,
+      "examples_sha256": "c20a3a0aa7ab28aa548d5abb7ad3e9fda898436638f6673af153caffa955c2c3",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.distance",
+      "name": "run_document_distance_analysis",
+      "qualname": "run_document_distance_analysis",
+      "spec_version": "1"
+    },
+    "run_format_share_compare": {
+      "example_count": 1,
+      "examples_sha256": "ab4d08e22825263f5598679eeb120c74c292d778d59d599d637072dc58295bd9",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.share_compare",
+      "name": "run_format_share_compare",
+      "qualname": "run_format_share_compare",
+      "spec_version": "1"
+    },
+    "run_question_type_stress": {
+      "example_count": 1,
+      "examples_sha256": "96ebc6d1972eeb193632d7027ab821e49fa1bec77b56f210aa94d7d8acb0a299",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.compare",
+      "name": "run_question_type_stress",
+      "qualname": "run_question_type_stress",
+      "spec_version": "1"
+    },
+    "run_wordlist_floor": {
+      "example_count": 1,
+      "examples_sha256": "f0a50104c27af3f995f88bbcf45e12e7a69bda49b7b126dc5d6bbd6a54b3dd3a",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.compare",
+      "name": "run_wordlist_floor",
+      "qualname": "run_wordlist_floor",
+      "spec_version": "1"
+    },
+    "sentence_split": {
+      "example_count": 1,
+      "examples_sha256": "346bef3be8150135fe8d0f1034f9499462725fdb85341ad09d5a29088d9f9041",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.nlp",
+      "name": "sentence_split",
+      "qualname": "sentence_split",
+      "spec_version": "1"
+    },
+    "subject_grain_confirm_split": {
+      "example_count": 1,
+      "examples_sha256": "7864d1f36aa57de19912608ac2bea050e70d859ce2e9c02d3b943d494a74d648",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.grain.mppca",
+      "name": "subject_grain_confirm_split",
+      "qualname": "subject_grain_confirm_split",
+      "spec_version": "1"
+    },
+    "subject_grain_fit": {
+      "example_count": 1,
+      "examples_sha256": "5249e4d047c775534b53dd637d655ce0f21f7cf7928f1561e1f9d7b9b57d238d",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.grain.fit",
+      "name": "subject_grain_fit",
+      "qualname": "subject_grain_fit",
+      "spec_version": "1"
+    },
+    "subject_grain_reset": {
+      "example_count": 1,
+      "examples_sha256": "d80fd30d1a2f96624eb175c9b6d22d8f66d48c568afa30c630729bd2a20caa86",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.grain.fit",
+      "name": "subject_grain_reset",
+      "qualname": "subject_grain_reset",
+      "spec_version": "1"
+    },
+    "subject_grain_seed_fit": {
+      "example_count": 1,
+      "examples_sha256": "812a424d93cc193617039497d5a06ce7bea3125f04808d77af94ea3592a4f537",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.grain.mppca",
+      "name": "subject_grain_seed_fit",
+      "qualname": "subject_grain_seed_fit",
+      "spec_version": "1"
+    },
+    "subject_grain_undo_split": {
+      "example_count": 1,
+      "examples_sha256": "bb30d4e47652557d5d2ecb84c0656523cb8ea91e18cd5b8fba5ba1addfa2804e",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.grain.mppca",
+      "name": "subject_grain_undo_split",
+      "qualname": "subject_grain_undo_split",
+      "spec_version": "1"
+    },
+    "subject_vq_fit": {
+      "example_count": 1,
+      "examples_sha256": "f737d6cc0568098055795fde4de3b36dafe3ee5460f62a2481d23977b06764d1",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.grain.vq",
+      "name": "subject_vq_fit",
+      "qualname": "subject_vq_fit",
+      "spec_version": "1"
+    },
+    "subtract": {
+      "example_count": 1,
+      "examples_sha256": "8ac0744ec5947c0271416ee37843a39bb8600fbd8d482e61ec64a4872be5caa9",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "subtract",
+      "qualname": "subtract",
+      "spec_version": "1"
+    },
+    "sum": {
+      "example_count": 1,
+      "examples_sha256": "d9d2044a3ebfd8d3b7d354c5d3c61453e829c2750feb6296d573dab378d40750",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.numeric",
+      "name": "sum",
+      "qualname": "sum_values",
+      "spec_version": "1"
+    },
+    "text_summarizer": {
+      "example_count": 1,
+      "examples_sha256": "ffa3ba8347f5fa959e2dd56fde72368f629cca89e20bd6b7be7f33550977a1be",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.nlp",
+      "name": "text_summarizer",
+      "qualname": "text_summarizer",
+      "spec_version": "1"
+    },
+    "word_count": {
+      "example_count": 3,
+      "examples_sha256": "f06d952db0ab8e3ab1f098c5ccd2c67c893ab8a67d8d527a29bafee9ba3e9962",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-06"
+        },
+        {
+          "artefact": "3 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-06"
+        }
+      ],
+      "module": "vongole.functions.text",
+      "name": "word_count",
+      "qualname": "word_count",
+      "spec_version": "1"
+    }
+  },
+  "format_version": 1,
+  "recorded": "2026-12-06"
+}

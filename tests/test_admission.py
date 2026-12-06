@@ -65,7 +65,9 @@ def test_reject_lynguine_shadow():
     with pytest.raises(AdmissionError, match="shadows lynguine"):
         register_component(
             "today",
-            spec=Spec(inputs={"format": "str"}, outputs="str", effect="pure"),
+            # Spec must match the free-function signature (L0); shadow check
+            # still fires because the name collides with lynguine access.
+            spec=Spec(inputs={"text": "str"}, outputs="str", effect="pure"),
             implementation=text.word_count,
         )
 

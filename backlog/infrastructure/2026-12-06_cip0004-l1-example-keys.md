@@ -1,7 +1,7 @@
 ---
 id: "2026-12-06_cip0004-l1-example-keys"
 title: "CIP-0004: Refuse undeclared L1 example keys; align grain Specs"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-06"
 last_updated: "2026-12-06"
@@ -26,10 +26,15 @@ Stop silently dropping example keys not in `Spec.inputs`. Expand grain/VQ Spec.i
 
 ## Acceptance Criteria
 
-- [ ] Undeclared example key → `AdmissionError` naming the key
-- [ ] Grain/VQ L1 examples either match Spec or Spec grows to include knobs
-- [ ] Regression test that silent-drop cannot recur
+- [x] Undeclared example key → `AdmissionError` naming the key
+- [x] Grain/VQ L1 examples either match Spec or Spec grows to include knobs
+- [x] Regression test that silent-drop cannot recur
 
 ## Related
 
 - CIP: 0004
+
+## Progress Updates
+
+### 2026-12-06
+`_run_l1_properties` refuses undeclared keys; grain/VQ Specs expanded in `seeds.py`.
