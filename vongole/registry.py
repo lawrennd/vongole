@@ -197,6 +197,7 @@ def register_component(
     kind: str = "python",
     implementation_version: str = "1",
     examples: Sequence[Mapping[str, Any]] | None = None,
+    l1_call_kwargs: Mapping[str, Any] | None = None,
     context: bool = False,
     allow_shadow_lynguine: bool = False,
 ) -> ComponentEntry:
@@ -204,6 +205,10 @@ def register_component(
 
     Records L0 evidence on success. When ``examples`` are provided, runs
     declared properties and records L1 evidence as well.
+
+    ``l1_call_kwargs`` are merged into every L1 example call only (e.g. an
+    injectable ``complete=`` stub). They are not part of the admitted Spec
+    and are not baked into the registered implementation.
     """
     if not name or not isinstance(name, str):
         raise AdmissionError("Component name must be a non-empty string")
@@ -247,7 +252,13 @@ def register_component(
     ]
 
     if examples is not None:
-        _run_l1_properties(name, spec, implementation, examples)
+        _run_l1_properties(
+            name,
+            spec,
+            implementation,
+            examples,
+            call_kwargs=l1_call_kwargs,
+        )
         evidence.append(
             Evidence(
                 level="L1",
@@ -311,6 +322,8 @@ def _run_l1_properties(
     spec: Spec,
     implementation: Callable[..., Any],
     examples: Sequence[Mapping[str, Any]],
+    *,
+    call_kwargs: Mapping[str, Any] | None = None,
 ) -> None:
     if not spec.properties:
         raise AdmissionError(
@@ -320,6 +333,13 @@ def _run_l1_properties(
         raise AdmissionError(f"L1 for {name!r} requires at least one example")
 
     input_names = list(spec.inputs.keys())
+    extra = dict(call_kwargs or {})
+    overlap = set(extra) & set(input_names)
+    if overlap:
+        raise AdmissionError(
+            f"l1_call_kwargs for {name!r} collide with Spec.inputs: "
+            f"{sorted(overlap)}"
+        )
     for i, example in enumerate(examples):
         kwargs = {k: example[k] for k in input_names if k in example}
         missing = set(input_names) - set(kwargs)
@@ -327,12 +347,13 @@ def _run_l1_properties(
             raise AdmissionError(
                 f"Example {i} for {name!r} missing inputs {sorted(missing)}"
             )
-        out = implementation(**kwargs)
+        out = implementation(**kwargs, **extra)
+        check_kwargs = dict(kwargs)
         for prop in spec.properties:
             try:
-                ok = prop.check(*[kwargs[k] for k in input_names], out)
+                ok = prop.check(*[check_kwargs[k] for k in input_names], out)
             except TypeError:
-                ok = prop.check(**kwargs, out=out)
+                ok = prop.check(**check_kwargs, out=out)
             if not ok:
                 raise AdmissionError(
                     f"L1 property {prop.name!r} failed for {name!r} on example {i}"
@@ -369,11 +390,19 @@ def admitted_compute_entries(
 def ensure_l1(
     name: str,
     examples: Sequence[Mapping[str, Any]],
+    *,
+    l1_call_kwargs: Mapping[str, Any] | None = None,
 ) -> Evidence:
     """Run properties for an already-admitted component and record L1 evidence."""
     entry = get_component(name)
     impl = entry.primary()
-    _run_l1_properties(name, entry.spec, impl.callable, examples)
+    _run_l1_properties(
+        name,
+        entry.spec,
+        impl.callable,
+        examples,
+        call_kwargs=l1_call_kwargs,
+    )
     evidence = Evidence(
         level="L1",
         gate_id="property-examples",

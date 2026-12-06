@@ -114,11 +114,38 @@ def test_histogram_writes(tmp_path: Path):
     assert Path(path).exists()
 
 
-def test_llm_complete_recorded_seed():
+def test_llm_seeds_are_real_module_functions():
     load_seeds()
-    out = run_restricted("llm_complete", text="ping").output
-    assert isinstance(out, str)
-    assert "recorded:" in out or out
+    from vongole.functions import llm as llm_mod
+
+    entry = get_registry()["llm_complete"]
+    assert entry.primary().callable is llm_mod.llm_complete
+    assert entry.primary().module.endswith("vongole.functions.llm")
+    embed = get_registry()["llm_embed"]
+    assert embed.primary().callable is llm_mod.llm_embed
+
+
+def test_llm_complete_via_injected_complete():
+    load_seeds()
+    out = run_restricted(
+        "llm_complete",
+        text="ping",
+        complete=lambda prompt, **kwargs: f"recorded:{prompt[:32]}",
+    ).output
+    assert out == "recorded:ping"
+
+
+def test_llm_complete_via_recorded_store():
+    from vongole.harness import recorded_responses
+
+    load_seeds()
+    store = recorded_responses()
+    store.record("llm_complete", "canned")
+    try:
+        out = run_restricted("llm_complete", text="ignored").output
+        assert out == "canned"
+    finally:
+        store.responses.pop("llm_complete", None)
 
 
 def test_grain_vq_and_fit_restricted():
