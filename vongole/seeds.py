@@ -159,6 +159,8 @@ def _admit(
     examples: list[dict[str, Any]],
     properties: list[Property],
     effect: str = "pure",
+    l1_call_kwargs: dict[str, Any] | None = None,
+    provenance: dict[str, str] | None = None,
 ) -> None:
     if name in get_registry():
         return
@@ -172,8 +174,10 @@ def _admit(
             properties=properties,
         ),
         implementation=fn,
-        provenance={"design": "lawrennd", "body": "human", "seed": "batch1"},
+        provenance=provenance
+        or {"design": "lawrennd", "body": "human", "seed": "batch1"},
         examples=examples,
+        l1_call_kwargs=l1_call_kwargs,
     )
 
 
@@ -742,44 +746,25 @@ def load_seeds() -> None:
     )
 
     # --- CIP-0003 Wave D: llm free functions ---
-    # L1 examples use recorded-response stubs (no live network at admission).
+    # Register real bodies; L1 injects stubs so CI never hits the network.
     def _stub_complete(prompt: str, **kwargs: Any) -> str:
         return f"recorded:{prompt[:32]}"
 
-    def _llm_complete_seed(text: str, **kwargs: Any) -> str:
-        return llm.llm_complete(text, complete=_stub_complete, **kwargs)
-
-    def _llm_summarise_seed(text: str, **kwargs: Any) -> str:
-        return llm.llm_summarise(text, complete=_stub_complete, **kwargs)
-
-    def _llm_extract_seed(text: str, extraction_type: str, **kwargs: Any) -> str:
-        return llm.llm_extract(
-            text, extraction_type, complete=_stub_complete, **kwargs
-        )
-
-    def _llm_classify_seed(text: str, categories: Any, **kwargs: Any) -> str:
-        return llm.llm_classify(
-            text, categories, complete=_stub_complete, **kwargs
-        )
-
-    def _llm_chat_seed(messages: Any, **kwargs: Any) -> str:
-        return llm.llm_chat(messages, complete=_stub_complete, **kwargs)
-
-    def _llm_embed_seed(texts: Any, **kwargs: Any) -> list:
+    def _stub_embed(texts: Any, **kwargs: Any) -> list:
         n = 1 if isinstance(texts, str) else len(list(texts))
         return [[0.0, 1.0] for _ in range(n)]
 
-    def _llm_embed_phrases_seed(phrases: Any, **kwargs: Any) -> list:
-        return _llm_embed_seed(phrases, **kwargs)
-
-    def _llm_classify_grounds_seed(text: str, grounds: Any, **kwargs: Any) -> str:
-        return llm.llm_classify_grounds(
-            text, grounds, complete=_stub_complete, **kwargs
-        )
+    _wave_d_prov = {
+        "design": "lawrennd",
+        "body": "human",
+        "seed": "cip0003-wave-d",
+    }
+    _llm_l1 = {"complete": _stub_complete}
+    _embed_l1 = {"embed": _stub_embed}
 
     _admit(
         "llm_complete",
-        fn=_llm_complete_seed,
+        fn=llm.llm_complete,
         inputs={"text": "str"},
         outputs="str",
         examples=[{"text": "ping"}],
@@ -787,10 +772,12 @@ def load_seeds() -> None:
             Property("str_result", lambda text, out: isinstance(out, str)),
         ],
         effect="external",
+        l1_call_kwargs=_llm_l1,
+        provenance=_wave_d_prov,
     )
     _admit(
         "llm_summarise",
-        fn=_llm_summarise_seed,
+        fn=llm.llm_summarise,
         inputs={"text": "str"},
         outputs="str",
         examples=[{"text": "long text"}],
@@ -798,10 +785,12 @@ def load_seeds() -> None:
             Property("str_result", lambda text, out: isinstance(out, str)),
         ],
         effect="external",
+        l1_call_kwargs=_llm_l1,
+        provenance=_wave_d_prov,
     )
     _admit(
         "llm_extract",
-        fn=_llm_extract_seed,
+        fn=llm.llm_extract,
         inputs={"text": "str", "extraction_type": "str"},
         outputs="str",
         examples=[{"text": "todo: ship", "extraction_type": "action items"}],
@@ -812,10 +801,12 @@ def load_seeds() -> None:
             ),
         ],
         effect="external",
+        l1_call_kwargs=_llm_l1,
+        provenance=_wave_d_prov,
     )
     _admit(
         "llm_classify",
-        fn=_llm_classify_seed,
+        fn=llm.llm_classify,
         inputs={"text": "str", "categories": "sequence"},
         outputs="str",
         examples=[{"text": "hello", "categories": ["a", "b"]}],
@@ -826,10 +817,12 @@ def load_seeds() -> None:
             ),
         ],
         effect="external",
+        l1_call_kwargs=_llm_l1,
+        provenance=_wave_d_prov,
     )
     _admit(
         "llm_chat",
-        fn=_llm_chat_seed,
+        fn=llm.llm_chat,
         inputs={"messages": "sequence"},
         outputs="str",
         examples=[{"messages": [{"role": "user", "content": "hi"}]}],
@@ -837,10 +830,12 @@ def load_seeds() -> None:
             Property("str_result", lambda messages, out: isinstance(out, str)),
         ],
         effect="external",
+        l1_call_kwargs=_llm_l1,
+        provenance=_wave_d_prov,
     )
     _admit(
         "llm_embed",
-        fn=_llm_embed_seed,
+        fn=llm.llm_embed,
         inputs={"texts": "sequence"},
         outputs="matrix",
         examples=[{"texts": ["a", "b"]}],
@@ -848,10 +843,12 @@ def load_seeds() -> None:
             Property("list_result", lambda texts, out: isinstance(out, list)),
         ],
         effect="external",
+        l1_call_kwargs=_embed_l1,
+        provenance=_wave_d_prov,
     )
     _admit(
         "llm_embed_extraction_phrases",
-        fn=_llm_embed_phrases_seed,
+        fn=llm.llm_embed_extraction_phrases,
         inputs={"phrases": "sequence"},
         outputs="matrix",
         examples=[{"phrases": ["x"]}],
@@ -859,10 +856,12 @@ def load_seeds() -> None:
             Property("list_result", lambda phrases, out: isinstance(out, list)),
         ],
         effect="external",
+        l1_call_kwargs=_embed_l1,
+        provenance=_wave_d_prov,
     )
     _admit(
         "llm_classify_grounds",
-        fn=_llm_classify_grounds_seed,
+        fn=llm.llm_classify_grounds,
         inputs={"text": "str", "grounds": "sequence"},
         outputs="str",
         examples=[{"text": "evidence", "grounds": ["g1", "g2"]}],
@@ -873,6 +872,8 @@ def load_seeds() -> None:
             ),
         ],
         effect="external",
+        l1_call_kwargs=_llm_l1,
+        provenance=_wave_d_prov,
     )
 
     # --- CIP-0003 Wave E: grain / VQ (plotly stubs; sklearn optional) ---

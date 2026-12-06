@@ -167,20 +167,27 @@ def llm_chat(
     )
 
 
+EmbedFn = Callable[..., list[list[float]]]
+
+
 def llm_embed(
     texts: Sequence[str] | str,
     model: str = "text-embedding-3-small",
+    embed: Optional[EmbedFn] = None,
     **kwargs: Any,
 ) -> list[list[float]]:
-    """Embed text(s); requires ``vongole[llm]`` / openai."""
+    """Embed text(s); requires ``vongole[llm]`` / openai unless ``embed=`` is set."""
+    payload = [texts] if isinstance(texts, str) else list(texts)
+    if embed is not None:
+        return embed(payload, model=model, **kwargs)
     try:
         from openai import OpenAI
     except ImportError as exc:  # pragma: no cover
         raise ImportError(
-            "llm_embed requires vongole[llm] (pip install 'vongole[llm]')."
+            "llm_embed requires vongole[llm] (pip install 'vongole[llm]') "
+            "or an injected embed= callable."
         ) from exc
     client = OpenAI()
-    payload = [texts] if isinstance(texts, str) else list(texts)
     resp = client.embeddings.create(model=model, input=payload, **kwargs)
     return [item.embedding for item in resp.data]
 
@@ -188,10 +195,11 @@ def llm_embed(
 def llm_embed_extraction_phrases(
     phrases: Sequence[str],
     model: str = "text-embedding-3-small",
+    embed: Optional[EmbedFn] = None,
     **kwargs: Any,
 ) -> list[list[float]]:
     """Embed extraction phrases (thin alias of :func:`llm_embed`)."""
-    return llm_embed(phrases, model=model, **kwargs)
+    return llm_embed(phrases, model=model, embed=embed, **kwargs)
 
 
 def llm_classify_grounds(
