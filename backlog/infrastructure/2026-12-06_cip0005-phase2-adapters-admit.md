@@ -1,7 +1,7 @@
 ---
 id: "2026-12-06_cip0005-phase2-adapters-admit"
 title: "CIP-0005 Phase 2: adapters, state-passing, admit propose_split"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-06"
 last_updated: "2026-12-06"
@@ -33,15 +33,21 @@ dropped. Adapter round-trip: fields → TopicCatalogue → fields identity.
 
 ## Acceptance Criteria
 
-- [ ] Adapters preserve admitted names, signatures, and return shapes
-- [ ] Grain Wave E components use `effect="state-passing"`
-- [ ] `subject_grain_propose_split` admitted; `_DROPPED_WAVE_E_UX` updated
-- [ ] Restricted harness resolves propose under restricted profile
-- [ ] Adapter round-trip tests on representative rows
-- [ ] Naming UX drops still present for name_focus / ensure_seed_names
+- [x] Adapters preserve admitted names, signatures, and return shapes
+- [x] Grain Wave E components use `effect="state-passing"`
+- [x] `subject_grain_propose_split` admitted; `_DROPPED_WAVE_E_UX` updated
+- [x] Restricted harness resolves propose under restricted profile
+- [x] Adapter round-trip tests on representative rows
+- [x] Naming UX drops still present for name_focus / ensure_seed_names
 
 ## Related
 
 - CIP: 0005
 - Depends on: `2026-12-06_cip0005-phase2-transitions`
 - Blocks: `2026-12-06_cip0005-phase2-evidence`
+
+## Progress Updates
+
+### 2026-12-06
+Completed on `cip0005-phase2-adapters`. Evidence artefact regenerated for the
+new propose admit; L2 gate attach remains on the evidence task.

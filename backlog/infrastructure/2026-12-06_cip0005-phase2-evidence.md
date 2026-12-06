@@ -28,10 +28,14 @@ evidence on admitted Layer-2 grain components (not on unregistered core
 functions). Completing this task is the last Close criterion for CIP-0005
 Phases 1–2.
 
+**Note (2026-12-06):** L1 artefact was refreshed in the adapters PR (propose
+admit + `state-passing`). Remaining work is attaching the L2 core-properties
+gate and closing CIP-0005 Phases 1–2.
+
 ## Acceptance Criteria
 
-- [ ] `VONGOLE_REVERIFY_L1=1` regenerates `seeds.json` cleanly
-- [ ] Default `load_seeds` loads stored L1 without re-fitting grain
+- [x] `VONGOLE_REVERIFY_L1=1` regenerates `seeds.json` cleanly *(adapters PR)*
+- [x] Default `load_seeds` loads stored L1 without re-fitting grain
 - [ ] L2 gate `mppca-core-properties` recorded on relevant admitted components
 - [ ] Full pytest + CIP-0004 gate tests green
 - [ ] CIP-0005 implementation status Phases 1–2 checkboxes ready to mark done
