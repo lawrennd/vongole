@@ -9,6 +9,7 @@ from vongole.functions import (
     compare,
     datetime_series,
     distance,
+    grain,
     llm,
     misc_text,
     nlp,
@@ -23,7 +24,20 @@ from vongole.registry import Property, Spec, get_registry, register_component
 
 _SEEDS_LOADED = False
 
-# Remaining after CIP-0003 Waves A–D (dataframe boundary + map + grain).
+# Remaining after CIP-0003 Waves A–E (dataframe boundary + map).
+# Wave E bucket-C UX names dropped from inventory (CIP-001E); not admitted.
+_DROPPED_WAVE_E_UX: dict[str, str] = {
+    "subject_grain_propose_split": (
+        "CIP-0003 Wave E drop: CIP-001E bucket C interactive grain UX"
+    ),
+    "subject_grain_name_focus_topic": (
+        "CIP-0003 Wave E drop: CIP-001E bucket C interactive grain UX"
+    ),
+    "subject_grain_ensure_seed_names": (
+        "CIP-0003 Wave E drop: CIP-001E bucket C on-load side effect"
+    ),
+}
+
 DEFERRED_SEEDS: dict[str, str] = {
     "map": "needs careful free-function re-expression; CIP-0003 trail",
     "ascending": "DataFrame-wide sorter; lynguine.util.dataframe — not scalar boundary",
@@ -35,15 +49,6 @@ DEFERRED_SEEDS: dict[str, str] = {
     "former": "DataFrame date-range filter; lynguine.util.dataframe",
     "recent": "DataFrame year filter; lynguine.util.dataframe",
     "onbool": "DataFrame bool filter; lynguine.util.dataframe",
-    "subject_vq_fit": "CIP-0003 Wave E grain/VQ",
-    "subject_grain_fit": "CIP-0003 Wave E grain/VQ",
-    "subject_grain_reset": "CIP-0003 Wave E grain/VQ",
-    "subject_grain_seed_fit": "CIP-0003 Wave E grain/VQ",
-    "subject_grain_propose_split": "CIP-0003 Wave E bucket C / grain UX",
-    "subject_grain_confirm_split": "CIP-0003 Wave E grain/VQ",
-    "subject_grain_undo_split": "CIP-0003 Wave E grain/VQ",
-    "subject_grain_name_focus_topic": "CIP-0003 Wave E bucket C / grain UX",
-    "subject_grain_ensure_seed_names": "CIP-0003 Wave E bucket C / grain UX",
 }
 
 # CIP-0003 Waves A–D names admitted in this package revision.
@@ -76,6 +81,16 @@ WAVE_D_LLM_SEEDS = frozenset(
         "llm_embed",
         "llm_embed_extraction_phrases",
         "llm_classify_grounds",
+    }
+)
+WAVE_E_GRAIN_SEEDS = frozenset(
+    {
+        "subject_vq_fit",
+        "subject_grain_fit",
+        "subject_grain_reset",
+        "subject_grain_seed_fit",
+        "subject_grain_confirm_split",
+        "subject_grain_undo_split",
     }
 )
 
@@ -831,6 +846,132 @@ def load_seeds() -> None:
             ),
         ],
         effect="external",
+    )
+
+    # --- CIP-0003 Wave E: grain / VQ (plotly stubs; sklearn optional) ---
+    _grain_emb = [
+        [1.0, 0.0],
+        [0.9, 0.1],
+        [0.0, 1.0],
+        [0.1, 0.9],
+        [0.5, 0.5],
+        [0.4, 0.6],
+    ]
+    _grain_phrases = ["a", "b", "c", "d", "e", "f"]
+
+    def _vq_tuple_ok(embeddings, out) -> bool:
+        return isinstance(out, tuple) and len(out) == 8
+
+    def _catalogue_tuple_ok(embeddings, out) -> bool:
+        return isinstance(out, tuple) and len(out) >= 8
+
+    _admit(
+        "subject_vq_fit",
+        fn=grain.subject_vq_fit,
+        inputs={"embeddings": "matrix"},
+        outputs="tuple",
+        examples=[
+            {
+                "embeddings": _grain_emb,
+                "phrases": _grain_phrases,
+                "n_vq": 3,
+                "seed": 0,
+                "force_refit": True,
+            }
+        ],
+        properties=[Property("vq_tuple", _vq_tuple_ok)],
+    )
+    _admit(
+        "subject_grain_seed_fit",
+        fn=grain.subject_grain_seed_fit,
+        inputs={"embeddings": "matrix"},
+        outputs="tuple",
+        examples=[
+            {
+                "embeddings": _grain_emb,
+                "phrases": _grain_phrases,
+                "k": 1,
+                "force_refit": True,
+                "seed": 0,
+            }
+        ],
+        properties=[Property("catalogue_tuple", _catalogue_tuple_ok)],
+    )
+    _admit(
+        "subject_grain_fit",
+        fn=grain.subject_grain_fit,
+        inputs={"embeddings": "matrix"},
+        outputs="tuple",
+        examples=[
+            {
+                "embeddings": _grain_emb,
+                "phrases": _grain_phrases,
+                "cluster_method": "kmeans",
+                "n_clusters": 2,
+                "force_refit": True,
+                "seed": 0,
+            }
+        ],
+        properties=[Property("catalogue_tuple", _catalogue_tuple_ok)],
+    )
+    _admit(
+        "subject_grain_reset",
+        fn=grain.subject_grain_reset,
+        inputs={"embeddings": "matrix"},
+        outputs="tuple",
+        examples=[
+            {
+                "embeddings": _grain_emb,
+                "phrases": _grain_phrases,
+                "cluster_method": "mppca",
+                "seed": 0,
+            }
+        ],
+        properties=[
+            Property(
+                "reset_tuple",
+                lambda embeddings, out: isinstance(out, tuple) and len(out) >= 8,
+            )
+        ],
+    )
+    _admit(
+        "subject_grain_confirm_split",
+        fn=grain.subject_grain_confirm_split,
+        inputs={"pending_proposal": "mapping"},
+        outputs="tuple",
+        examples=[{"pending_proposal": {}}],
+        properties=[
+            Property(
+                "confirm_tuple",
+                lambda pending_proposal, out: isinstance(out, tuple)
+                and len(out) == 4,
+            )
+        ],
+    )
+    _admit(
+        "subject_grain_undo_split",
+        fn=grain.subject_grain_undo_split,
+        inputs={"split_undo": "mapping"},
+        outputs="tuple",
+        examples=[
+            {
+                "split_undo": {
+                    "topic_keys": ["T0"],
+                    "responsibilities": [[1.0], [1.0]],
+                    "focus_topic": "T0",
+                    "topic_labels": {"T0": "Topic 0"},
+                    "topic_parent": {"T0": None},
+                    "uq_by_topic": {"T0": {}},
+                    "uq_spec": {},
+                }
+            }
+        ],
+        properties=[
+            Property(
+                "undo_tuple",
+                lambda split_undo, out: isinstance(out, tuple) and len(out) == 10,
+            )
+        ],
     )
 
     _SEEDS_LOADED = True

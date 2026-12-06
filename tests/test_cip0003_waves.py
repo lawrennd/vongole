@@ -1,4 +1,4 @@
-"""CIP-0003 Waves A–D admissions."""
+"""CIP-0003 Waves A–E admissions."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ from vongole.seeds import (
     WAVE_B_TEXT_NLP_SEEDS,
     WAVE_C_VIZ_SEEDS,
     WAVE_D_LLM_SEEDS,
+    WAVE_E_GRAIN_SEEDS,
+    _DROPPED_WAVE_E_UX,
     load_seeds,
 )
 
@@ -30,7 +32,7 @@ def _clean_registry():
     seeds_mod._SEEDS_LOADED = False
 
 
-def test_wave_a_d_admitted():
+def test_wave_a_e_admitted():
     load_seeds()
     names = set(get_registry())
     expected = (
@@ -38,6 +40,7 @@ def test_wave_a_d_admitted():
         | WAVE_B_TEXT_NLP_SEEDS
         | WAVE_C_VIZ_SEEDS
         | WAVE_D_LLM_SEEDS
+        | WAVE_E_GRAIN_SEEDS
     )
     assert expected <= names
     for name in expected:
@@ -45,10 +48,19 @@ def test_wave_a_d_admitted():
         assert get_registry()[name].highest_evidence_level() == "L1"
 
 
-def test_dataframe_and_grain_still_deferred():
+def test_dataframe_and_map_still_deferred():
     assert "ascending" in DEFERRED_SEEDS
-    assert "subject_grain_fit" in DEFERRED_SEEDS
     assert "map" in DEFERRED_SEEDS
+    assert "subject_grain_fit" not in DEFERRED_SEEDS
+
+
+def test_wave_e_bucket_c_dropped_not_admitted():
+    load_seeds()
+    names = set(get_registry())
+    for name, reason in _DROPPED_WAVE_E_UX.items():
+        assert name not in DEFERRED_SEEDS
+        assert name not in names
+        assert "bucket C" in reason or "CIP-001E" in reason
 
 
 def test_addmonth_restricted():
@@ -95,3 +107,32 @@ def test_llm_complete_recorded_seed():
     out = run_restricted("llm_complete", text="ping").output
     assert isinstance(out, str)
     assert "recorded:" in out or out
+
+
+def test_grain_vq_and_fit_restricted():
+    load_seeds()
+    emb = [
+        [1.0, 0.0],
+        [0.9, 0.1],
+        [0.0, 1.0],
+        [0.1, 0.9],
+        [0.5, 0.5],
+        [0.4, 0.6],
+    ]
+    vq = run_restricted(
+        "subject_vq_fit", embeddings=emb, n_vq=3, seed=0, force_refit=True
+    ).output
+    assert isinstance(vq, tuple) and len(vq) == 8
+    fit = run_restricted(
+        "subject_grain_fit",
+        embeddings=emb,
+        cluster_method="kmeans",
+        n_clusters=2,
+        force_refit=True,
+        seed=0,
+    ).output
+    assert isinstance(fit, tuple) and len(fit) >= 8
+    confirm = run_restricted(
+        "subject_grain_confirm_split", pending_proposal={}
+    ).output
+    assert confirm == (None, None, None, None)

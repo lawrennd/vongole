@@ -43,6 +43,9 @@ distance = [
 viz = [
     "matplotlib>=3.8,<4",
 ]
+grain = [
+    "scikit-learn>=1.3,<2",
+]
 
 [project.urls]
 Homepage = "https://github.com/lawrennd/vongole"
