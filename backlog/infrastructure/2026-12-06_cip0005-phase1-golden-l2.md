@@ -38,6 +38,7 @@ Phase 2; Phase 1 ships the pytest suite.
 
 - [x] Golden fixtures checked in (or generated once from pre-split `main` and frozen)
 - [x] Post-split outputs match goldens bit-for-bit (or documented float tol)
+      — CI: column-aligned ``allclose`` (KMeans label order / BLAS float noise)
 - [x] L2 property tests cover the CIP-0005 Layer 1 list
 - [x] Drift policy documented in test module docstring: stop, do not fix forward
 - [x] Full pytest green
