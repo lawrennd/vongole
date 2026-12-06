@@ -8,7 +8,7 @@ Design source of truth: [lynguine CIP-0007](https://github.com/lawrennd/lynguine
 
 ## Status
 
-Alpha (`0.1.0a4`). CIP-0001 / CIP-0002 / CIP-0003 **Closed**; CIP-0004 **Implemented** (awaiting Close). REQ-0001–0003 **Validated** (package side):
+Alpha (`0.1.0a4`). CIP-0001–0004 **Closed** (`DEFERRED_SEEDS` empty; dataframe/`map` remain lynguine util). REQ-0001–0003 **Validated** (package side):
 
 - `vongole.Compute` subclasses `lynguine.assess.compute.Compute`
 - Admission API: `register_component` / `Spec` / `Evidence` (L0 Spec↔signature, L1 examples)
@@ -17,7 +17,7 @@ Alpha (`0.1.0a4`). CIP-0001 / CIP-0002 / CIP-0003 **Closed**; CIP-0004 **Impleme
 - Restricted profile + harness (no referia dependency)
 - CI runs import smoke + harness smoke + full pytest
 
-Still open: CIP-0004 Close + compression into formal docs, optional Wave F naming/aliases, referia inheritance (lynguine CIP-0007 Phases 3–5).
+Still open: CIP compression into formal docs, optional Wave F naming/aliases, referia inheritance (lynguine CIP-0007 Phases 3–5).
 
 ## Install
 
