@@ -1,7 +1,7 @@
 ---
 id: "2026-12-06_cip0005-phase1-golden-l2"
 title: "CIP-0005 Phase 1: golden tests + L2 core properties"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-06"
 last_updated: "2026-12-06"
@@ -36,14 +36,21 @@ Phase 2; Phase 1 ships the pytest suite.
 
 ## Acceptance Criteria
 
-- [ ] Golden fixtures checked in (or generated once from pre-split `main` and frozen)
-- [ ] Post-split outputs match goldens bit-for-bit (or documented float tol)
-- [ ] L2 property tests cover the CIP-0005 Layer 1 list
-- [ ] Drift policy documented in test module docstring: stop, do not fix forward
-- [ ] Full pytest green
+- [x] Golden fixtures checked in (or generated once from pre-split `main` and frozen)
+- [x] Post-split outputs match goldens bit-for-bit (or documented float tol)
+- [x] L2 property tests cover the CIP-0005 Layer 1 list
+- [x] Drift policy documented in test module docstring: stop, do not fix forward
+- [x] Full pytest green
 
 ## Related
 
 - CIP: 0005
 - Depends on: `2026-12-06_cip0005-phase1-mppca-subpackage`
 - Blocks: Phase 2 tasks
+
+## Progress Updates
+
+### 2026-12-06
+Goldens in `tests/goldens/mppca_phase1.npz` (from pre-split `main`); suite in
+`tests/test_cip0005_phase1_mppca.py`. Bit-for-bit match confirmed. L2 properties
+landed; gate attachment deferred to Phase 2 evidence task.
