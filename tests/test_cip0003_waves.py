@@ -1,4 +1,4 @@
-"""CIP-0003 Waves A–E admissions."""
+"""CIP-0003 Waves A–E admissions and Close disposition."""
 
 from __future__ import annotations
 
@@ -11,12 +11,14 @@ from vongole.harness import run_restricted
 from vongole.registry import clear_registry, get_registry
 from vongole.seeds import (
     DEFERRED_SEEDS,
+    OUT_OF_SCOPE_SEEDS,
     WAVE_A_DATETIME_SEEDS,
     WAVE_B_TEXT_NLP_SEEDS,
     WAVE_C_VIZ_SEEDS,
     WAVE_D_LLM_SEEDS,
     WAVE_E_GRAIN_SEEDS,
     _DROPPED_WAVE_E_UX,
+    _OUT_OF_SCOPE_LYNGUINE,
     load_seeds,
 )
 
@@ -45,13 +47,23 @@ def test_wave_a_e_admitted():
     assert expected <= names
     for name in expected:
         assert name not in DEFERRED_SEEDS
+        assert name not in OUT_OF_SCOPE_SEEDS
         assert get_registry()[name].highest_evidence_level() == "L1"
 
 
-def test_dataframe_and_map_still_deferred():
-    assert "ascending" in DEFERRED_SEEDS
-    assert "map" in DEFERRED_SEEDS
-    assert "subject_grain_fit" not in DEFERRED_SEEDS
+def test_deferred_empty_after_close():
+    assert DEFERRED_SEEDS == {}
+
+
+def test_dataframe_and_map_out_of_scope():
+    load_seeds()
+    names = set(get_registry())
+    for name, reason in _OUT_OF_SCOPE_LYNGUINE.items():
+        assert name not in DEFERRED_SEEDS
+        assert name not in names
+        assert "CIP-0003 Close" in reason
+    assert "ascending" in OUT_OF_SCOPE_SEEDS
+    assert "map" in OUT_OF_SCOPE_SEEDS
 
 
 def test_wave_e_bucket_c_dropped_not_admitted():

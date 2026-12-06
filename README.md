@@ -8,15 +8,15 @@ Design source of truth: [lynguine CIP-0007](https://github.com/lawrennd/lynguine
 
 ## Status
 
-Alpha (`0.1.0a4`). CIP-0001 / CIP-0002 **Closed**; CIP-0003 **In Progress** (Waves A–E admitted; dataframe/`map` still deferred). REQ-0001–0003 **Validated** (package side):
+Alpha (`0.1.0a4`). CIP-0001 / CIP-0002 / CIP-0003 **Closed** (`DEFERRED_SEEDS` empty; dataframe/`map` remain lynguine util). REQ-0001–0003 **Validated** (package side):
 
 - `vongole.Compute` subclasses `lynguine.assess.compute.Compute`
 - Admission API: `register_component` / `Spec` / `Evidence` (L0/L1)
-- First pure seed batch (numeric + simple text; extras-heavy deferred)
+- Family waves A–E admitted (datetime, nlp/text, viz, llm, grain/VQ)
 - Restricted profile + harness (no referia dependency)
 - CI runs import smoke + harness smoke + full pytest
 
-Still open: docs compression, family extras when deferred seeds land, referia inheritance (CIP-0007 Phases 3–5).
+Still open: CIP compression into formal docs, optional Wave F naming/aliases, referia inheritance (lynguine CIP-0007 Phases 3–5).
 
 ## Install
 
@@ -28,10 +28,11 @@ uv sync
 pip install "vongole @ git+https://github.com/lawrennd/vongole.git"
 ```
 
-Optional family extras are declared (`nlp`, `llm`, `distance`, `viz`) but still empty until deferred seeds land:
+Optional family extras (`nlp`, `llm`, `distance`, `viz`, `grain`):
 
 ```bash
 uv sync --extra llm
+uv sync --extra grain
 ```
 
 ### Editable alongside lynguine / referia worktrees
