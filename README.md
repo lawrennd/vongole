@@ -8,15 +8,16 @@ Design source of truth: [lynguine CIP-0007](https://github.com/lawrennd/lynguine
 
 ## Status
 
-Alpha (`0.1.0a4`). CIP-0001 / CIP-0002 / CIP-0003 **Closed** (`DEFERRED_SEEDS` empty; dataframe/`map` remain lynguine util). REQ-0001–0003 **Validated** (package side):
+Alpha (`0.1.0a4`). CIP-0001 / CIP-0002 / CIP-0003 **Closed**; CIP-0004 **Implemented** (awaiting Close). REQ-0001–0003 **Validated** (package side):
 
 - `vongole.Compute` subclasses `lynguine.assess.compute.Compute`
-- Admission API: `register_component` / `Spec` / `Evidence` (L0/L1)
+- Admission API: `register_component` / `Spec` / `Evidence` (L0 Spec↔signature, L1 examples)
+- Stored L1 artefact `vongole/evidence/seeds.json` (reverify with `VONGOLE_REVERIFY_L1=1`)
 - Family waves A–E admitted (datetime, nlp/text, viz, llm, grain/VQ)
 - Restricted profile + harness (no referia dependency)
 - CI runs import smoke + harness smoke + full pytest
 
-Still open: CIP compression into formal docs, optional Wave F naming/aliases, referia inheritance (lynguine CIP-0007 Phases 3–5).
+Still open: CIP-0004 Close + compression into formal docs, optional Wave F naming/aliases, referia inheritance (lynguine CIP-0007 Phases 3–5).
 
 ## Install
 
@@ -75,16 +76,25 @@ For referia development once it inherits vongole, install editable vongole into 
 
 | Path | Role |
 |------|------|
-| `vongole/registry.py` | Admission API (`register_component`, Spec, Evidence) |
-| `vongole/seeds.py` | First pure seed batch + deferred inventory |
-| `vongole/functions/` | Seed implementations (numeric, text) |
+| `vongole/registry.py` | Admission API (`register_component`, Spec, Evidence, L0/L1) |
+| `vongole/evidence/` | Stored L1 artefact (`seeds.json`) + load/write helpers |
+| `vongole/seeds.py` | Seed catalogue + deferred/out-of-scope inventory |
+| `vongole/functions/` | Seed implementations (numeric, text, grain, …) |
 | `vongole/assess/compute.py` | `Compute` with restricted / unrestricted profiles |
 | `vongole/harness.py` | Restricted harness + recorded-response stub |
-| `tests/` | Admission, seeds, harness, import smoke |
+| `tests/` | Admission, seeds, harness, CIP-0004 gates |
 | `tenets/vongole/` | Project tenets (WHY) |
 | `requirements/` | Requirements (WHAT) — REQ-0001–0003 |
-| `cip/cip0001.md` | Starting CIP (HOW) — Closed (`compressed: false`) |
-| `backlog/infrastructure/` | Phase 2b–2d tasks (Completed) |
+| `cip/` | CIP-0001–0004 (HOW) |
+| `backlog/infrastructure/` | Implementation tasks |
+
+### Evidence reverify
+
+Default `load_seeds()` attaches L1 from `vongole/evidence/seeds.json` (no grain re-fit). To regenerate after changing Specs/examples:
+
+```bash
+VONGOLE_REVERIFY_L1=1 uv run python -c "from vongole.seeds import load_seeds; load_seeds()"
+```
 
 ## Governance
 

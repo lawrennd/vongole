@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import date
 from typing import Any
 
@@ -20,7 +21,13 @@ from vongole.functions import (
     text,
     viz,
 )
-from vongole.registry import Property, Spec, get_registry, register_component
+from vongole.registry import (
+    AdmissionError,
+    Property,
+    Spec,
+    get_registry,
+    register_component,
+)
 
 _SEEDS_LOADED = False
 
@@ -150,6 +157,11 @@ WAVE2_DISTANCE_SEEDS = frozenset(
 WAVE2_PHASE5_SEEDS = WAVE2_SHARE_SEEDS | WAVE2_DISTANCE_SEEDS
 
 
+_EVIDENCE_COLLECTED: dict[str, dict[str, Any]] = {}
+_STORED_EVIDENCE: dict[str, Any] | None = None
+_RUN_L1: bool | None = None
+
+
 def _admit(
     name: str,
     *,
@@ -164,28 +176,75 @@ def _admit(
 ) -> None:
     if name in get_registry():
         return
+    from vongole.evidence import component_evidence_record
+    from vongole.registry import _should_run_l1
+
+    global _RUN_L1, _STORED_EVIDENCE
+    if _RUN_L1 is None:
+        _RUN_L1 = _should_run_l1()
+        if not _RUN_L1:
+            from vongole.evidence import load_evidence_artefact
+
+            _STORED_EVIDENCE = load_evidence_artefact()
+
+    stored = None
+    if not _RUN_L1:
+        assert _STORED_EVIDENCE is not None
+        stored = (_STORED_EVIDENCE.get("components") or {}).get(name)
+        if stored is None:
+            raise AdmissionError(
+                f"No stored L1 evidence for {name!r}; "
+                "run with VONGOLE_REVERIFY_L1=1 to regenerate "
+                "vongole/evidence/seeds.json"
+            )
+
+    spec = Spec(
+        inputs=inputs,
+        outputs=outputs,
+        effect=effect,
+        arg_modes=["args", "row_args"],
+        properties=properties,
+    )
     register_component(
         name,
-        spec=Spec(
-            inputs=inputs,
-            outputs=outputs,
-            effect=effect,
-            arg_modes=["args", "row_args"],
-            properties=properties,
-        ),
+        spec=spec,
         implementation=fn,
         provenance=provenance
         or {"design": "lawrennd", "body": "human", "seed": "batch1"},
         examples=examples,
         l1_call_kwargs=l1_call_kwargs,
+        run_l1=_RUN_L1,
+        stored_l1=stored,
     )
+    if _RUN_L1:
+        entry = get_registry()[name]
+        gates = [
+            {
+                "level": ev.level,
+                "gate_id": ev.gate_id,
+                "gate_version": ev.gate_version,
+                "recorded": ev.recorded.isoformat(),
+                "artefact": ev.artefact,
+            }
+            for ev in entry.primary().evidence
+        ]
+        _EVIDENCE_COLLECTED[name] = component_evidence_record(
+            name=name,
+            implementation=fn,
+            spec=spec,
+            examples=examples,
+            gates=gates,
+        )
 
 
 def load_seeds() -> None:
-    """Idempotently admit the first pure seed batch."""
-    global _SEEDS_LOADED
+    """Idempotently admit the seed catalogue (CIP-0001–0004)."""
+    global _SEEDS_LOADED, _EVIDENCE_COLLECTED, _STORED_EVIDENCE, _RUN_L1
     if _SEEDS_LOADED and get_registry():
         return
+    _EVIDENCE_COLLECTED = {}
+    _STORED_EVIDENCE = None
+    _RUN_L1 = None
 
     _admit(
         "add",
@@ -896,7 +955,13 @@ def load_seeds() -> None:
     _admit(
         "subject_vq_fit",
         fn=grain.subject_vq_fit,
-        inputs={"embeddings": "matrix"},
+        inputs={
+            "embeddings": "matrix",
+            "phrases": "sequence",
+            "n_vq": "int",
+            "seed": "int",
+            "force_refit": "bool",
+        },
         outputs="tuple",
         examples=[
             {
@@ -907,12 +972,25 @@ def load_seeds() -> None:
                 "force_refit": True,
             }
         ],
-        properties=[Property("vq_tuple", _vq_tuple_ok)],
+        properties=[
+            Property(
+                "vq_tuple",
+                lambda embeddings, phrases, n_vq, seed, force_refit, out: (
+                    isinstance(out, tuple) and len(out) == 8 and out[5] == n_vq
+                ),
+            )
+        ],
     )
     _admit(
         "subject_grain_seed_fit",
         fn=grain.subject_grain_seed_fit,
-        inputs={"embeddings": "matrix"},
+        inputs={
+            "embeddings": "matrix",
+            "phrases": "sequence",
+            "k": "int",
+            "force_refit": "bool",
+            "seed": "int",
+        },
         outputs="tuple",
         examples=[
             {
@@ -923,12 +1001,26 @@ def load_seeds() -> None:
                 "seed": 0,
             }
         ],
-        properties=[Property("catalogue_tuple", _catalogue_tuple_ok)],
+        properties=[
+            Property(
+                "catalogue_tuple",
+                lambda embeddings, phrases, k, force_refit, seed, out: (
+                    isinstance(out, tuple) and len(out) >= 8
+                ),
+            )
+        ],
     )
     _admit(
         "subject_grain_fit",
         fn=grain.subject_grain_fit,
-        inputs={"embeddings": "matrix"},
+        inputs={
+            "embeddings": "matrix",
+            "phrases": "sequence",
+            "cluster_method": "str",
+            "n_clusters": "int",
+            "force_refit": "bool",
+            "seed": "int",
+        },
         outputs="tuple",
         examples=[
             {
@@ -940,12 +1032,24 @@ def load_seeds() -> None:
                 "seed": 0,
             }
         ],
-        properties=[Property("catalogue_tuple", _catalogue_tuple_ok)],
+        properties=[
+            Property(
+                "catalogue_tuple",
+                lambda embeddings, phrases, cluster_method, n_clusters, force_refit, seed, out: (
+                    isinstance(out, tuple) and len(out) >= 8
+                ),
+            )
+        ],
     )
     _admit(
         "subject_grain_reset",
         fn=grain.subject_grain_reset,
-        inputs={"embeddings": "matrix"},
+        inputs={
+            "embeddings": "matrix",
+            "phrases": "sequence",
+            "cluster_method": "str",
+            "seed": "int",
+        },
         outputs="tuple",
         examples=[
             {
@@ -958,7 +1062,9 @@ def load_seeds() -> None:
         properties=[
             Property(
                 "reset_tuple",
-                lambda embeddings, out: isinstance(out, tuple) and len(out) >= 8,
+                lambda embeddings, phrases, cluster_method, seed, out: (
+                    isinstance(out, tuple) and len(out) >= 8
+                ),
             )
         ],
     )
@@ -1001,6 +1107,16 @@ def load_seeds() -> None:
             )
         ],
     )
+
+    if (
+        _RUN_L1
+        and _EVIDENCE_COLLECTED
+        and os.environ.get("VONGOLE_REVERIFY_L1", "").strip().lower()
+        in {"1", "true", "yes", "on"}
+    ):
+        from vongole.evidence import write_evidence_artefact
+
+        write_evidence_artefact(_EVIDENCE_COLLECTED)
 
     _SEEDS_LOADED = True
 
