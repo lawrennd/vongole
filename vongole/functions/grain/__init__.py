@@ -1,0 +1,19 @@
+"""Subject grain / VQ free functions (CIP-0003 Wave E)."""
+
+from .fit import subject_grain_fit, subject_grain_reset
+from .mppca import (
+    subject_grain_confirm_split,
+    subject_grain_seed_fit,
+    subject_grain_undo_split,
+)
+from .vq import expand_vq_responsibilities, subject_vq_fit
+
+__all__ = [
+    "expand_vq_responsibilities",
+    "subject_grain_confirm_split",
+    "subject_grain_fit",
+    "subject_grain_reset",
+    "subject_grain_seed_fit",
+    "subject_grain_undo_split",
+    "subject_vq_fit",
+]

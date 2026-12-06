@@ -53,7 +53,8 @@ def test_load_seeds_admits_first_batch():
 def test_deferred_inventory_documented():
     deferred = deferred_seed_names()
     assert "ascending" in deferred
-    assert "subject_grain_fit" in deferred
+    assert "map" in deferred
+    assert "subject_grain_fit" not in deferred
     assert "llm_complete" not in deferred
     assert deferred == DEFERRED_SEEDS
 
