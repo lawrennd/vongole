@@ -10,7 +10,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from ..catalogue import as_embedding_matrix, format_topic_tree_markdown
+from .helpers import as_embedding_matrix, format_topic_tree_markdown
 from ..mppca.geometry import rebuild_uq_by_topic
 from ..mppca.ppca import DEFAULT_TOPIC_SIGMA2
 

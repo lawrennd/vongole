@@ -11,7 +11,7 @@ from typing import Mapping, Sequence
 
 import numpy as np
 
-from ..catalogue import as_embedding_matrix, topic_keys
+from .helpers import as_embedding_matrix, topic_keys
 from ..mppca.em import mppca_fit
 from ..mppca.ppca import DEFAULT_TOPIC_SIGMA2, fit_weighted_ppca
 from ..mppca.split import propose_split

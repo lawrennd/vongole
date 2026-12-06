@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from ._sklearn_compat import KMeans
-from .catalogue import as_embedding_matrix, l2_normalize_rows, one_hot_from_labels
+from .transitions.helpers import as_embedding_matrix, l2_normalize_rows, one_hot_from_labels
 
 __all__ = ["fit_kmeans"]
 

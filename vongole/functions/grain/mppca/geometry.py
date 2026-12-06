@@ -6,7 +6,7 @@ from typing import Any, Optional, Sequence
 
 import numpy as np
 
-from ..catalogue import (
+from ..transitions.helpers import (
     as_embedding_matrix as _as_embedding_matrix,
     topic_keys,
 )

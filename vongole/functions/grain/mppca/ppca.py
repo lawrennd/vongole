@@ -7,7 +7,7 @@ from typing import Any, Optional
 import numpy as np
 
 from .._sklearn_compat import randomized_svd
-from ..catalogue import as_embedding_matrix as _as_embedding_matrix
+from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix
 
 def log_likelihood_ppca(
     centroids: np.ndarray, lens_fit: dict, sigma2: float

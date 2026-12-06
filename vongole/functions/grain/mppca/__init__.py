@@ -8,7 +8,7 @@ regenerates ``seeds.json``.
 
 from __future__ import annotations
 
-from ..catalogue import format_topic_tree_markdown, topic_keys
+from ..transitions.helpers import format_topic_tree_markdown, topic_keys
 from .diagnostics import (
     example_phrases_for_soft_topics,
     mppca_topics,

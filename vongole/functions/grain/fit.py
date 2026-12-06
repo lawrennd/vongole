@@ -7,7 +7,7 @@ from typing import Any, Mapping
 import numpy as np
 
 from .agglomerative import fit_agglomerative
-from .catalogue import (
+from .transitions.helpers import (
     as_embedding_matrix,
     format_topic_tree_markdown,
     phrase_list,

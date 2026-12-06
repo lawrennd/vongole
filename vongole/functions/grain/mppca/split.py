@@ -6,7 +6,7 @@ from typing import Any, Optional
 
 import numpy as np
 
-from ..catalogue import as_embedding_matrix as _as_embedding_matrix
+from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix
 
 from .diagnostics import topic_fit_diagnostics
 from .em import _softmax_rows, fit_from_responsibilities, mppca_fit

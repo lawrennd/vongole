@@ -6,7 +6,7 @@ from typing import Any, Optional, Sequence
 
 import numpy as np
 
-from ..catalogue import as_embedding_matrix as _as_embedding_matrix, phrase_list as _phrase_list
+from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix, phrase_list as _phrase_list
 
 from .em import mppca_fit
 from .ppca import DEFAULT_TOPIC_SIGMA2, DEFAULT_TOPIC_SIGMA2_GRID

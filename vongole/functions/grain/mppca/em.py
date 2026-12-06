@@ -7,7 +7,7 @@ from typing import Any, Optional
 import numpy as np
 
 from .._sklearn_compat import KMeans
-from ..catalogue import as_embedding_matrix as _as_embedding_matrix
+from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix
 
 from .ppca import (
     DEFAULT_LL_TOL,

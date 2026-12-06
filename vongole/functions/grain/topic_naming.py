@@ -12,7 +12,7 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from .catalogue import format_topic_tree_markdown, topic_keys
+from .transitions.helpers import format_topic_tree_markdown, topic_keys
 
 __all__ = [
     "subject_grain_prepare_label",

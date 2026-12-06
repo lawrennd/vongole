@@ -11,7 +11,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from .catalogue import as_embedding_matrix, l2_normalize_rows, phrase_list
+from .transitions.helpers import as_embedding_matrix, l2_normalize_rows, phrase_list
 from .kmeans import fit_kmeans
 
 __all__ = [
