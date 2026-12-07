@@ -419,7 +419,7 @@ def run_format_share_compare(
 
 
 def run_basis_share_compare(
-    bases,
+    bases=None,
     formats=None,
     doc_ids=None,
     *,

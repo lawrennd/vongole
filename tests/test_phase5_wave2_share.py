@@ -67,3 +67,13 @@ def test_run_basis_share_compare_smoke():
     assert isinstance(basis_mix, list)
     assert isinstance(basis_md, str)
     assert isinstance(gap_md, str)
+
+
+def test_run_basis_share_compare_missing_bases_ok():
+    """CIP-0011 precompute may call with no bases kwargs (empty smoke pack)."""
+    result = run_restricted("run_basis_share_compare", n_boot=10, seed=0)
+    basis_mix, experience_gap, basis_md, gap_md, n_docs = result.output
+    assert basis_mix == []
+    assert experience_gap == []
+    assert "No coded grounds" in basis_md
+    assert n_docs == {}
