@@ -135,7 +135,7 @@ def _frame_catalogue(frame: Any) -> dict[str, Any]:
 
 
 def named_store_status(
-    interface: Mapping | None,
+    interface: Mapping | None = None,
     data: Any = None,
     llm_cache_dir: str | None = None,
     **_kwargs,
