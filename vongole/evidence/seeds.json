@@ -480,6 +480,30 @@
       "qualname": "llm_extract",
       "spec_version": "1"
     },
+    "llm_extract_phrases": {
+      "example_count": 1,
+      "examples_sha256": "9ff1a7701e54947151519ab2b4e165dca21ca7bff65542ea3e908e0a644c6bf1",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-07"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-07"
+        }
+      ],
+      "module": "vongole.functions.phrases",
+      "name": "llm_extract_phrases",
+      "qualname": "llm_extract_phrases",
+      "spec_version": "1"
+    },
     "llm_summarise": {
       "example_count": 1,
       "examples_sha256": "55859c2f1a59b914d25f4f44eb6f0f9e7c3368801a448b2822147079b7881614",
@@ -1006,6 +1030,30 @@
       "module": "vongole.functions.compare",
       "name": "run_wordlist_floor",
       "qualname": "run_wordlist_floor",
+      "spec_version": "1"
+    },
+    "segment_dialogue_units": {
+      "example_count": 1,
+      "examples_sha256": "49262d5a521dd9a790bd7da19cda167c59e7b3141b2186c2b45adc7ea31e4295",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-07"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-07"
+        }
+      ],
+      "module": "vongole.functions.phrases",
+      "name": "segment_dialogue_units",
+      "qualname": "segment_dialogue_units",
       "spec_version": "1"
     },
     "sentence_split": {

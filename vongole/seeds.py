@@ -15,6 +15,7 @@ from vongole.functions import (
     misc_text,
     nlp,
     numeric,
+    phrases,
     pipeline,
     sequence,
     share_compare,
@@ -138,6 +139,14 @@ WAVE1_PHASE5_SEEDS = frozenset(
         "run_question_type_stress",
         "pipeline_dag_figure",
         "pipeline_stage_params_md",
+    }
+)
+
+# CIP-0006 Wave 2 — extract + segment façade.
+CIP0006_WAVE2_SEEDS = frozenset(
+    {
+        "llm_extract_phrases",
+        "segment_dialogue_units",
     }
 )
 
@@ -1404,6 +1413,93 @@ def load_seeds() -> None:
             "design": "lawrennd",
             "body": "ported-referia",
             "seed": "cip0006-wave1",
+        },
+    )
+
+    # CIP-0006 Wave 2 — llm_extract_phrases + segment_dialogue_units.
+    def _extract_stub(prompt: str, **kwargs: Any) -> str:
+        # Enough words to pass default min_words=3 / max_words=10.
+        if "benefit" in prompt.lower() and "NO_BENEFIT" in prompt:
+            return "benefit of faster charging overnight"
+        return "concern about battery life in products"
+
+    def _segment_stub(path: str, **kwargs: Any) -> list[dict[str, Any]]:
+        return [
+            {
+                "text": "Speaker said something substantive about the product.",
+                "participant_id": "p1",
+                "word_count": 8,
+            }
+        ]
+
+    def _extract_tuple(out) -> bool:
+        return (
+            isinstance(out, tuple)
+            and len(out) == 2
+            and isinstance(out[0], dict)
+            and isinstance(out[1], list)
+        )
+
+    _admit(
+        "llm_extract_phrases",
+        fn=phrases.llm_extract_phrases,
+        inputs={
+            "text": "str",
+            "prompt_template": "str",
+            "kinds": "sequence",
+        },
+        outputs="tuple",
+        examples=[
+            {
+                "text": "People worried about battery life and liked fast charging.",
+                "prompt_template": (
+                    "Extract {{ kind }} phrases from:\n<<TEXT>>\n"
+                    "If none, reply {{ sentinel }}."
+                ),
+                "kinds": ["concern", "benefit"],
+            }
+        ],
+        properties=[
+            Property(
+                "extract_tuple",
+                lambda text, prompt_template, kinds, out: _extract_tuple(out),
+            )
+        ],
+        effect="external",
+        l1_call_kwargs={"complete": _extract_stub},
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0006-wave2",
+        },
+    )
+    _admit(
+        "segment_dialogue_units",
+        fn=phrases.segment_dialogue_units,
+        inputs={"path": "str"},
+        outputs="sequence",
+        examples=[{"path": "workshop.docx"}],
+        properties=[
+            Property(
+                "stamped_units",
+                lambda path, out: (
+                    isinstance(out, list)
+                    and len(out) >= 1
+                    and isinstance(out[0], dict)
+                    and "doc_id" in out[0]
+                ),
+            )
+        ],
+        effect="read-io",
+        l1_call_kwargs={
+            "segment": _segment_stub,
+            "round": "spring",
+            "format": "chatbot",
+        },
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0006-wave2",
         },
     )
 

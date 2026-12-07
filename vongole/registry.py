@@ -171,9 +171,9 @@ _DEFAULT_ACCESS_NAMESPACE: frozenset[str] = frozenset(
         "extract_paper_frontmatter",
         "extract_references",
         "render_liquid",
-        "segment_dialogue_units",
+        # segment_dialogue_units / stamp_dialogue_doc_ids: CIP-0006 Wave 2 B
+        # (assessment-adjacent chatbot/workshop doc_id packing), not access.
         "split_paragraph_units",
-        "stamp_dialogue_doc_ids",
         "today",
     }
 )
