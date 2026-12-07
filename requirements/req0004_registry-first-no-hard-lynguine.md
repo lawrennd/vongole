@@ -1,7 +1,7 @@
 ---
 id: "0004"
 title: "vongole core is a registry-first package with no hard lynguine dependency"
-status: "Ready"
+status: "Validated"
 priority: "High"
 created: "2026-12-07"
 last_updated: "2026-12-07"
@@ -39,12 +39,12 @@ explicit; registry tests run without a store install.
 
 ## Acceptance Criteria
 
-- [ ] `pip`/`uv` can install vongole **without** installing lynguine
-- [ ] `import vongole.registry` / `register_component` succeeds without lynguine
-- [ ] Shadowing access names uses an access-namespace API (not constructing lynguine Compute)
-- [ ] `vongole.assess.compute.Compute` remains available when `[engine]` (or equivalent) is installed
-- [ ] Family extras (`nlp`, `llm`, `distance`, `viz`, `grain`) stay optional
-- [ ] lynguine CIP-0021 documents the flipped arrow for processing
+- [x] `pip`/`uv` can install vongole **without** installing lynguine
+- [x] `import vongole.registry` / `register_component` succeeds without lynguine
+- [x] Shadowing access names uses an access-namespace API (not constructing lynguine Compute)
+- [x] `vongole.assess.compute.Compute` remains available when `[engine]` (or equivalent) is installed
+- [x] Family extras (`nlp`, `llm`, `distance`, `viz`, `grain`) stay optional
+- [x] lynguine CIP-0021 documents the flipped arrow for processing
 
 ## Notes
 
@@ -63,3 +63,9 @@ composition lands.
 ### 2026-12-07
 
 Requirement created (Ready). Implementation owned by CIP-0007.
+
+### 2026-12-07 (Validated)
+
+CIP-0007 closed: core installs without lynguine; access-namespace API in
+place; `[engine]` shim retained; lynguine CIP-0021 Phase 2/3 composition and
+referia CIP-0029 landed.
