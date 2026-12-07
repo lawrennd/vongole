@@ -10,9 +10,11 @@ from . import (
     nlp,
     numeric,
     pipeline,
+    sequence,
     share_compare,
     stores,
     text,
+    verify,
     viz,
 )
 
@@ -26,8 +28,10 @@ __all__ = [
     "nlp",
     "numeric",
     "pipeline",
+    "sequence",
     "share_compare",
     "stores",
     "text",
+    "verify",
     "viz",
 ]

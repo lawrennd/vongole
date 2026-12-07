@@ -16,9 +16,11 @@ from vongole.functions import (
     nlp,
     numeric,
     pipeline,
+    sequence,
     share_compare,
     stores,
     text,
+    verify,
     viz,
 )
 from vongole.registry import (
@@ -1199,6 +1201,210 @@ def load_seeds() -> None:
             )
         ],
         effect=_grain_effect,
+    )
+
+    # CIP-0006 Wave 1 — reconstruction + speaker turns.
+    # Positional tuples match DODS PopulateButton field lists; slots are
+    # summary, confusion, coefs, flags, markdown, n_kept (turns family:
+    # turns, markdown, n_turns).
+    _recon_phrases = [
+        "concern about battery life in the product",
+        "worried that the battery drains too quickly",
+        "benefit of faster charging overnight",
+        "liked the quick charge feature a lot",
+        "condition that support must reply within a day",
+        "only if customer support answers same day",
+        "another concern about overheating when charging",
+        "heat while charging is a real worry",
+        "benefit that the case feels sturdy",
+        "sturdy case is a clear plus",
+        "condition of price under a set budget",
+        "would buy only below the budget limit",
+    ]
+    _recon_kinds = [
+        "concern",
+        "concern",
+        "benefit",
+        "benefit",
+        "condition",
+        "condition",
+        "concern",
+        "concern",
+        "benefit",
+        "benefit",
+        "condition",
+        "condition",
+    ]
+    _recon_basis = [
+        "personal_experience",
+        "personal_experience",
+        "others_experience",
+        "others_experience",
+        "authority",
+        "authority",
+        "personal_experience",
+        "personal_experience",
+        "others_experience",
+        "others_experience",
+        "authority",
+        "authority",
+    ]
+    _recon_l1_kwargs = {
+        "n_folds": 2,
+        "seed": 0,
+        "model": "logreg",
+        "ngram_min": 1,
+        "ngram_max": 1,
+        "min_df": 1,
+        "max_features": 200,
+        "C": 1.0,
+        "verified_only": False,
+    }
+
+    def _recon_tuple(out) -> bool:
+        return isinstance(out, tuple) and len(out) == 6 and isinstance(out[5], int)
+
+    _admit(
+        "run_kind_reconstruction",
+        fn=verify.run_kind_reconstruction,
+        inputs={"phrases": "sequence", "kinds": "sequence"},
+        outputs="tuple",
+        examples=[{"phrases": _recon_phrases, "kinds": _recon_kinds}],
+        properties=[
+            Property(
+                "recon_tuple",
+                lambda phrases, kinds, out: _recon_tuple(out),
+            )
+        ],
+        effect="pure-seeded",
+        l1_call_kwargs=_recon_l1_kwargs,
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0006-wave1",
+        },
+    )
+    _admit(
+        "run_basis_reconstruction",
+        fn=verify.run_basis_reconstruction,
+        inputs={
+            "phrases": "sequence",
+            "kinds": "sequence",
+            "label_mode": "str",
+            "text_source": "str",
+        },
+        outputs="tuple",
+        examples=[
+            {
+                "phrases": _recon_phrases,
+                "kinds": _recon_basis,
+                "label_mode": "experience",
+                "text_source": "phrase",
+            }
+        ],
+        properties=[
+            Property(
+                "recon_tuple",
+                lambda phrases, kinds, label_mode, text_source, out: _recon_tuple(
+                    out
+                ),
+            )
+        ],
+        effect="pure-seeded",
+        l1_call_kwargs=_recon_l1_kwargs,
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0006-wave1",
+        },
+    )
+    _admit(
+        "run_lens_reconstruction",
+        fn=verify.run_lens_reconstruction,
+        inputs={"phrases": "sequence", "kinds": "sequence"},
+        outputs="tuple",
+        examples=[
+            {
+                "phrases": _recon_phrases,
+                "kinds": [
+                    "lens_a",
+                    "lens_a",
+                    "lens_b",
+                    "lens_b",
+                    "lens_c",
+                    "lens_c",
+                    "lens_a",
+                    "lens_a",
+                    "lens_b",
+                    "lens_b",
+                    "lens_c",
+                    "lens_c",
+                ],
+            }
+        ],
+        properties=[
+            Property(
+                "recon_tuple",
+                lambda phrases, kinds, out: _recon_tuple(out),
+            )
+        ],
+        effect="pure-seeded",
+        l1_call_kwargs=_recon_l1_kwargs,
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0006-wave1",
+        },
+    )
+
+    _admit(
+        "run_rebuild_speaker_turns",
+        fn=sequence.run_rebuild_speaker_turns,
+        inputs={
+            "documents": "sequence",
+            "paragraphs_by_filename": "mapping",
+        },
+        outputs="tuple",
+        examples=[
+            {
+                "documents": [
+                    {
+                        "filename": "ws1.docx",
+                        "format": "workshop",
+                        "round": "spring",
+                    }
+                ],
+                "paragraphs_by_filename": {
+                    "ws1.docx": [
+                        "Speaker 1: Welcome everyone to the session.",
+                        "Speaker 2:\tI brought a story from home.",
+                        "Speaker 2: It happened last week at work.",
+                    ]
+                },
+            }
+        ],
+        properties=[
+            Property(
+                "turns_tuple",
+                lambda documents, paragraphs_by_filename, out: (
+                    isinstance(out, tuple)
+                    and len(out) == 3
+                    and isinstance(out[2], int)
+                    and out[2] >= 1
+                ),
+            )
+        ],
+        effect="pure",
+        l1_call_kwargs={
+            "facilitator_names": [],
+            "labelled_min_share": 0.5,
+            "treat_speaker_1_as_facilitator": True,
+        },
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0006-wave1",
+        },
     )
 
     if (
