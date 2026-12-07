@@ -38,7 +38,7 @@ __all__ = [
     "register_component",
     "set_access_namespace",
 ]
-__version__ = "0.1.0a8"
+__version__ = "0.1.0a9"
 
 
 def __getattr__(name: str) -> Any:
