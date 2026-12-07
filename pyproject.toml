@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vongole"
-version = "0.1.0a4"
+version = "0.1.0a5"
 description = "Verified assessment compute registry for the lynguine DOA stack."
 readme = "README.md"
 license = "MIT"
@@ -22,14 +22,19 @@ classifiers = [
     "Programming Language :: Python :: Implementation :: CPython",
 ]
 dependencies = [
-    "lynguine>=0.1.2",
+    # CIP-0007: registry / seeds / function bodies — no hard lynguine.
     "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# Interim engine subclass (vongole.Compute → lynguine.Compute) until
+# lynguine CIP-0021 composition replaces inheritance.
+engine = [
+    "lynguine>=0.1.2",
     # lynguine still imports liquid.filter (python-liquid 2.x). 3.0 drops that
     # module and is selected on Python 3.13 unless constrained here.
     "python-liquid>=2,<3",
 ]
-
-[project.optional-dependencies]
 # CIP-0003 family extras — pins land with deferred seed admission.
 nlp = [
     "spacy>=3.7,<4",
@@ -58,8 +63,8 @@ dev = [
 ]
 
 [tool.uv.sources]
-# Default CI / clone installs lynguine from GitHub main. For local stacks, override
-# with: uv sync --directory .  after `uv pip install -e ../lynguine` (see README).
+# Optional [engine] extra: install lynguine from GitHub main by default.
+# For local stacks: `uv sync --extra engine` after `uv pip install -e ../lynguine`.
 lynguine = { git = "https://github.com/lawrennd/lynguine.git", branch = "main" }
 
 [tool.hatch.build.targets.wheel]

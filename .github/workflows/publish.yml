@@ -21,7 +21,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        uv sync --group dev --extra grain
+        uv sync --group dev --extra engine --extra grain
 
     - name: Run tests
       run: |

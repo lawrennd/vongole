@@ -24,10 +24,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
-        # grain extra pulls scikit-learn for MPPCA / CIP-0005 tests
-        run: uv sync --group dev --extra grain
-      - name: Import smoke
-        run: uv run python -c "from vongole import Compute, register_component; assert Compute and register_component"
+        # engine: lynguine for Compute / harness (CIP-0007 optional extra)
+        # grain: scikit-learn for MPPCA / CIP-0005 tests
+        run: uv sync --group dev --extra engine --extra grain
+      - name: Import smoke (registry without requiring engine APIs first)
+        run: uv run python -c "from vongole import register_component, access_namespace; assert register_component and access_namespace()"
+      - name: Import smoke (Compute via engine extra)
+        run: uv run python -c "from vongole import Compute; assert Compute"
       - name: Restricted harness smoke
         run: uv run python -c "from vongole.harness import run_restricted; assert run_restricted('word_count', text='a b').output == 2"
       - name: Run tests

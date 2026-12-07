@@ -4,7 +4,7 @@ title: "vongole is a lynguine-dependent assessment package with an inheritable C
 status: "Validated"
 priority: "High"
 created: "2026-12-05"
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 related_tenets:
 - extend-lynguine-dont-fork
 stakeholders:
@@ -38,6 +38,8 @@ vongole installs as its own distribution that depends on lynguine. It exposes a 
 ## Notes
 
 Package-side Validated with CIP-0001 Close (`0.1.0a2`). Extras remain declared but empty until deferred seeds require them (selectable today; populated later).
+
+**2026-12-07**: Dependency **direction** superseded by [REQ-0004](req0004_registry-first-no-hard-lynguine.md) / CIP-0007. The inheritable `Compute` shim remains an interim compatibility surface (`vongole[engine]`) until lynguine CIP-0021 composition replaces subclassing. Do not treat “vongole hard-depends on lynguine” as a lasting acceptance criterion.
 
 ## References
 

@@ -9,11 +9,12 @@ from vongole.registry import (
     AdmissionError,
     Property,
     Spec,
+    access_namespace,
     clear_registry,
     get_component,
     get_registry,
-    lynguine_access_names,
     register_component,
+    set_access_namespace,
 )
 
 
@@ -60,13 +61,13 @@ def test_reject_duplicate_name():
 
 
 def test_reject_lynguine_shadow():
-    access = lynguine_access_names()
-    assert "today" in access
+    set_access_namespace({"today", "render_liquid"})
+    assert "today" in access_namespace()
     with pytest.raises(AdmissionError, match="shadows lynguine"):
         register_component(
             "today",
             # Spec must match the free-function signature (L0); shadow check
-            # still fires because the name collides with lynguine access.
+            # still fires because the name collides with the access namespace.
             spec=Spec(inputs={"text": "str"}, outputs="str", effect="pure"),
             implementation=text.word_count,
         )
