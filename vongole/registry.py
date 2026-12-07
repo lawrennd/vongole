@@ -158,27 +158,54 @@ def get_component(name: str) -> ComponentEntry:
         ) from exc
 
 
-_LYNGUINE_ACCESS_NAMES: frozenset[str] | None = None
+# Access-namespace names owned by lynguine access compute (CIP-0007).
+# lynguine CIP-0021 refreshes this via :func:`set_access_namespace` when the
+# engine constructs; the seed list keeps shadow checks working without a
+# lynguine install.
+_DEFAULT_ACCESS_NAMESPACE: frozenset[str] = frozenset(
+    {
+        "audit_extract_anonymisation",
+        "audit_unit_anonymisation",
+        "document_segment",
+        "extract_form_fields",
+        "extract_paper_frontmatter",
+        "extract_references",
+        "render_liquid",
+        "segment_dialogue_units",
+        "split_paragraph_units",
+        "stamp_dialogue_doc_ids",
+        "today",
+    }
+)
+
+_ACCESS_NAMESPACE: frozenset[str] = _DEFAULT_ACCESS_NAMESPACE
+
+
+def set_access_namespace(names: Iterable[str]) -> frozenset[str]:
+    """Replace the access namespace used for shadow checks (lynguine CIP-0021)."""
+    global _ACCESS_NAMESPACE
+    _ACCESS_NAMESPACE = frozenset(str(n) for n in names)
+    return _ACCESS_NAMESPACE
+
+
+def access_namespace() -> frozenset[str]:
+    """Names reserved for access compute; admissions must not shadow them."""
+    return _ACCESS_NAMESPACE
 
 
 def lynguine_access_names() -> frozenset[str]:
-    """Names already owned by lynguine access compute (must not be shadowed)."""
-    global _LYNGUINE_ACCESS_NAMES
-    if _LYNGUINE_ACCESS_NAMES is not None:
-        return _LYNGUINE_ACCESS_NAMES
-    import lynguine.assess.compute
+    """Alias for :func:`access_namespace` (compat name).
 
-    compute = lynguine.assess.compute.Compute({})
-    _LYNGUINE_ACCESS_NAMES = frozenset(
-        entry["name"] for entry in compute._compute_functions_list()
-    )
-    return _LYNGUINE_ACCESS_NAMES
+    Historically probed a live ``lynguine.assess.compute.Compute``. That hard
+    import is gone (CIP-0007); lynguine refreshes the namespace when present.
+    """
+    return access_namespace()
 
 
 def clear_lynguine_access_name_cache() -> None:
-    """Test helper: drop cached lynguine access names."""
-    global _LYNGUINE_ACCESS_NAMES
-    _LYNGUINE_ACCESS_NAMES = None
+    """Test helper: restore the default access namespace seed."""
+    global _ACCESS_NAMESPACE
+    _ACCESS_NAMESPACE = _DEFAULT_ACCESS_NAMESPACE
 
 
 def _is_bound_method(fn: Callable[..., Any]) -> bool:

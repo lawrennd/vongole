@@ -8,25 +8,30 @@ Design source of truth: [lynguine CIP-0007](https://github.com/lawrennd/lynguine
 
 ## Status
 
-Alpha (`0.1.0a4`). CIP-0001–0004 **Closed**; CIP-0005 **In Progress** (grain MPPCA decompose, Phases 1–2). REQ-0001–0003 **Validated** (package side):
+Alpha (`0.1.0a5`). CIP-0001–0005 **Closed** where applicable; CIP-0006 Proposed; **CIP-0007 In Progress** (registry without hard lynguine). REQ-0001–0003 Validated; REQ-0004 Ready (registry-first).
 
-- `vongole.Compute` subclasses `lynguine.assess.compute.Compute`
-- Admission API: `register_component` / `Spec` / `Evidence` (L0 Spec↔signature, L1 examples)
+- Core: Admission API `register_component` / `Spec` / `Evidence` — **no hard lynguine dep**
+- Optional `[engine]`: `vongole.Compute` subclasses lynguine (interim until lynguine CIP-0021 composition)
+- Access-namespace shadow checks via `set_access_namespace` / `access_namespace`
 - Stored L1 artefact `vongole/evidence/seeds.json` (reverify with `VONGOLE_REVERIFY_L1=1`)
-- Family waves A–E admitted (datetime, nlp/text, viz, llm, grain/VQ)
-- Restricted profile + harness (no referia dependency)
-- CI runs import smoke + harness smoke + full pytest
-
-Still open: CIP-0005 Phase 1–2 implementation, CIP compression into formal docs, optional Wave F naming/aliases, referia inheritance (lynguine CIP-0007 Phases 3–5).
+- Family extras (`nlp`, `llm`, `distance`, `viz`, `grain`)
 
 ## Install
 
-### From Git (CI / consumers)
+### Registry only (no lynguine)
 
 ```bash
 uv sync
 # or
 pip install "vongole @ git+https://github.com/lawrennd/vongole.git"
+```
+
+### With interim engine subclass
+
+```bash
+uv sync --extra engine
+# or
+pip install 'vongole[engine]'
 ```
 
 Optional family extras (`nlp`, `llm`, `distance`, `viz`, `grain`):
@@ -49,18 +54,16 @@ Typical sibling layout:
 From this repo:
 
 ```bash
-# Use a local lynguine instead of the Git main pin in pyproject.toml
 uv pip install -e ../lynguine
+uv sync --extra engine
 uv pip install -e .
-
-# Or, with poetry (referia convention)
-poetry install   # once poetry/uv lock story is settled
 ```
 
 Smoke check:
 
 ```bash
-uv run python -c "from vongole import Compute, register_component; print(Compute)"
+uv run python -c "from vongole import register_component, access_namespace; print(sorted(access_namespace())[:3])"
+uv run python -c "from vongole import Compute; print(Compute)"  # needs [engine]
 uv run pytest
 ```
 
