@@ -14,7 +14,9 @@ import json
 import re
 from typing import Any, Callable, Mapping, Optional, Sequence
 
-from .llm import CompleteFn, _default_complete
+import numpy as np
+
+from .llm import CompleteFn, EmbedFn, _default_complete, llm_embed
 
 __all__ = [
     "word_count_phrase",
@@ -25,6 +27,8 @@ __all__ = [
     "parse_extraction_payload",
     "llm_extract_phrases",
     "as_kinds",
+    "merge_phrase_lists",
+    "llm_embed_extraction_phrases",
 ]
 
 
@@ -405,3 +409,143 @@ def llm_extract_phrases(
             )
         )
     return payload, phrases
+
+
+# --- CIP-0008: phrase-dict embed contract and phrase-list merge --------------
+
+
+def _is_missing(value: Any) -> bool:
+    """True for None, '', or a scalar NaN (empty cache cells)."""
+    if value is None:
+        return True
+    if isinstance(value, (list, tuple, dict, str, bytes, np.ndarray)):
+        return isinstance(value, str) and value == ""
+    try:
+        return bool(value != value)
+    except (TypeError, ValueError):
+        return False
+
+
+def _as_phrase_items(phrases: Any) -> list:
+    """Coerce a phrase-list cell to a list of items.
+
+    Accepts list, tuple and ``numpy.ndarray`` (parquet round-trips lists of
+    mappings as object arrays). Missing values and non-sequence scalars give
+    ``[]``; a single mapping is wrapped.
+    """
+    if _is_missing(phrases):
+        return []
+    if isinstance(phrases, Mapping):
+        return [phrases]
+    if isinstance(phrases, np.ndarray):
+        return list(phrases.tolist()) if phrases.dtype != object else list(phrases)
+    if isinstance(phrases, (list, tuple)):
+        return list(phrases)
+    return []
+
+
+def _phrase_text(item: Any) -> str:
+    if isinstance(item, Mapping):
+        return str(item.get("phrase") or item.get("text") or "").strip()
+    return str(item).strip() if item is not None else ""
+
+
+def _as_phrase_dict(item: Any) -> dict[str, Any]:
+    return dict(item) if isinstance(item, Mapping) else {"phrase": item}
+
+
+def _coerce_pca_dim(pca_dim: Any) -> Optional[int]:
+    if _is_missing(pca_dim) or pca_dim == "null":
+        return None
+    try:
+        return int(pca_dim)
+    except (TypeError, ValueError):
+        return None
+
+
+def _pca_reduce(X: np.ndarray, pca_dim: int) -> np.ndarray:
+    """Project rows onto their top principal components (numpy SVD)."""
+    n, d = X.shape
+    dim = min(int(pca_dim), n, d)
+    if dim < 1 or dim >= d:
+        return X
+    centred = X - X.mean(axis=0, keepdims=True)
+    _, _, vt = np.linalg.svd(centred, full_matrices=False)
+    return centred @ vt[:dim].T
+
+
+def _l2_normalise(vector: Sequence[float], eps: float = 1e-12) -> list[float]:
+    arr = np.asarray(vector, dtype=float).ravel()
+    norm = float(np.linalg.norm(arr)) if arr.size else 0.0
+    return arr.tolist() if norm < eps else (arr / norm).tolist()
+
+
+def llm_embed_extraction_phrases(
+    extraction_phrases: Any,
+    *,
+    model: str = "text-embedding-3-large",
+    pca_dim: Optional[int] = None,
+    l2_normalise: bool = True,
+    embed: Optional[EmbedFn] = None,
+    **kwargs: Any,
+) -> list[dict[str, Any]]:
+    """Embed each phrase dict in a chunk row; attach ``embedding`` (CIP-0008).
+
+    Takes the phrase-dict list produced by :func:`llm_extract_phrases` and
+    returns new dicts with an ``embedding`` list of floats on every item that
+    has text. Other keys pass through, so ``explode`` / ``pack`` can carry
+    ``phrase_id``, ``kind``, ``doc_id`` and so on. Inputs are not mutated.
+    Empty or missing input returns ``[]`` without calling the embedder.
+
+    All phrases in the row are sent in one request. ``pca_dim`` applies only
+    when the row has more than one phrase.
+    """
+    items = _as_phrase_items(extraction_phrases)
+    if not items:
+        return []
+    texts = [_phrase_text(item) for item in items]
+    nonempty = [t for t in texts if t]
+    out = [_as_phrase_dict(item) for item in items]
+    if not nonempty:
+        return out
+
+    vectors = llm_embed(nonempty, model=model, embed=embed, **kwargs)
+    X = np.asarray(vectors, dtype=float)
+    if X.ndim == 1:
+        X = X.reshape(1, -1)
+    dim = _coerce_pca_dim(pca_dim)
+    if dim is not None and X.shape[0] > 1:
+        X = _pca_reduce(X, dim)
+    rows = [_l2_normalise(r) if l2_normalise else r.tolist() for r in X]
+    it = iter(rows)
+    for row, text in zip(out, texts):
+        if text:
+            row["embedding"] = next(it)
+    return out
+
+
+def merge_phrase_lists(lists: Any = (), **named: Any) -> list[dict[str, Any]]:
+    """Concatenate phrase-dict lists into one list (CIP-0008).
+
+    ``lists`` is a sequence of phrase lists; YAML ``row_args`` instead name
+    each list as a keyword (``concern_phrases: concern_phrases``). ``lists``
+    come first, then keywords in mapping order. Order inside each list is kept
+    and items are copied. Raises ``ValueError`` when two items share a
+    ``phrase_id`` so ``explode`` cannot fail later with a less local error.
+    """
+    merged: list[dict[str, Any]] = []
+    sources = list(lists) if isinstance(lists, (list, tuple)) else [lists]
+    for source in (*sources, *named.values()):
+        merged.extend(_as_phrase_dict(item) for item in _as_phrase_items(source))
+    seen: set[Any] = set()
+    dups: list[Any] = []
+    for item in merged:
+        pid = item.get("phrase_id")
+        if _is_missing(pid):
+            continue
+        if pid in seen and pid not in dups:
+            dups.append(pid)
+        seen.add(pid)
+    if dups:
+        raise ValueError(f"merge_phrase_lists: duplicate phrase_id values: {dups}")
+    return merged

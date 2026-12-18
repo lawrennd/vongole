@@ -9,14 +9,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "2 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -33,14 +33,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.datetime_series",
@@ -57,14 +57,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.datetime_series",
@@ -81,14 +81,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.datetime_series",
@@ -105,14 +105,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.datetime_series",
@@ -129,14 +129,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.datetime_series",
@@ -153,14 +153,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.misc_text",
@@ -177,14 +177,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -201,14 +201,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "2 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -225,14 +225,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.viz",
@@ -249,14 +249,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.misc_text",
@@ -273,14 +273,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -297,14 +297,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.text",
@@ -321,14 +321,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.llm",
@@ -345,14 +345,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.llm",
@@ -369,14 +369,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.llm",
@@ -393,14 +393,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.llm",
@@ -417,14 +417,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.llm",
@@ -434,24 +434,24 @@
     },
     "llm_embed_extraction_phrases": {
       "example_count": 1,
-      "examples_sha256": "c14461d331dac50e8f5610b22f0f97f27640fcf6f8ef669ffad373f5cc5bdf21",
+      "examples_sha256": "78871ec320a8739f0fd67b76c98aa46ce93c6b2f50c1ef800d0420dc2eb5e3df",
       "gates": [
         {
           "artefact": "spec@1",
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
-      "module": "vongole.functions.llm",
+      "module": "vongole.functions.phrases",
       "name": "llm_embed_extraction_phrases",
       "qualname": "llm_embed_extraction_phrases",
       "spec_version": "1"
@@ -465,14 +465,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.llm",
@@ -489,14 +489,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.phrases",
@@ -513,14 +513,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.llm",
@@ -537,14 +537,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -561,14 +561,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -585,19 +585,43 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
       "name": "max",
       "qualname": "max_values",
+      "spec_version": "1"
+    },
+    "merge_phrase_lists": {
+      "example_count": 1,
+      "examples_sha256": "b40e087075a55a36d0c25562b9175f3c72d64e89d749387eef0e5bc0b20fae05",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-18"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-18"
+        }
+      ],
+      "module": "vongole.functions.phrases",
+      "name": "merge_phrase_lists",
+      "qualname": "merge_phrase_lists",
       "spec_version": "1"
     },
     "multiply": {
@@ -609,14 +633,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -633,14 +657,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.nlp",
@@ -657,14 +681,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.stores",
@@ -681,14 +705,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -705,14 +729,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.text",
@@ -729,14 +753,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.pipeline",
@@ -753,14 +777,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.pipeline",
@@ -777,14 +801,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.text",
@@ -801,14 +825,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.text",
@@ -825,14 +849,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.verify",
@@ -849,14 +873,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.share_compare",
@@ -873,14 +897,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.distance",
@@ -897,14 +921,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.share_compare",
@@ -921,14 +945,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.verify",
@@ -945,14 +969,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.verify",
@@ -969,14 +993,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.compare",
@@ -993,14 +1017,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.sequence",
@@ -1017,14 +1041,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.compare",
@@ -1041,14 +1065,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.phrases",
@@ -1065,14 +1089,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.nlp",
@@ -1089,14 +1113,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.grain.mppca",
@@ -1113,21 +1137,21 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "tests/test_cip0005_phase1_mppca.py",
           "gate_id": "mppca-core-properties",
           "gate_version": "1",
           "level": "L2",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.grain.fit",
@@ -1144,21 +1168,21 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "tests/test_cip0005_phase1_mppca.py",
           "gate_id": "mppca-core-properties",
           "gate_version": "1",
           "level": "L2",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.grain.mppca",
@@ -1175,14 +1199,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.grain.fit",
@@ -1199,21 +1223,21 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "tests/test_cip0005_phase1_mppca.py",
           "gate_id": "mppca-core-properties",
           "gate_version": "1",
           "level": "L2",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.grain.mppca",
@@ -1230,14 +1254,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.grain.mppca",
@@ -1254,14 +1278,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.grain.vq",
@@ -1278,14 +1302,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -1302,14 +1326,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.numeric",
@@ -1326,14 +1350,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "1 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.nlp",
@@ -1350,14 +1374,14 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         },
         {
           "artefact": "3 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-07"
+          "recorded": "2026-12-18"
         }
       ],
       "module": "vongole.functions.text",
@@ -1367,5 +1391,5 @@
     }
   },
   "format_version": 1,
-  "recorded": "2026-12-07"
+  "recorded": "2026-12-18"
 }
