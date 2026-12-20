@@ -545,16 +545,19 @@ def test_declared_page_knobs_spec_versions_and_evidence():
 
     for name, expected_knobs in EXPECTED_V2_SCALAR_KNOBS.items():
         spec = reg[name].spec
-        assert spec.version == "2", f"{name} expected spec.version == '2'"
+        assert int(spec.version) >= 2, f"{name} expected spec.version >= '2'"
         for knob, expected_type in expected_knobs.items():
             assert spec.inputs.get(knob) == expected_type, (
                 f"{name}.inputs[{knob!r}] == {spec.inputs.get(knob)!r}, "
                 f"expected {expected_type!r}"
             )
         rec = components[name]
-        assert rec["spec_version"] == "2", f"{name} evidence spec_version != '2'"
+        assert rec["spec_version"] == spec.version, (
+            f"{name} evidence spec_version != {spec.version!r}"
+        )
         assert any(
-            g["gate_id"] == "spec-signature" and g["artefact"] == "spec@2"
+            g["gate_id"] == "spec-signature"
+            and g["artefact"] == f"spec@{spec.version}"
             for g in rec["gates"]
         )
 

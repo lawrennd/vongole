@@ -7,7 +7,7 @@ from .mppca import (
     subject_grain_seed_fit,
     subject_grain_undo_split,
 )
-from .vq import expand_vq_responsibilities, subject_vq_fit
+from .vq import expand_vq_responsibilities, subject_vq_fit, vq_walk_figure
 
 __all__ = [
     "expand_vq_responsibilities",
@@ -18,4 +18,5 @@ __all__ = [
     "subject_grain_seed_fit",
     "subject_grain_undo_split",
     "subject_vq_fit",
+    "vq_walk_figure",
 ]

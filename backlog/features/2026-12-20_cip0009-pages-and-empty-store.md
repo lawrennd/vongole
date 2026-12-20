@@ -25,7 +25,7 @@ tags:
 
 ## Description
 
-- dods-pub-dialogue `03_cluster.md`: remove `vq_spec` and the `vq_walk_*` knobs from the fit button; add a `vq_walk_figure` precompute and the `PlotlyFigure` entry back.
+- dods-pub-dialogue `03_cluster.md`: remove `vq_spec` and the `vq_walk_*` knobs from the fit button; add a `vq_walk_figure` precompute (using `field: [vq_spec]` list form so named `Mapping` output unpacks to the string column) and the `PlotlyFigure` entry back.
 - dods-ai-dialogue `03_vq.md`: call the fit and the figure separately; it stores `vq_spec` today, so the stored form must keep working (the CIP recommends precompute and keeps `vq_spec` optional).
 - Smoke test of `03_cluster`: loads with no codebook, shows an empty figure, fits, shows a non-empty walk, saves and reloads.
 - Check a NaN `n_vq` gives `64` and a NaN `vq_walk_linger` gives `True`.

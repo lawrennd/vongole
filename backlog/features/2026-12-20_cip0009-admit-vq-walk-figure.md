@@ -1,7 +1,7 @@
 ---
 id: "2026-12-20_cip0009-admit-vq-walk-figure"
 title: "CIP-0009: Admit vq_walk_figure"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-20"
 last_updated: "2026-12-20"
@@ -33,10 +33,10 @@ Add `vq_walk_figure(embeddings, cluster_ids, phrases=None, vq_mass=None, seed=0,
 
 ## Acceptance Criteria
 
-- [ ] Admitted with L0 and stored L1 evidence; resolves under `compute_profile="restricted"`
-- [ ] Output deterministic for a given `seed`
-- [ ] Empty inputs give `""` without raising
-- [ ] `pytest tests/` passes, including `test_seeds.py`
+- [x] Admitted with L0 and stored L1 evidence; resolves under `compute_profile="restricted"`
+- [x] Output deterministic for a given `seed`
+- [x] Empty inputs give `""` without raising
+- [x] `pytest tests/` passes, including `test_seeds.py`
 
 ## Related
 
@@ -48,3 +48,7 @@ Add `vq_walk_figure(embeddings, cluster_ids, phrases=None, vq_mass=None, seed=0,
 ### 2026-12-20
 
 Task created from accepted CIP-0009.
+
+### 2026-12-20 (Completed)
+
+Added `vq_walk_figure` in `vongole/functions/grain/vq.py` (re-exported via `vongole/functions/grain/__init__.py`) and admitted it in `vongole/seeds.py` with `effect="pure"`, typed scalar inputs (`seed`, `vq_walk_speed`, `vq_walk_frames`, `vq_walk_subspace`, `vq_walk_linger`), `outputs={"vq_spec": "str"}`, 3 examples (contiguous cells, non-contiguous cells with an empty cell gap, and empty unfitted inputs), and 3 L1 properties (`empty_inputs_give_blank`, `frame_count_matches`, `one_centre_per_nonempty_cell`). Regenerated `vongole/evidence/seeds.json` and added restricted/determinism/member-mean/NaN-knob tests in `tests/test_cip0009_vq_walk.py`.

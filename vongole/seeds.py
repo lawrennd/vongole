@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from datetime import date
 from typing import Any, Mapping
@@ -1068,7 +1069,6 @@ def load_seeds() -> None:
         "codebook_embeddings": "matrix",
         "codebook_phrases": "sequence",
         "vq_mass": "sequence",
-        "vq_spec": "str",
         "n_vq": "int",
         "vq_inertia": "number",
         "vq_n_phrases": "int",
@@ -1114,7 +1114,95 @@ def load_seeds() -> None:
             )
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
+    )
+    _admit(
+        "vq_walk_figure",
+        fn=grain.vq_walk_figure,
+        inputs={
+            "embeddings": "matrix",
+            "cluster_ids": "sequence",
+            "phrases": "sequence",
+            "vq_mass": "sequence",
+            "seed": "int",
+            "vq_walk_speed": "float",
+            "vq_walk_frames": "int",
+            "vq_walk_subspace": "int",
+            "vq_walk_linger": "bool",
+        },
+        outputs={"vq_spec": "str"},
+        examples=[
+            {
+                "embeddings": _grain_emb,
+                "cluster_ids": [0, 0, 1, 1, 2, 2],
+                "phrases": _grain_phrases,
+                "vq_mass": [2.0, 2.0, 2.0],
+                "seed": 0,
+                "vq_walk_speed": 0.08,
+                "vq_walk_frames": 6,
+                "vq_walk_subspace": 2,
+                "vq_walk_linger": True,
+            },
+            {
+                "embeddings": _grain_emb,
+                "cluster_ids": [0, 0, 0, 2, 2, 2],
+                "phrases": _grain_phrases,
+                "vq_mass": None,
+                "seed": 1,
+                "vq_walk_speed": 0.08,
+                "vq_walk_frames": 4,
+                "vq_walk_subspace": 2,
+                "vq_walk_linger": False,
+            },
+            {
+                "embeddings": [],
+                "cluster_ids": [],
+                "phrases": None,
+                "vq_mass": None,
+                "seed": 0,
+                "vq_walk_speed": 0.08,
+                "vq_walk_frames": 6,
+                "vq_walk_subspace": 2,
+                "vq_walk_linger": True,
+            },
+        ],
+        properties=[
+            Property(
+                "empty_inputs_give_blank",
+                lambda embeddings, cluster_ids, out, **_: (
+                    out == {"vq_spec": ""}
+                    if (not embeddings or not cluster_ids)
+                    else (
+                        isinstance(out.get("vq_spec"), str)
+                        and out["vq_spec"] != ""
+                    )
+                ),
+            ),
+            Property(
+                "frame_count_matches",
+                lambda vq_walk_frames, out, **_: (
+                    True
+                    if out["vq_spec"] == ""
+                    else len(json.loads(out["vq_spec"])["frames"])
+                    == max(2, int(vq_walk_frames))
+                ),
+            ),
+            Property(
+                "one_centre_per_nonempty_cell",
+                lambda cluster_ids, out, **_: (
+                    True
+                    if out["vq_spec"] == ""
+                    else len(json.loads(out["vq_spec"])["data"][1]["x"])
+                    == len({int(c) for c in cluster_ids})
+                ),
+            ),
+        ],
+        effect="pure",
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0009",
+        },
     )
     _admit(
         "subject_grain_seed_fit",

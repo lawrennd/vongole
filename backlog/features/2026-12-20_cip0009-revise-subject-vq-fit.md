@@ -1,7 +1,7 @@
 ---
 id: "2026-12-20_cip0009-revise-subject-vq-fit"
 title: "CIP-0009: Revise subject_vq_fit to return codebook geometry only"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-20"
 last_updated: "2026-12-20"
@@ -33,10 +33,10 @@ In `vongole/functions/grain/vq.py`:
 
 ## Acceptance Criteria
 
-- [ ] Output keys exactly as above; `vq_spec` absent
-- [ ] Walk knobs still accepted without error (the function takes `**_kwargs`)
-- [ ] Existing VQ tests updated and passing; `test_seeds.py` passes after evidence regeneration
-- [ ] Stored `vq_spec` columns in existing `codebook.parquet` files still load
+- [x] Output keys exactly as above; `vq_spec` absent
+- [x] Walk knobs still accepted without error (the function takes `**_kwargs`)
+- [x] Existing VQ tests updated and passing; `test_seeds.py` passes after evidence regeneration
+- [x] Stored `vq_spec` columns in existing `codebook.parquet` files still load
 
 ## Related
 
@@ -48,3 +48,7 @@ In `vongole/functions/grain/vq.py`:
 ### 2026-12-20
 
 Task created from accepted CIP-0009.
+
+### 2026-12-20 (Completed)
+
+Removed `vq_projection_walk_plotly_spec` invocation, `vq_spec` output, `vq_walk_*` parameters, and ignored stored-field parameters from `subject_vq_fit` in `vongole/functions/grain/vq.py` (retaining `force_refit: bool = False` and `**_kwargs` so legacy callers passing walk knobs or stored fields do not error). Updated `VQ_FIT_FIELDS` and `_vq_out` to the 7-field geometry mapping, bumped `subject_vq_fit` `Spec.version` to `"3"`, regenerated `vongole/evidence/seeds.json`, updated `tests/test_cip0003_waves.py` and `tests/test_cip000b_missing_args.py`, and added full empty-store + legacy `vq_spec` column tests in `tests/test_cip0009_vq_walk.py`.
