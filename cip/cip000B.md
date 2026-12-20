@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-20"
 id: "000B"
 last_updated: "2026-12-20"
-status: "Accepted"
+status: "In Progress"
 compressed: false
 related_requirements: ["0002"]
 related_cips: ["0009", "0007"]
@@ -27,7 +27,7 @@ title: "Missing stored values fall back to function defaults for typed scalar in
 
 - [x] Proposed - Initial idea documented
 - [x] Accepted - Approved, ready to start work
-- [ ] In Progress - Actively being implemented
+- [x] In Progress - Actively being implemented
 - [ ] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
 - [ ] Rejected - Will not be implemented
@@ -252,7 +252,7 @@ function signatures and behaviour on present values do not change.
 ## Implementation Status
 
 - [x] Audit of functions that handle NaN themselves
-- [ ] Wrapper in `admitted_compute_entries`
+- [x] Wrapper in `admitted_compute_entries`
 - [ ] Declare page-fed knobs in `Spec.inputs`; version bumps; evidence
 - [ ] Tests
 - [ ] Release

@@ -7,7 +7,9 @@ extension points only.
 
 from __future__ import annotations
 
+import functools
 import inspect
+import math
 import types
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
@@ -18,6 +20,9 @@ EFFECT_CLASSES = frozenset(
 )
 ARG_MODES = frozenset(
     {"args", "row_args", "column_args", "subseries_args", "view_args", "function_args"}
+)
+SCALAR_INPUT_TYPES = frozenset(
+    {"int", "integer", "float", "number", "bool", "boolean"}
 )
 EVIDENCE_LEVELS = ("L0", "L1", "L2", "L3", "L4")
 LEVEL_RANK = {level: i for i, level in enumerate(EVIDENCE_LEVELS)}
@@ -511,6 +516,84 @@ def _invoke_property_check(
     return bool(prop.check(*[kwargs[k] for k in input_names], out))
 
 
+def _is_missing_scalar(value: Any) -> bool:
+    """True for empty store cells on a scalar input: None, '', scalar NaN, pandas.NA.
+
+    Lists, tuples, mappings, sets, numpy arrays, pandas Series/DataFrames and
+    non-empty strings — as well as ``0``, ``False``, ``0.0`` and ``±inf`` — are
+    never missing. Avoids importing ``pandas`` in registry core.
+    """
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return value == ""
+    if isinstance(
+        value,
+        (bool, int, bytes, bytearray, list, tuple, dict, set, frozenset),
+    ):
+        return False
+    if isinstance(value, float):
+        return math.isnan(value)
+    if getattr(value, "ndim", 0) != 0 or isinstance(value, (Mapping, Sequence)):
+        return False
+    cls = type(value)
+    if cls.__name__ == "NAType" and cls.__module__.startswith("pandas"):
+        return True
+    if (
+        cls.__name__ != "ndarray"
+        and cls.__module__.startswith("numpy")
+        and hasattr(value, "__float__")
+    ):
+        try:
+            return math.isnan(float(value))
+        except (TypeError, ValueError):
+            return False
+    return False
+
+
+def _omit_missing_defaults(
+    spec: Spec,
+    fn: Callable[..., Any],
+) -> Callable[..., Any]:
+    """Wrap ``fn`` so missing scalar kwargs fall back to signature defaults (CIP-000B).
+
+    Built once per emitted compute entry. Entries with no scalar ``Spec.inputs``
+    carrying a Python default return ``fn`` untouched.
+    """
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return fn
+    params = sig.parameters
+    guarded = frozenset(
+        name
+        for name, type_name in spec.inputs.items()
+        if str(type_name).strip().lower() in SCALAR_INPUT_TYPES
+        and (param := params.get(name)) is not None
+        and param.kind
+        in (
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            inspect.Parameter.KEYWORD_ONLY,
+        )
+        and param.default is not inspect.Parameter.empty
+    )
+    if not guarded:
+        return fn
+
+    @functools.wraps(fn)
+    def wrapped(*args: Any, **kwargs: Any) -> Any:
+        if kwargs:
+            filtered = {
+                k: v
+                for k, v in kwargs.items()
+                if not (k in guarded and _is_missing_scalar(v))
+            }
+            return fn(*args, **filtered)
+        return fn(*args)
+
+    return wrapped
+
+
 def admitted_compute_entries(
     *,
     minimum_level: str = "L0",
@@ -526,7 +609,7 @@ def admitted_compute_entries(
         entries.append(
             {
                 "name": name,
-                "function": impl.callable,
+                "function": _omit_missing_defaults(component.spec, impl.callable),
                 "context": False,
                 "default_args": {},
                 "docstr": (
