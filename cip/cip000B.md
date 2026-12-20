@@ -259,7 +259,7 @@ function signatures and behaviour on present values do not change.
 - [x] Wrapper in `admitted_compute_entries`
 - [x] Declare page-fed knobs in `Spec.inputs`; version bumps; evidence
 - [x] Tests
-- [ ] Release
+- [x] Release (0.1.0a11, 2026-12-20)
 - [ ] Upstream proposal to lynguine (optional)
 
 ## Open Questions
