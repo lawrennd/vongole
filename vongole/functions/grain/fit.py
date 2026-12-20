@@ -248,6 +248,11 @@ def subject_grain_reset(
     phrases=None,
     cluster_method: str = "mppca",
     n_clusters: int = 8,
+    sigma2: float | None = None,
+    em_accept: int = 40,
+    seed: int = 0,
+    kmeans_n_init: int = 10,
+    kmeans_max_iter: int = 300,
     **kwargs,
 ) -> Mapping[str, Any]:
     """Refit: MPPCA returns to k=1; hard methods refit current ``n_clusters``."""
@@ -266,6 +271,11 @@ def subject_grain_reset(
             cluster_method=method,
             n_clusters=k_use,
             k=k_use,
+            sigma2=sigma2,
+            em_accept=em_accept,
+            seed=seed,
+            kmeans_n_init=kmeans_n_init,
+            kmeans_max_iter=kmeans_max_iter,
             **extra,
         )
     )

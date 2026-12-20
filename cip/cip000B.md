@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-20"
 id: "000B"
 last_updated: "2026-12-20"
-status: "In Progress"
+status: "Implemented"
 compressed: false
 related_requirements: ["0002"]
 related_cips: ["0009", "0007"]
@@ -28,7 +28,7 @@ title: "Missing stored values fall back to function defaults for typed scalar in
 - [x] Proposed - Initial idea documented
 - [x] Accepted - Approved, ready to start work
 - [x] In Progress - Actively being implemented
-- [ ] Implemented - Work complete, awaiting verification
+- [x] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
 - [ ] Rejected - Will not be implemented
 - [ ] Deferred - Postponed
@@ -112,21 +112,25 @@ admitted contract (verified-component-registry tenet), and the same
 declarations are what lynguine CIP-001F reads through `resolve_arg_types` when
 it is released. Inferring from a default would add a second, implicit contract.
 
-Scope: knobs that a dods study page passes, found by grepping the pages:
+Scope: knobs that a dods study page passes via `row_args`, confirmed against
+the page YAML across `dods-pub-dialogue`, `dods-ai-dialogue` and
+`dods-research-mail`:
 
-| Component | Knobs to declare |
+| Component | Knobs declared (`Spec.version` → `"2"`) |
 |---|---|
 | `subject_vq_fit` | `kmeans_n_init`, `kmeans_max_iter` (the `vq_walk_*` knobs move to `vq_walk_figure` in CIP-0009 and are declared there) |
-| `subject_grain_fit` | `k`, `em_accept`, `kmeans_n_init`, `kmeans_max_iter` |
+| `subject_grain_fit` | `sigma2`, `em_accept`, `kmeans_n_init`, `kmeans_max_iter` (`k` is literal `args` only) |
 | `subject_grain_seed_fit` | `sigma2`, `em_accept` |
-| `subject_grain_propose_split` | `em_accept`, `mass_threshold` |
-| `subject_grain_reset` | `n_clusters`; and give `seed` a named default (it arrives through `**kwargs` today, so there is nothing to fall back to) |
+| `subject_grain_propose_split` | `em_accept` (`mass_threshold` is not passed on any page) |
+| `subject_grain_undo_split` | `sigma2` (`04_grain.md` passes `sigma2` via `row_args`) |
+| `subject_grain_reset` | `n_clusters`, `sigma2`, `em_accept`, `kmeans_n_init`, `kmeans_max_iter`; and give `seed` (plus those forwarded knobs) named defaults on `subject_grain_reset` so its direct Python call to `subject_grain_fit` does not forward NaNs |
 | `llm_extract_phrases` | `min_words`, `max_words`, `max_items`, `quote_support_threshold` |
 | `llm_embed_extraction_phrases` | `l2_normalise`, `pca_dim` |
-| `run_format_share_compare`, `run_basis_share_compare` | `n_boot`, `min_gap`, `min_mass`, `seed` |
-| `run_document_distance_analysis` | `min_mass`, `n_perm`, `n_components`, `seed` |
-| `run_rebuild_speaker_turns` | `labelled_min_share` |
-| `run_kind_reconstruction` | `n_folds`, `seed` |
+| `run_format_share_compare` | `min_mass`, `n_boot`, `seed`, `min_gap` |
+| `run_basis_share_compare` | `n_boot`, `seed`, `min_gap` (`min_mass` is not a parameter here) |
+| `run_document_distance_analysis` | `min_mass`, `n_perm`, `seed` (`n_components` is literal `args` only) |
+| `run_rebuild_speaker_turns` | `labelled_min_share`, `treat_speaker_1_as_facilitator` |
+| `run_kind_reconstruction` | `n_folds`, `seed`, `ngram_min`, `ngram_max`, `min_df`, `max_features`, `C`, `verified_only` |
 
 Step 1 of the plan confirms each row against the page YAML before editing,
 because the grep matched `key: value` lines and some may be literal `args`
@@ -253,8 +257,8 @@ function signatures and behaviour on present values do not change.
 
 - [x] Audit of functions that handle NaN themselves
 - [x] Wrapper in `admitted_compute_entries`
-- [ ] Declare page-fed knobs in `Spec.inputs`; version bumps; evidence
-- [ ] Tests
+- [x] Declare page-fed knobs in `Spec.inputs`; version bumps; evidence
+- [x] Tests
 - [ ] Release
 - [ ] Upstream proposal to lynguine (optional)
 

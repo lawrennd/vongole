@@ -186,6 +186,7 @@ def _admit(
     examples: list[dict[str, Any]],
     properties: list[Property],
     effect: str = "pure",
+    version: str = "1",
     l1_call_kwargs: dict[str, Any] | None = None,
     provenance: dict[str, str] | None = None,
 ) -> None:
@@ -219,6 +220,7 @@ def _admit(
         effect=effect,
         arg_modes=["args", "row_args"],
         properties=properties,
+        version=version,
     )
     register_component(
         name,
@@ -611,43 +613,64 @@ def load_seeds() -> None:
     _admit(
         "run_format_share_compare",
         fn=share_compare.run_format_share_compare,
-        inputs={"doc_ids": "sequence", "responsibilities": "matrix"},
+        inputs={
+            "doc_ids": "sequence",
+            "responsibilities": "matrix",
+            "min_mass": "float",
+            "n_boot": "int",
+            "seed": "int",
+            "min_gap": "float",
+        },
         outputs="tuple",
         examples=[
             {
                 "doc_ids": ["d1", "d2"],
                 "responsibilities": [[1.0, 0.0], [0.0, 1.0]],
+                "min_mass": 1.0,
+                "n_boot": 50,
+                "seed": 42,
+                "min_gap": 3.0,
             }
         ],
         properties=[
             Property(
                 "tuple_result",
-                lambda doc_ids, responsibilities, out: isinstance(out, tuple)
-                and len(out) == 7,
+                lambda out, **_: isinstance(out, tuple) and len(out) == 7,
             ),
         ],
         effect="pure-seeded",
+        version="2",
     )
     _admit(
         "run_basis_share_compare",
         fn=share_compare.run_basis_share_compare,
-        inputs={"bases": "sequence", "formats": "sequence", "doc_ids": "sequence"},
+        inputs={
+            "bases": "sequence",
+            "formats": "sequence",
+            "doc_ids": "sequence",
+            "n_boot": "int",
+            "seed": "int",
+            "min_gap": "float",
+        },
         outputs="tuple",
         examples=[
             {
                 "bases": ["personal_experience", "principle"],
                 "formats": ["workshop", "chatbot"],
                 "doc_ids": ["d1", "d2"],
+                "n_boot": 50,
+                "seed": 42,
+                "min_gap": 3.0,
             }
         ],
         properties=[
             Property(
                 "tuple_len_5",
-                lambda bases, formats, doc_ids, out: isinstance(out, tuple)
-                and len(out) == 5,
+                lambda out, **_: isinstance(out, tuple) and len(out) == 5,
             ),
         ],
         effect="pure-seeded",
+        version="2",
     )
 
     # --- CIP-0002 Wave 2 distance façade ---
@@ -658,6 +681,9 @@ def load_seeds() -> None:
             "embeddings": "matrix",
             "doc_ids": "sequence",
             "responsibilities": "matrix",
+            "min_mass": "float",
+            "n_perm": "int",
+            "seed": "int",
         },
         outputs="tuple",
         examples=[
@@ -670,18 +696,19 @@ def load_seeds() -> None:
                     [0.1, 0.9],
                     [0.0, 1.0],
                 ],
+                "min_mass": 1.0,
+                "n_perm": 49,
+                "seed": 0,
             }
         ],
         properties=[
             Property(
                 "tuple_len_18",
-                lambda embeddings, doc_ids, responsibilities, out: isinstance(
-                    out, tuple
-                )
-                and len(out) == 18,
+                lambda out, **_: isinstance(out, tuple) and len(out) == 18,
             ),
         ],
         effect="pure-seeded",
+        version="2",
     )
 
     # --- CIP-0003 Wave A: value-level datetime / currency ---
@@ -929,29 +956,35 @@ def load_seeds() -> None:
     _admit(
         "llm_embed_extraction_phrases",
         fn=phrases.llm_embed_extraction_phrases,
-        inputs={"extraction_phrases": "sequence"},
+        inputs={
+            "extraction_phrases": "sequence",
+            "l2_normalise": "bool",
+            "pca_dim": "int",
+        },
         outputs="sequence",
         examples=[
             {
                 "extraction_phrases": [
                     {"phrase": "battery life", "phrase_id": "u:concern:0"},
                     {"phrase": "fast charging", "phrase_id": "u:benefit:0"},
-                ]
+                ],
+                "l2_normalise": True,
+                "pca_dim": None,
             }
         ],
         properties=[
             Property(
                 "list_result",
-                lambda extraction_phrases, out: isinstance(out, list),
+                lambda out, **_: isinstance(out, list),
             ),
             Property(
                 "length_preserved",
-                lambda extraction_phrases, out: len(out)
+                lambda extraction_phrases, out, **_: len(out)
                 == len(phrases._as_phrase_items(extraction_phrases)),
             ),
             Property(
                 "embedding_on_text_items",
-                lambda extraction_phrases, out: all(
+                lambda out, **_: all(
                     isinstance(o.get("embedding"), list)
                     for o in out
                     if phrases._phrase_text(o)
@@ -959,7 +992,7 @@ def load_seeds() -> None:
             ),
             Property(
                 "keys_preserved",
-                lambda extraction_phrases, out: all(
+                lambda extraction_phrases, out, **_: all(
                     set(i) <= set(o)
                     for i, o in zip(phrases._as_phrase_items(extraction_phrases), out)
                     if isinstance(i, dict)
@@ -967,6 +1000,7 @@ def load_seeds() -> None:
             ),
         ],
         effect="external",
+        version="2",
         l1_call_kwargs=_embed_l1,
         provenance=_wave_d_prov,
     )
@@ -1056,6 +1090,8 @@ def load_seeds() -> None:
             "n_vq": "int",
             "seed": "int",
             "force_refit": "bool",
+            "kmeans_n_init": "int",
+            "kmeans_max_iter": "int",
         },
         outputs=_vq_out,
         examples=[
@@ -1065,17 +1101,20 @@ def load_seeds() -> None:
                 "n_vq": 3,
                 "seed": 0,
                 "force_refit": True,
+                "kmeans_n_init": 3,
+                "kmeans_max_iter": 50,
             }
         ],
         properties=[
             Property(
                 "vq_record",
-                lambda embeddings, phrases, n_vq, seed, force_refit, out: (
+                lambda n_vq, out, **_: (
                     _has_keys(out, _vq_out) and out["n_vq"] == n_vq
                 ),
             )
         ],
         effect=_grain_effect,
+        version="2",
     )
     _admit(
         "subject_grain_seed_fit",
@@ -1086,6 +1125,8 @@ def load_seeds() -> None:
             "k": "int",
             "force_refit": "bool",
             "seed": "int",
+            "sigma2": "float",
+            "em_accept": "int",
         },
         outputs=_catalogue_out,
         examples=[
@@ -1095,17 +1136,18 @@ def load_seeds() -> None:
                 "k": 1,
                 "force_refit": True,
                 "seed": 0,
+                "sigma2": 0.05,
+                "em_accept": 10,
             }
         ],
         properties=[
             Property(
                 "catalogue_record",
-                lambda embeddings, phrases, k, force_refit, seed, out: (
-                    _has_keys(out, _catalogue_out)
-                ),
+                lambda out, **_: _has_keys(out, _catalogue_out),
             )
         ],
         effect=_grain_effect,
+        version="2",
     )
     _admit(
         "subject_grain_fit",
@@ -1117,6 +1159,10 @@ def load_seeds() -> None:
             "n_clusters": "int",
             "force_refit": "bool",
             "seed": "int",
+            "sigma2": "float",
+            "em_accept": "int",
+            "kmeans_n_init": "int",
+            "kmeans_max_iter": "int",
         },
         outputs=_catalogue_out,
         examples=[
@@ -1127,17 +1173,20 @@ def load_seeds() -> None:
                 "n_clusters": 2,
                 "force_refit": True,
                 "seed": 0,
+                "sigma2": 0.05,
+                "em_accept": 10,
+                "kmeans_n_init": 3,
+                "kmeans_max_iter": 50,
             }
         ],
         properties=[
             Property(
                 "catalogue_record",
-                lambda embeddings, phrases, cluster_method, n_clusters, force_refit, seed, out: (
-                    _has_keys(out, _catalogue_out)
-                ),
+                lambda out, **_: _has_keys(out, _catalogue_out),
             )
         ],
         effect=_grain_effect,
+        version="2",
     )
     _admit(
         "subject_grain_reset",
@@ -1146,7 +1195,12 @@ def load_seeds() -> None:
             "embeddings": "matrix",
             "phrases": "sequence",
             "cluster_method": "str",
+            "n_clusters": "int",
+            "sigma2": "float",
+            "em_accept": "int",
             "seed": "int",
+            "kmeans_n_init": "int",
+            "kmeans_max_iter": "int",
         },
         outputs=_reset_out,
         examples=[
@@ -1154,18 +1208,22 @@ def load_seeds() -> None:
                 "embeddings": _grain_emb,
                 "phrases": _grain_phrases,
                 "cluster_method": "mppca",
+                "n_clusters": 2,
+                "sigma2": 0.05,
+                "em_accept": 10,
                 "seed": 0,
+                "kmeans_n_init": 3,
+                "kmeans_max_iter": 50,
             }
         ],
         properties=[
             Property(
                 "reset_record",
-                lambda embeddings, phrases, cluster_method, seed, out: (
-                    _has_keys(out, _reset_out)
-                ),
+                lambda out, **_: _has_keys(out, _reset_out),
             )
         ],
         effect=_grain_effect,
+        version="2",
     )
     _admit(
         "subject_grain_propose_split",
@@ -1175,6 +1233,7 @@ def load_seeds() -> None:
             "responsibilities": "matrix",
             "focus_topic": "str",
             "sigma2": "float",
+            "em_accept": "int",
             "seed": "int",
             "n_children": "int",
         },
@@ -1192,6 +1251,7 @@ def load_seeds() -> None:
                 ],
                 "focus_topic": "T0",
                 "sigma2": 0.05,
+                "em_accept": 10,
                 "seed": 0,
                 "n_children": 2,
             }
@@ -1199,12 +1259,11 @@ def load_seeds() -> None:
         properties=[
             Property(
                 "propose_record",
-                lambda embeddings, responsibilities, focus_topic, sigma2, seed, n_children, out: (
-                    _has_keys(out, _propose_undo_out)
-                ),
+                lambda out, **_: _has_keys(out, _propose_undo_out),
             )
         ],
         effect=_grain_effect,
+        version="2",
     )
     _admit(
         "subject_grain_confirm_split",
@@ -1223,7 +1282,10 @@ def load_seeds() -> None:
     _admit(
         "subject_grain_undo_split",
         fn=grain.subject_grain_undo_split,
-        inputs={"split_undo": "mapping"},
+        inputs={
+            "split_undo": "mapping",
+            "sigma2": "float",
+        },
         outputs=_propose_undo_out,
         examples=[
             {
@@ -1235,16 +1297,18 @@ def load_seeds() -> None:
                     "topic_parent": {"T0": None},
                     "uq_by_topic": {"T0": {}},
                     "uq_spec": {},
-                }
+                },
+                "sigma2": None,
             }
         ],
         properties=[
             Property(
                 "undo_record",
-                lambda split_undo, out: _has_keys(out, _propose_undo_out),
+                lambda out, **_: _has_keys(out, _propose_undo_out),
             )
         ],
         effect=_grain_effect,
+        version="2",
     )
 
     # CIP-0006 Wave 1 — reconstruction + speaker turns.
@@ -1311,17 +1375,42 @@ def load_seeds() -> None:
     _admit(
         "run_kind_reconstruction",
         fn=verify.run_kind_reconstruction,
-        inputs={"phrases": "sequence", "kinds": "sequence"},
+        inputs={
+            "phrases": "sequence",
+            "kinds": "sequence",
+            "n_folds": "int",
+            "seed": "int",
+            "ngram_min": "int",
+            "ngram_max": "int",
+            "min_df": "int",
+            "max_features": "int",
+            "C": "float",
+            "verified_only": "bool",
+        },
         outputs="tuple",
-        examples=[{"phrases": _recon_phrases, "kinds": _recon_kinds}],
+        examples=[
+            {
+                "phrases": _recon_phrases,
+                "kinds": _recon_kinds,
+                "n_folds": 2,
+                "seed": 0,
+                "ngram_min": 1,
+                "ngram_max": 1,
+                "min_df": 1,
+                "max_features": 200,
+                "C": 1.0,
+                "verified_only": False,
+            }
+        ],
         properties=[
             Property(
                 "recon_tuple",
-                lambda phrases, kinds, out: _recon_tuple(out),
+                lambda out, **_: _recon_tuple(out),
             )
         ],
         effect="pure-seeded",
-        l1_call_kwargs=_recon_l1_kwargs,
+        version="2",
+        l1_call_kwargs={"model": "logreg"},
         provenance={
             "design": "lawrennd",
             "body": "ported-referia",
@@ -1407,6 +1496,8 @@ def load_seeds() -> None:
         inputs={
             "documents": "sequence",
             "paragraphs_by_filename": "mapping",
+            "labelled_min_share": "float",
+            "treat_speaker_1_as_facilitator": "bool",
         },
         outputs="tuple",
         examples=[
@@ -1425,12 +1516,14 @@ def load_seeds() -> None:
                         "Speaker 2: It happened last week at work.",
                     ]
                 },
+                "labelled_min_share": 0.5,
+                "treat_speaker_1_as_facilitator": True,
             }
         ],
         properties=[
             Property(
                 "turns_tuple",
-                lambda documents, paragraphs_by_filename, out: (
+                lambda out, **_: (
                     isinstance(out, tuple)
                     and len(out) == 3
                     and isinstance(out[2], int)
@@ -1439,11 +1532,8 @@ def load_seeds() -> None:
             )
         ],
         effect="pure",
-        l1_call_kwargs={
-            "facilitator_names": [],
-            "labelled_min_share": 0.5,
-            "treat_speaker_1_as_facilitator": True,
-        },
+        version="2",
+        l1_call_kwargs={"facilitator_names": []},
         provenance={
             "design": "lawrennd",
             "body": "ported-referia",
@@ -1482,6 +1572,10 @@ def load_seeds() -> None:
             "text": "str",
             "prompt_template": "str",
             "kinds": "sequence",
+            "min_words": "int",
+            "max_words": "int",
+            "max_items": "int",
+            "quote_support_threshold": "float",
         },
         outputs="tuple",
         examples=[
@@ -1492,15 +1586,20 @@ def load_seeds() -> None:
                     "If none, reply {{ sentinel }}."
                 ),
                 "kinds": ["concern", "benefit"],
+                "min_words": 3,
+                "max_words": 10,
+                "max_items": 8,
+                "quote_support_threshold": 0.0,
             }
         ],
         properties=[
             Property(
                 "extract_tuple",
-                lambda text, prompt_template, kinds, out: _extract_tuple(out),
+                lambda out, **_: _extract_tuple(out),
             )
         ],
         effect="external",
+        version="2",
         l1_call_kwargs={"complete": _extract_stub},
         provenance={
             "design": "lawrennd",
