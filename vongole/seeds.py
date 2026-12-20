@@ -150,6 +150,10 @@ CIP0006_WAVE2_SEEDS = frozenset(
     }
 )
 
+# CIP-0008 — phrase-list merge (the embed contract change re-admits
+# ``llm_embed_extraction_phrases`` under its existing wave-D name).
+CIP0008_SEEDS = frozenset({"merge_phrase_lists"})
+
 # CIP-0002 Wave 2 share-compare B names.
 WAVE2_SHARE_SEEDS = frozenset(
     {
@@ -924,12 +928,43 @@ def load_seeds() -> None:
     )
     _admit(
         "llm_embed_extraction_phrases",
-        fn=llm.llm_embed_extraction_phrases,
-        inputs={"phrases": "sequence"},
-        outputs="matrix",
-        examples=[{"phrases": ["x"]}],
+        fn=phrases.llm_embed_extraction_phrases,
+        inputs={"extraction_phrases": "sequence"},
+        outputs="sequence",
+        examples=[
+            {
+                "extraction_phrases": [
+                    {"phrase": "battery life", "phrase_id": "u:concern:0"},
+                    {"phrase": "fast charging", "phrase_id": "u:benefit:0"},
+                ]
+            }
+        ],
         properties=[
-            Property("list_result", lambda phrases, out: isinstance(out, list)),
+            Property(
+                "list_result",
+                lambda extraction_phrases, out: isinstance(out, list),
+            ),
+            Property(
+                "length_preserved",
+                lambda extraction_phrases, out: len(out)
+                == len(phrases._as_phrase_items(extraction_phrases)),
+            ),
+            Property(
+                "embedding_on_text_items",
+                lambda extraction_phrases, out: all(
+                    isinstance(o.get("embedding"), list)
+                    for o in out
+                    if phrases._phrase_text(o)
+                ),
+            ),
+            Property(
+                "keys_preserved",
+                lambda extraction_phrases, out: all(
+                    set(i) <= set(o)
+                    for i, o in zip(phrases._as_phrase_items(extraction_phrases), out)
+                    if isinstance(i, dict)
+                ),
+            ),
         ],
         effect="external",
         l1_call_kwargs=_embed_l1,
@@ -1500,6 +1535,44 @@ def load_seeds() -> None:
             "design": "lawrennd",
             "body": "ported-referia",
             "seed": "cip0006-wave2",
+        },
+    )
+
+    # --- CIP-0008: phrase-list merge for single-field explode ---
+    _admit(
+        "merge_phrase_lists",
+        fn=phrases.merge_phrase_lists,
+        inputs={"lists": "sequence"},
+        outputs="sequence",
+        examples=[
+            {
+                "lists": [
+                    [{"phrase": "a b c", "phrase_id": "u:concern:0"}],
+                    [
+                        {"phrase": "d e f", "phrase_id": "u:benefit:0"},
+                        {"phrase": "g h i", "phrase_id": "u:benefit:1"},
+                    ],
+                ]
+            }
+        ],
+        properties=[
+            Property("list_result", lambda lists, out: isinstance(out, list)),
+            Property(
+                "length_is_sum",
+                lambda lists, out: len(out)
+                == sum(len(phrases._as_phrase_items(x)) for x in lists),
+            ),
+            Property(
+                "order_preserved",
+                lambda lists, out: [o["phrase_id"] for o in out]
+                == [i["phrase_id"] for x in lists for i in x],
+            ),
+        ],
+        effect="pure",
+        provenance={
+            "design": "lawrennd",
+            "body": "human",
+            "seed": "cip0008",
         },
     )
 

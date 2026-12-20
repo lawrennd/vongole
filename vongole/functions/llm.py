@@ -192,14 +192,14 @@ def llm_embed(
     return [item.embedding for item in resp.data]
 
 
-def llm_embed_extraction_phrases(
-    phrases: Sequence[str],
-    model: str = "text-embedding-3-small",
-    embed: Optional[EmbedFn] = None,
-    **kwargs: Any,
-) -> list[list[float]]:
-    """Embed extraction phrases (thin alias of :func:`llm_embed`)."""
-    return llm_embed(phrases, model=model, embed=embed, **kwargs)
+def __getattr__(name: str) -> Any:
+    # CIP-0008: llm_embed_extraction_phrases moved to ``phrases`` (phrase-dict
+    # contract). Lazy re-export avoids a circular import (phrases imports llm).
+    if name == "llm_embed_extraction_phrases":
+        from .phrases import llm_embed_extraction_phrases
+
+        return llm_embed_extraction_phrases
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def llm_classify_grounds(
