@@ -1,7 +1,7 @@
 ---
 id: "2026-12-20_cip0009-port-walk-builder"
 title: "CIP-0009: Golden fixture and port of the projection-walk builder"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-20"
 last_updated: "2026-12-20"
@@ -29,10 +29,10 @@ tags:
 
 ## Acceptance Criteria
 
-- [ ] Golden fixture committed, with the referia commit it was recorded from noted in the test
-- [ ] Ported builder matches the fixture, with coordinates equal up to the sign of each principal axis
-- [ ] The builder imports numpy only (no sklearn, no plotly)
-- [ ] The stub is gone
+- [x] Golden fixture committed, with the referia commit it was recorded from noted in the test
+- [x] Ported builder matches the fixture, with coordinates equal up to the sign of each principal axis
+- [x] The builder imports numpy only (no sklearn, no plotly)
+- [x] The stub is gone
 
 ## Implementation Notes
 
@@ -47,3 +47,7 @@ The fixture must be recorded in the referia repository's environment; the test i
 ### 2026-12-20
 
 Task created from accepted CIP-0009.
+
+### 2026-12-20 (Completed)
+
+Recorded `tests/goldens/vq_projection_walk.json` from `referia.util.plotly_figures.vq_projection_walk_plotly_spec` at referia commit `e0ef1274188771ceaaced3eeebd9da110406d167` (40 phrases × 10 dims, 4 unequal cells, 8 frames, `subspace=6`, `seed=7`). Ported `vq_projection_walk_plotly_spec` and its Stiefel/ellipse helpers into `vongole/functions/grain/figures.py` using centred `np.linalg.svd` with `Vt` row-sign canonicalisation (numpy-only, no sklearn/plotly/referia imports). Verified golden structural and coordinate parity in `tests/test_cip0009_vq_walk.py`.

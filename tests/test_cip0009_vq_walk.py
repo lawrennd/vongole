@@ -1,0 +1,231 @@
+"""CIP-0009: VQ projection-walk builder golden test, admission, and fit/figure split.
+
+Golden fixture ``tests/goldens/vq_projection_walk.json`` was recorded from
+``referia.util.plotly_figures.vq_projection_walk_plotly_spec`` at referia
+commit ``e0ef1274188771ceaaced3eeebd9da110406d167`` on a seeded 40×10 matrix
+with 4 cells and 8 walk frames.
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+from vongole.functions.grain import figures as figures_mod
+from vongole.functions.grain.figures import (
+    _cluster_cov2,
+    _ellipse_polyline,
+    _qr_stiefel,
+    stiefel_step_scale,
+    vq_projection_walk_plotly_spec,
+)
+
+GOLDEN_PATH = Path(__file__).parent / "goldens" / "vq_projection_walk.json"
+EXPECTED_REFERIA_COMMIT = "e0ef1274188771ceaaced3eeebd9da110406d167"
+
+
+def _strip_xy(trace_or_frame_item: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in trace_or_frame_item.items() if k not in {"x", "y"}}
+
+
+def _split_none_segments(
+    xs: list[float | None], ys: list[float | None]
+) -> list[np.ndarray]:
+    assert len(xs) == len(ys)
+    segs: list[np.ndarray] = []
+    cur: list[tuple[float, float]] = []
+    for x, y in zip(xs, ys):
+        if x is None or y is None:
+            assert x is None and y is None
+            if cur:
+                segs.append(np.asarray(cur, dtype=float))
+                cur = []
+        else:
+            cur.append((float(x), float(y)))
+    if cur:
+        segs.append(np.asarray(cur, dtype=float))
+    return segs
+
+
+def _assert_xy_match_up_to_axis_sign(
+    got_x: list[float],
+    got_y: list[float],
+    exp_x: list[float],
+    exp_y: list[float],
+    *,
+    atol: float = 1e-8,
+    rtol: float = 1e-7,
+) -> tuple[float, float]:
+    """Assert 2-D coordinates match ``(sx * exp_x, sy * exp_y)`` for signs in {-1, +1}."""
+    gx = np.asarray(got_x, dtype=float)
+    gy = np.asarray(got_y, dtype=float)
+    ex = np.asarray(exp_x, dtype=float)
+    ey = np.asarray(exp_y, dtype=float)
+    assert gx.shape == ex.shape and gy.shape == ey.shape
+    for sx in (1.0, -1.0):
+        if np.allclose(gx, sx * ex, atol=atol, rtol=rtol):
+            for sy in (1.0, -1.0):
+                if np.allclose(gy, sy * ey, atol=atol, rtol=rtol):
+                    return sx, sy
+    pytest.fail(
+        f"2-D coordinates differ beyond sign flip: "
+        f"max |dx|={min(np.max(np.abs(gx - ex)), np.max(np.abs(gx + ex)))}, "
+        f"max |dy|={min(np.max(np.abs(gy - ey)), np.max(np.abs(gy + ey)))}"
+    )
+
+
+def test_figures_module_imports_only_stdlib_and_numpy(monkeypatch):
+    src = Path(figures_mod.__file__).read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    imported_roots: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                imported_roots.add(alias.name.split(".")[0])
+        elif isinstance(node, ast.ImportFrom):
+            if node.module:
+                imported_roots.add(node.module.split(".")[0])
+
+    assert imported_roots <= {"__future__", "typing", "numpy"}
+    assert "sklearn" not in imported_roots
+    assert "plotly" not in imported_roots
+    assert "referia" not in imported_roots
+
+    # Also verify runtime execution with sklearn and plotly blocked.
+    monkeypatch.setitem(__import__("sys").modules, "sklearn", None)
+    monkeypatch.setitem(__import__("sys").modules, "plotly", None)
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(12, 4))
+    y = np.repeat(np.arange(3), 4)
+    C = np.vstack([X[y == j].mean(axis=0) for j in range(3)])
+    spec = vq_projection_walk_plotly_spec(X, y, C, n_frames=4, subspace=3, seed=0)
+    assert spec is not None and len(spec["frames"]) == 4
+
+
+def test_vq_projection_walk_matches_referia_golden():
+    assert GOLDEN_PATH.is_file(), f"missing golden fixture {GOLDEN_PATH}"
+    payload = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
+    assert payload["referia_commit"] == EXPECTED_REFERIA_COMMIT
+
+    inp = payload["inputs"]
+    expected = payload["spec"]
+
+    got = vq_projection_walk_plotly_spec(
+        np.asarray(inp["embeddings"], dtype=float),
+        np.asarray(inp["labels"], dtype=int),
+        np.asarray(inp["centres"], dtype=float),
+        phrases=inp["phrases"],
+        masses=np.asarray(inp["masses"], dtype=float),
+        n_frames=inp["n_frames"],
+        speed=inp["speed"],
+        subspace=inp["subspace"],
+        linger=inp["linger"],
+        seed=inp["seed"],
+    )
+    assert got is not None
+
+    # Exact structural equality on layout, top-level keys, non-coordinate trace metadata.
+    assert set(got.keys()) == {"data", "layout", "frames"}
+    assert got["layout"] == expected["layout"]
+    assert len(got["data"]) == len(expected["data"]) == 3
+    for g_tr, e_tr in zip(got["data"], expected["data"]):
+        assert _strip_xy(g_tr) == _strip_xy(e_tr)
+
+    # First-frame coordinates in data[0] (phrases) and data[1] (centres) share the
+    # same axis signs; ellipses in data[2] enclose the same 1-SD contour.
+    sx0, sy0 = _assert_xy_match_up_to_axis_sign(
+        got["data"][0]["x"],
+        got["data"][0]["y"],
+        expected["data"][0]["x"],
+        expected["data"][0]["y"],
+    )
+    np.testing.assert_allclose(
+        got["data"][1]["x"], sx0 * np.asarray(expected["data"][1]["x"]), atol=1e-8
+    )
+    np.testing.assert_allclose(
+        got["data"][1]["y"], sy0 * np.asarray(expected["data"][1]["y"]), atol=1e-8
+    )
+
+    assert len(got["frames"]) == len(expected["frames"]) == inp["n_frames"]
+    for g_fr, e_fr in zip(got["frames"], expected["frames"]):
+        assert g_fr["name"] == e_fr["name"]
+        assert len(g_fr["data"]) == len(e_fr["data"]) == 3
+        sx, sy = _assert_xy_match_up_to_axis_sign(
+            g_fr["data"][0]["x"],
+            g_fr["data"][0]["y"],
+            e_fr["data"][0]["x"],
+            e_fr["data"][0]["y"],
+        )
+        np.testing.assert_allclose(
+            g_fr["data"][1]["x"],
+            sx * np.asarray(e_fr["data"][1]["x"]),
+            atol=1e-8,
+        )
+        np.testing.assert_allclose(
+            g_fr["data"][1]["y"],
+            sy * np.asarray(e_fr["data"][1]["y"]),
+            atol=1e-8,
+        )
+        g_segs = _split_none_segments(g_fr["data"][2]["x"], g_fr["data"][2]["y"])
+        e_segs = _split_none_segments(e_fr["data"][2]["x"], e_fr["data"][2]["y"])
+        assert len(g_segs) == len(e_segs) == 4
+        for g_seg, e_seg in zip(g_segs, e_segs):
+            # Compare ellipse centre and covariance (invariant to parameterisation phase).
+            np.testing.assert_allclose(
+                g_seg[:-1].mean(axis=0),
+                np.array([sx, sy]) * e_seg[:-1].mean(axis=0),
+                atol=1e-8,
+            )
+            np.testing.assert_allclose(
+                np.cov(g_seg[:-1], rowvar=False),
+                np.diag([sx, sy])
+                @ np.cov(e_seg[:-1], rowvar=False)
+                @ np.diag([sx, sy]),
+                atol=1e-8,
+            )
+
+
+def test_walk_builder_helpers_and_edge_cases():
+    fast = stiefel_step_scale(0.1, 0.25, True)
+    slow = stiefel_step_scale(0.1, 4.0, True)
+    assert slow < fast
+    assert stiefel_step_scale(0.1, 4.0, False) == stiefel_step_scale(0.1, 0.25, False)
+
+    rng = np.random.default_rng(5)
+    X = rng.normal(size=(12, 5))
+    labels = np.zeros(12, dtype=int)
+    centres = X[:2]
+    assert vq_projection_walk_plotly_spec(X[:2], labels[:2], centres) is None
+    assert vq_projection_walk_plotly_spec(X, labels[:3], centres) is None
+    assert vq_projection_walk_plotly_spec(X, labels, np.zeros((2, 3))) is None
+
+    long_phrase = "word " * 40
+    spec = vq_projection_walk_plotly_spec(
+        rng.normal(size=(20, 4)),
+        np.concatenate([np.zeros(18, dtype=int), np.ones(2, dtype=int)]),
+        rng.normal(size=(3, 4)),
+        phrases=[long_phrase] * 20,
+        masses=np.array([1.0]),
+        n_frames=4,
+        subspace=3,
+        linger=False,
+        max_points=8,
+        seed=5,
+    )
+    assert spec is not None
+    assert "linger=off" in spec["layout"]["title"]["text"]
+    assert "…" in spec["data"][0]["text"][0]
+    assert len(spec["data"][0]["x"]) == 8
+
+    np.testing.assert_allclose(_cluster_cov2(np.zeros((1, 2)), 0.1), 0.01 * np.eye(2))
+    nan_xy = np.array([[0.0, 0.0], [np.nan, 1.0]])
+    np.testing.assert_allclose(_cluster_cov2(nan_xy, 0.2), 0.04 * np.eye(2))
+    assert _ellipse_polyline([0.0], np.eye(2)) is None
+    assert _ellipse_polyline([0.0, 0.0], np.zeros((2, 2))) is None
+    signed = _qr_stiefel(np.array([[-1.0, 0.0], [0.0, -1.0], [0.0, 0.0]]))
+    assert signed[0, 0] >= 0.0 and signed[0, 1] >= 0.0
