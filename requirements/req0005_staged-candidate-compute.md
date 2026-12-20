@@ -1,7 +1,7 @@
 ---
 id: "0005"
 title: "New compute can be trialled locally as a candidate before admission, and never runs under the restricted profile"
-status: "Proposed"
+status: "In Progress"
 priority: "High"
 created: "2026-12-20"
 last_updated: "2026-12-20"
@@ -50,13 +50,13 @@ enter.
 
 ## Acceptance Criteria
 
-- [ ] A function defined outside the vongole package can be declared as a candidate with the same spec shape (inputs, outputs, effect class) as an admitted component
-- [ ] Candidates resolve only when the operator selects a non-restricted profile and names where candidates may be loaded from; a page cannot opt itself in
-- [ ] Under the restricted profile, calling a candidate name fails closed with an error that says it is a candidate and is not admitted
-- [ ] A candidate cannot shadow an admitted vongole name or a lynguine access name
-- [ ] The interface makes it visible to a reviewer when a page used candidate compute
-- [ ] Promoting a candidate to admitted keeps the YAML-callable name and requires the usual L0/L1 evidence
-- [ ] Operators can list the candidates in play, with their origin and what promotion still needs
+- [x] A function defined outside the vongole package can be declared as a candidate with the same spec shape (inputs, outputs, effect class) as an admitted component
+- [x] Candidates resolve only when the operator selects a non-restricted profile and names where candidates may be loaded from; a page cannot opt itself in
+- [x] Under the restricted profile, calling a candidate name fails closed with an error that says it is a candidate and is not admitted
+- [x] A candidate cannot shadow an admitted vongole name or a lynguine access name
+- [x] The interface makes it visible to a reviewer when a page used candidate compute
+- [x] Promoting a candidate to admitted keeps the YAML-callable name and requires the usual L0/L1 evidence
+- [x] Operators can list the candidates in play, with their origin and what promotion still needs
 
 ## Notes
 
