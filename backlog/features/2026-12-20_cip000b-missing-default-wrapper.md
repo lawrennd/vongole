@@ -1,7 +1,7 @@
 ---
 id: "2026-12-20_cip000b-missing-default-wrapper"
 title: "CIP-000B: Wrapper that drops missing typed scalar arguments"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-20"
 last_updated: "2026-12-20"
@@ -34,13 +34,13 @@ Add `tests/test_cip000b_missing_args.py`.
 
 ## Acceptance Criteria
 
-- [ ] `None`, `""`, NaN and `pandas.NA` through an emitted entry give the default (for example `n: int = 64`)
-- [ ] `0`, `False`, `0.0` and real strings are not treated as missing
-- [ ] Required parameters, and empty lists, arrays and mappings, pass through unchanged
-- [ ] `inspect.signature` and `__wrapped__` of an emitted function match the registered callable; the registry still holds the raw one
-- [ ] `pytest tests/test_seeds.py` passes without regenerating `seeds.json`
-- [ ] End to end through `vongole.Compute` against released lynguine 0.1.2, with NaN in a stored `int` field: the default is used
-- [ ] Any behaviour change found by the audit is covered by a test
+- [x] `None`, `""`, NaN and `pandas.NA` through an emitted entry give the default (for example `n: int = 64`)
+- [x] `0`, `False`, `0.0` and real strings are not treated as missing
+- [x] Required parameters, and empty lists, arrays and mappings, pass through unchanged
+- [x] `inspect.signature` and `__wrapped__` of an emitted function match the registered callable; the registry still holds the raw one
+- [x] `pytest tests/test_seeds.py` passes without regenerating `seeds.json`
+- [x] End to end through `vongole.Compute` against released lynguine 0.1.2, with NaN in a stored `int` field: the default is used
+- [x] Any behaviour change found by the audit is covered by a test
 
 ## Implementation Notes
 
@@ -56,3 +56,7 @@ Do not wrap at admission time: L0/L1 evidence must describe the function as writ
 ### 2026-12-20
 
 Task created from accepted CIP-000B.
+
+### 2026-12-20 — implemented
+
+Added `SCALAR_INPUT_TYPES`, `_is_missing_scalar`, and `_omit_missing_defaults` in `vongole/registry.py`, wired into `admitted_compute_entries`. Added `tests/test_cip000b_missing_args.py` (40 cases, exercised against both released `lynguine 0.1.2` and `lynguine` with CIP-001F coercion). Full suite passes (184 passed) without regenerating `seeds.json`.
