@@ -1,0 +1,218 @@
+---
+author: "Neil D. Lawrence"
+created: "2026-12-20"
+id: "000B"
+last_updated: "2026-12-20"
+status: "Proposed"
+compressed: false
+related_requirements: ["0002"]
+related_cips: ["0009", "0007"]
+tags:
+- cip
+- compute
+- arguments
+- coercion
+- missing-values
+- admission
+title: "Missing stored values fall back to function defaults for typed scalar inputs"
+---
+
+# CIP-000B: Missing stored values fall back to function defaults for typed scalar inputs
+
+> **Note**: CIPs describe HOW to achieve requirements (WHAT).
+> This CIP was split out of CIP-0009, which first proposed it as an interim
+> change inside the VQ fit/figure CIP.
+
+## Status
+
+- [x] Proposed - Initial idea documented
+- [ ] Accepted - Approved, ready to start work
+- [ ] In Progress - Actively being implemented
+- [ ] Implemented - Work complete, awaiting verification
+- [ ] Closed - Verified and complete
+- [ ] Rejected - Will not be implemented
+- [ ] Deferred - Postponed
+
+## Summary
+
+When a YAML page feeds an admitted function from a stored field, the field is
+empty until the first save. The value arrives as `None`, `""` or NaN. Today
+such a value reaches the function, and any function that converts its input
+(`int(n_vq)`) raises. This CIP makes vongole omit a missing value for a typed
+scalar input (`int`, `float`, `bool`) when the function declares a default for
+that parameter, so the default applies.
+
+The change sits in `admitted_compute_entries`, the point where vongole hands
+callables to the engine. It needs no new lynguine release. It supports
+REQ-0002: a restricted page works from YAML alone, without each function
+guarding its own empty inputs.
+
+## Motivation
+
+`dods-pub-dialogue/03_cluster.md` crashed on load with
+`ValueError: cannot convert float NaN to integer`. `n_vq` is both a knob and an
+output column, so the store holds NaN for it before the first fit.
+`vongole.functions.grain.vq.subject_vq_fit` computes `int(n_vq)`
+(`vq.py:100`) and has no guard. Referia's copy guards every knob with local
+`_as_int` / `_as_float` / `_as_bool` helpers, and the same helpers are repeated
+across `referia/assess/compute/` (`compare.py`, `verify.py`, `sequence.py`,
+`multiverse.py`, `vq.py`). CIP-0008 needed the same fix in
+`llm_embed_extraction_phrases`, where `l2_normalise` is a Checkbox field and is
+NaN before the first save. Each function repeats the guard, and each new one
+can forget it.
+
+### What lynguine already provides, and what it does not
+
+lynguine CIP-001F (Closed) adds Spec-driven argument coercion: the engine
+asks `resolve_arg_types(fname)` for the declared types and coerces present
+values. `vongole.Compute.resolve_arg_types` already returns `Spec.inputs`. That
+mechanism does not cover this problem, for two reasons.
+
+1. **It passes missing values through on purpose.** `_coerce_compute_arg`
+   returns `None` and scalar NA unchanged ("store empties"). The function still
+   receives NaN, so `int(NaN)` still raises.
+2. **It is not in a release.** The CIP-001F code is in the lynguine repository
+   but not in lynguine 0.1.2 on PyPI, which is the version vongole requires
+   and the version installed in the study environments. Against 0.1.2,
+   `resolve_arg_types` is never called.
+
+So a fix that waits for lynguine would leave the studies broken. A fix inside
+the engine's argument resolution would also change the meaning of "missing" for
+every engine user, not only for vongole's admitted components.
+
+## Detailed Description
+
+### Rule
+
+At the point vongole emits an admitted component to the engine, wrap the
+callable. On each call, for every keyword argument that satisfies **all** of:
+
+1. the name is in `Spec.inputs` with a scalar type: `int`, `float` or `bool`;
+2. the value is *missing*: `None`, `""`, or a scalar NaN/NA (`pandas.isna` on a
+   scalar; lists, arrays, mappings and non-empty strings are never missing);
+3. the implementation's signature gives that parameter a default;
+
+drop the keyword so Python applies the default. Present values are passed
+through unchanged. A required parameter (no default) is also passed through
+unchanged: omitting it would turn a clear error into a confusing
+`missing argument`, and silently choosing a value is not this CIP's job.
+
+### Where it sits
+
+`admitted_compute_entries` currently emits `"function": impl.callable`. It
+will emit a thin wrapper built with `functools.wraps`, so `__name__`,
+`__doc__`, `__wrapped__` and `inspect.signature` are those of the original.
+The registry keeps the raw callable. L0 signature checks, L1 properties and
+stored evidence therefore describe the function as written, and calling a
+function directly in Python is unchanged. Only calls routed through the engine
+get the behaviour.
+
+The wrapper is built once per entry from `Spec.inputs` and the signature, not
+re-inspected per call, and it is skipped when the entry has no scalar inputs
+with defaults.
+
+### Present values
+
+Coercion of present values (`"64"` to `64`, `"false"` to `False`) belongs to
+lynguine CIP-001F and is out of scope here. When 001F is released and vongole
+raises its lynguine floor, `resolve_arg_types` starts working and this CIP's
+wrapper stays correct beside it: 001F coerces what is present, the wrapper
+drops what is absent. Until then, functions that must accept stored strings
+(for example `llm_embed_extraction_phrases` and its local `_coerce_bool`) keep
+their local handling.
+
+### Why not the alternatives
+
+| Option | Why not |
+|---|---|
+| Per-function `_as_int` helpers (referia's approach) | Repeats the guard in every function; each new function can forget it. |
+| Change the engine so missing arguments are omitted | Changes meaning for every lynguine user and needs a lynguine release. Worth proposing upstream later (see Open Questions). |
+| Make coercion in `Compute` (CIP-0009's first draft) | `Compute` does not build the call; the engine does, so there is no clean hook. `admitted_compute_entries` is the seam vongole owns. |
+| Treat `None` as the function's own concern | `None` already works where a function checks it. NaN and `""` do not, and the store produces all three. |
+
+### Behaviour change to audit
+
+A function that today inspects NaN itself (for example
+`if value != value`) would now receive its default instead. Step 1 of the plan
+audits `vongole/functions/` for such checks. The expectation is that the
+default is the intended meaning, but each hit needs a look.
+
+## Implementation Plan
+
+1. **Audit** `vongole/functions/` for functions with scalar `Spec.inputs` that
+   check for NaN or `None` themselves, and for parameters typed `int`, `float`
+   or `bool` without defaults. Record any function whose behaviour changes.
+2. **Wrapper**: add `_omit_missing_defaults(spec, fn)` in `registry.py`, with
+   `functools.wraps`, built once per entry; apply it in
+   `admitted_compute_entries`.
+3. **Missing test**: a single helper shared with the wrapper that recognises
+   `None`, `""`, `float('nan')`, `numpy.nan` and `pandas.NA` and nothing else.
+4. **Tests** (`tests/test_cip000b_missing_args.py`): see Testing Strategy.
+5. **Use in the VQ fit**: with this CIP in place, CIP-0009's `subject_vq_fit`
+   needs no `_as_*` helpers. A page with an empty store loads and fits with
+   `n_vq=64`.
+6. **Release** with the next alpha.
+7. **Upstream** (separate, optional): propose a `missing: omit` option to
+   lynguine CIP-001F coercion, then delete the wrapper.
+
+## Backward Compatibility
+
+Alpha (`0.1.0a*`). The only change is for engine calls that pass a missing
+value to a typed scalar input that has a default: they now get the default
+instead of the missing value. Calls that crashed on such a value now succeed.
+Direct Python calls, L0/L1 evidence and `seeds.json` are unchanged. The wrapper
+does not touch present values or required parameters.
+
+## Testing Strategy
+
+- **Omission**: for a test component with `n: int = 64`, calls with
+  `None`, `""`, NaN and `pandas.NA` through the emitted entry all receive 64.
+- **Present values pass through**: `0`, `False`, `0.0` and a real string are
+  not treated as missing.
+- **Required parameters untouched**: a missing value for a parameter without a
+  default is passed on unchanged.
+- **Non-scalar inputs untouched**: an empty list, an empty array and an empty
+  mapping are not dropped.
+- **Introspection**: `inspect.signature` and `__wrapped__` of an emitted
+  function match the registered callable; the registry still holds the raw one.
+- **Evidence unchanged**: `pytest tests/test_seeds.py` passes without
+  regenerating `seeds.json`.
+- **End to end** through `vongole.Compute` against released lynguine 0.1.2,
+  with NaN in a stored `int` field: the call uses the default. The same test
+  runs against a lynguine with CIP-001F to show the two cooperate.
+
+## Related Requirements
+
+- [REQ-0002](../requirements/req0002_restricted-compute-profile.md): a
+  restricted page works from YAML alone, without per-function guards.
+
+## Implementation Status
+
+- [ ] Audit of functions that handle NaN themselves
+- [ ] Wrapper in `admitted_compute_entries`
+- [ ] Tests
+- [ ] Release
+- [ ] Upstream proposal to lynguine (optional)
+
+## Open Questions
+
+- **Present-value coercion until 001F ships.** Should vongole coerce present
+  `int`/`float`/`bool` values in the same wrapper as an interim, since the
+  released engine does not? This CIP leaves it out to avoid a second
+  implementation of 001F. Including it is about ten lines, and idempotent once
+  001F arrives.
+- **`str` inputs.** Should an empty string for a `str`-typed input with a
+  default also fall back? An empty string can be a real value, so this CIP
+  excludes `str`.
+- **Upstream.** Is `missing: omit` better as a lynguine coercion option or as
+  a per-function Spec marker?
+
+## References
+
+- `vongole/registry.py` (`admitted_compute_entries`)
+- `vongole/assess/compute.py` (`resolve_arg_types`)
+- `vongole/functions/grain/vq.py` (`int(n_vq)` at line 100)
+- lynguine `assess/compute.py` (`_coerce_compute_arg`, CIP-001F); not in
+  lynguine 0.1.2 on PyPI
+- CIP-0009 (VQ fit/figure split; first draft of this change)
+- CIP-0008 (`l2_normalise` coercion in `llm_embed_extraction_phrases`)
