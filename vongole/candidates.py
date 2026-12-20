@@ -146,14 +146,15 @@ def candidate(
         check_spec_signature(name, spec, fn)
 
         existing = _CANDIDATES.get(name)
-        if (
-            existing is not None
-            and existing.callable is not fn
-            and Path(existing.origin).resolve() != Path(origin).resolve()
-        ):
-            raise AdmissionError(
-                f"Candidate {name!r} is already defined at {existing.origin!r}"
+        if existing is not None and existing.callable is not fn:
+            existing_src = (
+                inspect.getsourcefile(existing.callable) or existing.origin
             )
+            new_src = inspect.getsourcefile(fn) or origin
+            if Path(existing_src).resolve() != Path(new_src).resolve():
+                raise AdmissionError(
+                    f"Candidate {name!r} is already defined at {existing.origin!r}"
+                )
 
         entry = CandidateEntry(
             name=name,

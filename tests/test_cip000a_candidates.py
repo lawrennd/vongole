@@ -298,3 +298,28 @@ def test_candidates_report_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture
     assert "declare non-empty Spec.properties" in out
     assert "supply L1 examples and record stored L1 evidence" in out
     assert format_candidates_report([]) == "No candidates loaded."
+
+
+def test_load_candidate_paths_reloads_cleanly_from_different_cwd(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cand_dir = tmp_path / "_compute_reload"
+    cand_dir.mkdir()
+    (cand_dir / "__init__.py").write_text(
+        "from vongole.candidates import candidate, Spec\n"
+        "@candidate(\n"
+        "    'reload_demo',\n"
+        "    Spec(inputs={'x': 'scalar'}, outputs='scalar', effect='pure'),\n"
+        ")\n"
+        "def reload_demo(x=1):\n"
+        "    return x\n",
+        encoding="utf-8",
+    )
+    sub_dir = tmp_path / "stage"
+    sub_dir.mkdir()
+
+    load_candidate_paths(["_compute_reload"], project_root=tmp_path)
+    monkeypatch.chdir(sub_dir)
+    entries = load_candidate_paths(["_compute_reload"], project_root=tmp_path)
+    assert any(e.name == "reload_demo" for e in entries)
+
