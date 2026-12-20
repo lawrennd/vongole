@@ -1274,7 +1274,7 @@
       "examples_sha256": "5948204ddac9d80f09bc9761082cf3517a58b81751f4c506be1f4ee6bbd28ed1",
       "gates": [
         {
-          "artefact": "spec@2",
+          "artefact": "spec@3",
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
@@ -1291,7 +1291,7 @@
       "module": "vongole.functions.grain.vq",
       "name": "subject_vq_fit",
       "qualname": "subject_vq_fit",
-      "spec_version": "2"
+      "spec_version": "3"
     },
     "subtract": {
       "example_count": 1,

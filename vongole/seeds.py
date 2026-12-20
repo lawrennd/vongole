@@ -1069,7 +1069,6 @@ def load_seeds() -> None:
         "codebook_embeddings": "matrix",
         "codebook_phrases": "sequence",
         "vq_mass": "sequence",
-        "vq_spec": "str",
         "n_vq": "int",
         "vq_inertia": "number",
         "vq_n_phrases": "int",
@@ -1115,7 +1114,7 @@ def load_seeds() -> None:
             )
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
     _admit(
         "vq_walk_figure",

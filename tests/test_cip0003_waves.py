@@ -168,7 +168,12 @@ def test_grain_vq_and_fit_restricted():
     vq = run_restricted(
         "subject_vq_fit", embeddings=emb, n_vq=3, seed=0, force_refit=True
     ).output
-    assert isinstance(vq, dict) and len(vq) == 8 and vq["n_vq"] == 3
+    assert (
+        isinstance(vq, dict)
+        and len(vq) == 7
+        and "vq_spec" not in vq
+        and vq["n_vq"] == 3
+    )
     fit = run_restricted(
         "subject_grain_fit",
         embeddings=emb,

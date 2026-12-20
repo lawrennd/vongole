@@ -279,6 +279,24 @@ def test_vq_walk_figure_admitted_deterministic_and_empty_safe(monkeypatch):
             vq_walk_linger=True,
         ).output
         assert res1 == res2
+        # Also verify numpy ndarray inputs directly (as produced by Parquet / CIP-001F).
+        arr_out = run_restricted(
+            "vq_walk_figure",
+            embeddings=np.asarray(emb, dtype=float),
+            cluster_ids=np.asarray(ids, dtype=int),
+            phrases=np.asarray(phrases, dtype=object),
+            vq_mass=np.asarray([8.0, 6.0, 4.0], dtype=float),
+            seed=3,
+            vq_walk_frames=7,
+            vq_walk_subspace=4,
+            vq_walk_linger=True,
+        ).output
+        assert arr_out == res1
+        assert run_restricted(
+            "vq_walk_figure",
+            embeddings=np.zeros((0, 5)),
+            cluster_ids=np.zeros(0, dtype=int),
+        ).output == {"vq_spec": ""}
         parsed = json.loads(res1["vq_spec"])
         assert len(parsed["frames"]) == 7
         assert len(parsed["data"][1]["x"]) == 3
@@ -336,6 +354,259 @@ def test_vq_walk_figure_admitted_deterministic_and_empty_safe(monkeypatch):
         parsed_nan = json.loads(nan_out["vq_spec"])
         assert len(parsed_nan["frames"]) == 48
         assert "linger=on" in parsed_nan["layout"]["title"]["text"]
+    finally:
+        clear_registry()
+        seeds_mod._SEEDS_LOADED = False
+
+
+def test_subject_vq_fit_geometry_only_and_legacy_parquet_compat(
+    tmp_path, monkeypatch
+):
+    import vongole.seeds as seeds_mod
+    from vongole.functions.grain.vq import VQ_FIT_FIELDS, VQ_WALK_FIELDS
+    from vongole.harness import run_restricted
+    from vongole.registry import clear_registry, get_registry
+    from vongole.seeds import load_seeds
+
+    monkeypatch.delenv("VONGOLE_REVERIFY_L1", raising=False)
+    clear_registry()
+    seeds_mod._SEEDS_LOADED = False
+    try:
+        load_seeds()
+        reg = get_registry()
+        assert VQ_FIT_FIELDS == (
+            "cluster_ids",
+            "codebook_embeddings",
+            "codebook_phrases",
+            "vq_mass",
+            "n_vq",
+            "vq_inertia",
+            "vq_n_phrases",
+        )
+        assert VQ_WALK_FIELDS == ("vq_spec",)
+        assert "vq_spec" not in VQ_FIT_FIELDS
+        assert set(reg["subject_vq_fit"].spec.outputs) == set(VQ_FIT_FIELDS)
+        assert reg["subject_vq_fit"].spec.version == "3"
+
+        rng = np.random.default_rng(19)
+        emb = rng.normal(size=(16, 4)).tolist()
+        phrases = [f"p{i}" for i in range(16)]
+
+        # Legacy walk knobs and stored-field kwargs are accepted via **_kwargs
+        # without error, and vq_spec is absent from the returned mapping.
+        fit_out = run_restricted(
+            "subject_vq_fit",
+            embeddings=emb,
+            phrases=phrases,
+            n_vq=4,
+            force_refit=False,
+            seed=0,
+            kmeans_n_init=2,
+            vq_walk_frames=10,
+            vq_walk_speed=0.05,
+            vq_walk_subspace=3,
+            vq_walk_linger=False,
+            vq_spec='{"frames": [1]}',
+            cluster_ids=[0] * 16,
+        ).output
+        assert set(fit_out.keys()) == set(VQ_FIT_FIELDS)
+        assert "vq_spec" not in fit_out
+        assert fit_out["n_vq"] == 4
+        assert fit_out["vq_n_phrases"] == 16
+
+        # Pair with vq_walk_figure to produce the walk JSON.
+        fig_out = run_restricted(
+            "vq_walk_figure",
+            embeddings=emb,
+            cluster_ids=fit_out["cluster_ids"],
+            phrases=phrases,
+            vq_mass=fit_out["vq_mass"],
+            seed=0,
+            vq_walk_frames=6,
+            vq_walk_subspace=3,
+        ).output
+        assert set(fig_out.keys()) == {"vq_spec"}
+        parsed = json.loads(fig_out["vq_spec"])
+        assert len(parsed["frames"]) == 6
+
+        # End-to-end empty-store + legacy codebook.parquet compatibility via Compute.
+        pytest.importorskip("lynguine.assess.compute")
+        pd = pytest.importorskip("pandas")
+        from lynguine.assess.data import CustomDataFrame
+
+        from vongole import Compute
+
+        # 1. Existing codebook frame (e.g. loaded from codebook.parquet) with a stored
+        #    vq_spec column still loads into CustomDataFrame and survives refit without
+        #    corrupting or colliding with the 7-field subject_vq_fit output.
+        legacy_df = pd.DataFrame(
+            [
+                {
+                    "embeddings": emb,
+                    "phrases": phrases,
+                    "n_vq": 4,
+                    "seed": 0,
+                    "kmeans_n_init": 2,
+                    "kmeans_max_iter": 50,
+                    **fit_out,
+                    "vq_spec": fig_out["vq_spec"],
+                }
+            ],
+            index=["corpus-0"],
+        )
+        if __import__("importlib").util.find_spec("pyarrow") is not None:
+            legacy_parquet = tmp_path / "codebook.parquet"
+            legacy_df.to_parquet(legacy_parquet)
+            legacy_df = pd.read_parquet(legacy_parquet)
+        legacy_frame = CustomDataFrame(data=legacy_df, colspecs="cache")
+        assert legacy_frame.get_value_column("vq_spec") == fig_out["vq_spec"]
+        assert int(legacy_frame.get_value_column("n_vq")) == 4
+
+        # 2. Empty-store NaN knob fallback through emitted entries (works on
+        #    released lynguine 0.1.2 as well as lynguine main):
+        #    NaN n_vq -> default 64 (clamped to n=16); NaN vq_walk_linger -> True.
+        from vongole.registry import admitted_compute_entries
+
+        emitted = {
+            e["name"]: e["function"]
+            for e in admitted_compute_entries(minimum_level="L1")
+        }
+        empty_walk = emitted["vq_walk_figure"](
+            embeddings=emb,
+            cluster_ids=None,
+            phrases=phrases,
+            vq_mass=None,
+            seed=np.nan,
+            vq_walk_speed=np.nan,
+            vq_walk_frames=5,
+            vq_walk_subspace=3,
+            vq_walk_linger=np.nan,
+        )
+        assert empty_walk == {"vq_spec": ""}
+
+        empty_fit = emitted["subject_vq_fit"](
+            embeddings=emb,
+            phrases=phrases,
+            n_vq=np.nan,
+            seed=0,
+            kmeans_n_init=2,
+            kmeans_max_iter=np.nan,
+            force_refit=True,
+        )
+        assert empty_fit["n_vq"] == 16  # min(default 64, n=16)
+        assert "vq_spec" not in empty_fit
+
+        fitted_walk = emitted["vq_walk_figure"](
+            embeddings=emb,
+            cluster_ids=empty_fit["cluster_ids"],
+            phrases=phrases,
+            vq_mass=empty_fit["vq_mass"],
+            seed=0,
+            vq_walk_speed=np.nan,
+            vq_walk_frames=5,
+            vq_walk_subspace=3,
+            vq_walk_linger=np.nan,
+        )
+        spec_after = json.loads(fitted_walk["vq_spec"])
+        assert len(spec_after["frames"]) == 5
+        assert "linger=on" in spec_after["layout"]["title"]["text"]
+    finally:
+        clear_registry()
+        seeds_mod._SEEDS_LOADED = False
+
+
+def test_empty_store_compute_run_with_cip001f_mapping_unpack(monkeypatch):
+    lynguine_compute = pytest.importorskip("lynguine.assess.compute")
+    if not hasattr(lynguine_compute, "_unpack_multi_output"):
+        pytest.skip("installed lynguine predates CIP-001F Mapping multi-output unpack")
+    pd = pytest.importorskip("pandas")
+    import vongole.seeds as seeds_mod
+    from lynguine.assess.data import CustomDataFrame
+
+    from vongole import Compute
+    from vongole.functions.grain.vq import VQ_FIT_FIELDS
+    from vongole.registry import clear_registry
+
+    monkeypatch.delenv("VONGOLE_REVERIFY_L1", raising=False)
+    clear_registry()
+    seeds_mod._SEEDS_LOADED = False
+    try:
+        rng = np.random.default_rng(19)
+        emb = rng.normal(size=(16, 4)).tolist()
+        phrases = [f"p{i}" for i in range(16)]
+
+        empty_frame = CustomDataFrame(
+            data=pd.DataFrame(
+                {
+                    "embeddings": [emb],
+                    "phrases": [phrases],
+                    "n_vq": [np.nan],
+                    "seed": [0],
+                    "kmeans_n_init": [2],
+                    "kmeans_max_iter": [np.nan],
+                    "vq_walk_frames": [5],
+                    "vq_walk_speed": [np.nan],
+                    "vq_walk_subspace": [3],
+                    "vq_walk_linger": [np.nan],
+                    "cluster_ids": [None],
+                    "codebook_embeddings": [None],
+                    "codebook_phrases": [None],
+                    "vq_mass": [None],
+                    "vq_inertia": [np.nan],
+                    "vq_n_phrases": [np.nan],
+                    "vq_spec": [None],
+                },
+                index=["corpus-0"],
+            ),
+            colspecs="cache",
+        )
+        engine = Compute({"compute": []}, compute_profile="restricted")
+        walk_op = {
+            "compute": {
+                "function": "vq_walk_figure",
+                "field": ["vq_spec"],
+                "refresh": True,
+                "row_args": {
+                    "embeddings": "embeddings",
+                    "cluster_ids": "cluster_ids",
+                    "phrases": "phrases",
+                    "vq_mass": "vq_mass",
+                    "seed": "seed",
+                    "vq_walk_speed": "vq_walk_speed",
+                    "vq_walk_frames": "vq_walk_frames",
+                    "vq_walk_subspace": "vq_walk_subspace",
+                    "vq_walk_linger": "vq_walk_linger",
+                },
+            }
+        }
+        fit_op = {
+            "compute": {
+                "function": "subject_vq_fit",
+                "field": list(VQ_FIT_FIELDS),
+                "refresh": True,
+                "row_args": {
+                    "embeddings": "embeddings",
+                    "phrases": "phrases",
+                    "n_vq": "n_vq",
+                    "seed": "seed",
+                    "kmeans_n_init": "kmeans_n_init",
+                    "kmeans_max_iter": "kmeans_max_iter",
+                },
+                "args": {"force_refit": True},
+            }
+        }
+
+        engine.run(empty_frame, walk_op)
+        assert empty_frame.get_value_column("vq_spec") == ""
+
+        engine.run(empty_frame, fit_op)
+        assert empty_frame.get_value_column("n_vq") == 16  # min(default 64, n=16)
+        assert len(empty_frame.get_value_column("cluster_ids")) == 16
+
+        engine.run(empty_frame, walk_op)
+        spec_after = json.loads(empty_frame.get_value_column("vq_spec"))
+        assert len(spec_after["frames"]) == 5
+        assert "linger=on" in spec_after["layout"]["title"]["text"]
     finally:
         clear_registry()
         seeds_mod._SEEDS_LOADED = False
