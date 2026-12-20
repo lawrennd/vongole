@@ -1,7 +1,7 @@
 ---
 id: "2026-12-20_cip0008-phrase-functions"
 title: "CIP-0008: Implement phrase-list embed and merge functions"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-20"
 last_updated: "2026-12-20"
@@ -33,13 +33,13 @@ In `vongole/functions/phrases.py`:
 
 ## Acceptance Criteria
 
-- [ ] `merge_phrase_lists` implemented with ndarray/missing coercion and duplicate-ID error
-- [ ] `llm_embed_extraction_phrases` accepts list, tuple and ndarray; returns `[]` for None, NaN, empty or scalar string without calling the embedder
-- [ ] Output items are new dicts; inputs are not mutated; all other keys pass through
-- [ ] Blank-text items are returned unchanged and not sent to the embedder
-- [ ] `pca_dim` handles missing, NaN and `"null"` as no reduction; applies only when a row has more than one phrase
-- [ ] `l2_normalise` defaults to `True`
-- [ ] Re-export from `llm.py` works
+- [x] `merge_phrase_lists` implemented with ndarray/missing coercion and duplicate-ID error
+- [x] `llm_embed_extraction_phrases` accepts list, tuple and ndarray; returns `[]` for None, NaN, empty or scalar string without calling the embedder
+- [x] Output items are new dicts; inputs are not mutated; all other keys pass through
+- [x] Blank-text items are returned unchanged and not sent to the embedder
+- [x] `pca_dim` handles missing, NaN and `"null"` as no reduction; applies only when a row has more than one phrase
+- [x] `l2_normalise` defaults to `True`
+- [x] Re-export from `llm.py` works
 
 ## Implementation Notes
 
@@ -55,3 +55,7 @@ Port from `referia.assess.compute.embed` so the two agree, with one deliberate d
 ### 2026-12-20
 
 Task created from accepted CIP-0008.
+
+### 2026-12-20
+
+Completed on branch `cip0008-phrase-embed` (commits f668bfa, fff02fb). `pytest tests/` passes (130 tests).

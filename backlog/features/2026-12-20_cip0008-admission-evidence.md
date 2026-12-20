@@ -1,7 +1,7 @@
 ---
 id: "2026-12-20_cip0008-admission-evidence"
 title: "CIP-0008: Admit phrase components with properties and L1 evidence"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-20"
 last_updated: "2026-12-20"
@@ -33,10 +33,10 @@ In `vongole/seeds.py`:
 
 ## Acceptance Criteria
 
-- [ ] Both names are admitted with L0 and stored L1 evidence
-- [ ] Both resolve under `compute_profile="restricted"`
-- [ ] `seeds.json` regenerated, with stale `llm_embed_extraction_phrases` evidence replaced
-- [ ] `tests/test_seeds.py` evidence checks pass
+- [x] Both names are admitted with L0 and stored L1 evidence
+- [x] Both resolve under `compute_profile="restricted"`
+- [x] `seeds.json` regenerated, with stale `llm_embed_extraction_phrases` evidence replaced
+- [x] `tests/test_seeds.py` evidence checks pass
 
 ## Implementation Notes
 
@@ -52,3 +52,7 @@ Run in the project environment (verify with `which python3` first). The regenera
 ### 2026-12-20
 
 Task created from accepted CIP-0008.
+
+### 2026-12-20
+
+Completed on branch `cip0008-phrase-embed` (commits f668bfa, fff02fb). `pytest tests/` passes (130 tests).
