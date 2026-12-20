@@ -86,6 +86,43 @@ def test_embed_l2_normalise_switch():
     assert np.linalg.norm(raw[0]["embedding"]) > 1.5
 
 
+@pytest.mark.parametrize("flag", [False, "false", "False", "0", "no", 0])
+def test_embed_l2_normalise_false_forms(flag):
+    raw = phrases.llm_embed_extraction_phrases(
+        _phrases(), embed=StubEmbed(), l2_normalise=flag
+    )
+    assert np.linalg.norm(raw[0]["embedding"]) > 1.5
+
+
+@pytest.mark.parametrize("flag", [None, float("nan"), "", "true", 1])
+def test_embed_l2_normalise_missing_or_true_normalises(flag):
+    out = phrases.llm_embed_extraction_phrases(
+        _phrases(), embed=StubEmbed(), l2_normalise=flag
+    )
+    assert np.linalg.norm(out[0]["embedding"]) == pytest.approx(1.0)
+
+
+def test_embed_drops_unknown_kwargs_and_forwards_dimensions():
+    seen: list[dict] = []
+
+    def stub(texts, model=None, **kw):
+        seen.append(kw)
+        return [[1.0, 2.0] for _ in texts]
+
+    phrases.llm_embed_extraction_phrases(
+        _phrases(), embed=stub, unit_id="u1", modle="typo", dimensions=256.0, user=None
+    )
+    assert seen == [{"dimensions": 256}]
+
+
+def test_embed_pca_dim_float_string():
+    items = [{"phrase": w * (k + 1)} for k, w in enumerate("abc")]
+    out = phrases.llm_embed_extraction_phrases(
+        items, embed=StubEmbed(dim=4), pca_dim="2.0"
+    )
+    assert len(out[0]["embedding"]) == 2
+
+
 @pytest.mark.parametrize("dim", [None, float("nan"), "null"])
 def test_embed_pca_missing_forms_mean_no_reduction(dim):
     out = phrases.llm_embed_extraction_phrases(
@@ -122,11 +159,21 @@ def test_merge_keywords_and_order():
     assert c[0]["phrase"] == "c0"  # items are copies
 
 
-def test_merge_lists_then_keywords():
+def test_merge_positional_then_keywords():
     out = phrases.merge_phrase_lists(
-        [[{"phrase_id": "a"}], [{"phrase_id": "b"}]], extra=[{"phrase_id": "c"}]
+        [{"phrase_id": "a"}], [{"phrase_id": "b"}], extra=[{"phrase_id": "c"}]
     )
     assert [o["phrase_id"] for o in out] == ["a", "b", "c"]
+
+
+def test_merge_lists_keyword_is_sequence_of_lists():
+    arr = np.empty(2, dtype=object)
+    arr[0] = [{"phrase": "a", "phrase_id": "a"}]
+    arr[1] = [{"phrase": "b", "phrase_id": "b"}]
+    for lists in ([list(arr[0]), list(arr[1])], arr):
+        out = phrases.merge_phrase_lists(lists=lists, extra=[{"phrase_id": "c"}])
+        assert [o["phrase_id"] for o in out] == ["a", "b", "c"]
+        assert all(isinstance(o["phrase"], str) for o in out[:2])
 
 
 def test_merge_handles_ndarray_and_missing():
@@ -226,6 +273,16 @@ def test_prefetch_only_fetches_missing_for_unlisted_text(_clean_cache):
     out = phrases.llm_embed_extraction_phrases([{"phrase": "novel text"}], **kw)
     assert "embedding" in out[0]
     assert len(stub.calls) == n + 1 and stub.calls[-1] == ["novel text"]
+
+
+def test_prefetch_cache_is_keyed_by_dimensions(_clean_cache):
+    concern, benefit = _columns()
+    stub = StubEmbed()
+    kw = dict(embed=stub, prefetch_concern=concern, prefetch_benefit=benefit)
+    phrases.llm_embed_extraction_phrases([{"phrase": "heat"}], dimensions=4, **kw)
+    n = len(stub.calls)
+    phrases.llm_embed_extraction_phrases([{"phrase": "heat"}], dimensions=2, **kw)
+    assert len(stub.calls) > n  # different dimensions: no reuse of cached vectors
 
 
 def test_no_prefetch_does_not_populate_cache(_clean_cache):

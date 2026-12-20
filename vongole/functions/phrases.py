@@ -461,9 +461,33 @@ def _coerce_pca_dim(pca_dim: Any) -> Optional[int]:
     if _is_missing(pca_dim) or pca_dim == "null":
         return None
     try:
-        return int(pca_dim)
-    except (TypeError, ValueError):
+        return int(float(pca_dim))
+    except (TypeError, ValueError, OverflowError):
         return None
+
+
+_FALSE_STRINGS = frozenset({"false", "0", "no", "off", "n", "f"})
+_TRUE_STRINGS = frozenset({"true", "1", "yes", "on", "y", "t"})
+
+
+def _coerce_bool(value: Any, default: bool) -> bool:
+    """Read a stored flag; missing (None, '', NaN) or unrecognised gives ``default``.
+
+    Store cells arrive as strings or NaN, and ``bool("false")`` is True.
+    """
+    if _is_missing(value):
+        return default
+    if isinstance(value, str):
+        text = value.strip().lower()
+        if text in _FALSE_STRINGS:
+            return False
+        if text in _TRUE_STRINGS:
+            return True
+        return default
+    try:
+        return bool(value)
+    except (TypeError, ValueError):
+        return default
 
 
 def _pca_reduce(X: np.ndarray, pca_dim: int) -> np.ndarray:
@@ -483,6 +507,21 @@ def _l2_normalise(vector: Sequence[float], eps: float = 1e-12) -> list[float]:
     return arr.tolist() if norm < eps else (arr / norm).tolist()
 
 
+# Keywords passed on to the embedder (``embeddings.create``). Anything else in
+# ``**kwargs`` (stray or misspelt ``row_args``) is dropped so it cannot fail
+# every request.
+_EMBED_FORWARD_KEYS = frozenset({"dimensions", "user"})
+
+
+def _embed_forward_kwargs(kwargs: Mapping[str, Any]) -> dict[str, Any]:
+    forward = {
+        k: v for k, v in kwargs.items() if k in _EMBED_FORWARD_KEYS and not _is_missing(v)
+    }
+    if "dimensions" in forward:
+        forward["dimensions"] = int(float(forward["dimensions"]))
+    return forward
+
+
 # Process-level cache of raw (pre-PCA, pre-normalise) embeddings. Populated
 # only by prefetch, so plain per-row calls keep their old memory profile.
 _EMBED_CACHE: dict[tuple[str, Any, str], np.ndarray] = {}
@@ -497,8 +536,10 @@ def clear_embed_cache() -> None:
         _PREFETCHED.clear()
 
 
-def _embed_key(embed: Optional[EmbedFn]) -> Any:
-    return None if embed is None else id(embed)
+def _embed_key(embed: Optional[EmbedFn], forward: Mapping[str, Any]) -> Any:
+    # Forwarded options (e.g. ``dimensions``) change the vectors, so they are
+    # part of the key.
+    return (None if embed is None else id(embed), tuple(sorted(forward.items())))
 
 
 def _prefetch_embeddings(
@@ -508,14 +549,14 @@ def _prefetch_embeddings(
     embed: Optional[EmbedFn],
     batch_size: int,
     workers: int,
-    **kwargs: Any,
+    forward: Mapping[str, Any],
 ) -> int:
     """Embed every unique uncached phrase text in ``columns``; return the count.
 
     Each column is a sequence of phrase lists (one per row). Texts are sent in
     batches of ``batch_size`` across ``workers`` threads and cached as float32.
     """
-    ekey = _embed_key(embed)
+    ekey = _embed_key(embed, forward)
     signature = (model, ekey, tuple(len(c) for c in columns))
     with _EMBED_CACHE_LOCK:
         if signature in _PREFETCHED:
@@ -533,7 +574,7 @@ def _prefetch_embeddings(
     batches = [todo[i : i + size] for i in range(0, len(todo), size)]
 
     def run(batch: list[str]) -> None:
-        vectors = llm_embed(batch, model=model, embed=embed, **kwargs)
+        vectors = llm_embed(batch, model=model, embed=embed, **forward)
         with _EMBED_CACHE_LOCK:
             for text, vec in zip(batch, vectors):
                 _EMBED_CACHE[(model, ekey, text)] = np.asarray(vec, dtype=np.float32)
@@ -576,10 +617,16 @@ def llm_embed_extraction_phrases(
     in batches of ``batch_size`` over ``workers`` threads, and cached; this
     row and later rows then read vectors from the cache and make no request
     for cached texts. Without ``prefetch_*`` keywords nothing is cached.
+
+    Only ``dimensions`` and ``user`` are passed on to the embedder; other
+    keywords are ignored. ``l2_normalise`` accepts stored forms such as
+    ``"false"``; missing means ``True``.
     """
     prefetch = [
         kwargs.pop(key) for key in [k for k in kwargs if k.startswith("prefetch_")]
     ]
+    forward = _embed_forward_kwargs(kwargs)
+    l2_normalise = _coerce_bool(l2_normalise, True)
     if prefetch:
         _prefetch_embeddings(
             prefetch,
@@ -587,7 +634,7 @@ def llm_embed_extraction_phrases(
             embed=embed,
             batch_size=batch_size,
             workers=workers,
-            **kwargs,
+            forward=forward,
         )
     items = _as_phrase_items(extraction_phrases)
     if not items:
@@ -598,12 +645,12 @@ def llm_embed_extraction_phrases(
     if not nonempty:
         return out
 
-    ekey = _embed_key(embed)
+    ekey = _embed_key(embed, forward)
     with _EMBED_CACHE_LOCK:
         cached = {t: _EMBED_CACHE.get((model, ekey, t)) for t in set(nonempty)}
     missing = [t for t in dict.fromkeys(nonempty) if cached[t] is None]
     if missing:
-        fetched = llm_embed(missing, model=model, embed=embed, **kwargs)
+        fetched = llm_embed(missing, model=model, embed=embed, **forward)
         for text, vec in zip(missing, fetched):
             cached[text] = np.asarray(vec, dtype=float)
     X = np.asarray([cached[t] for t in nonempty], dtype=float)
@@ -620,17 +667,21 @@ def llm_embed_extraction_phrases(
     return out
 
 
-def merge_phrase_lists(lists: Any = (), **named: Any) -> list[dict[str, Any]]:
+def merge_phrase_lists(*lists: Any, **named: Any) -> list[dict[str, Any]]:
     """Concatenate phrase-dict lists into one list (CIP-0008).
 
-    ``lists`` is a sequence of phrase lists; YAML ``row_args`` instead name
-    each list as a keyword (``concern_phrases: concern_phrases``). ``lists``
-    come first, then keywords in mapping order. Order inside each list is kept
-    and items are copied. Raises ``ValueError`` when two items share a
+    Each positional argument is one phrase list. YAML ``row_args`` instead
+    name each list as a keyword (``concern_phrases: concern_phrases``). The
+    keyword ``lists`` (the Spec input) is a sequence of phrase lists, including
+    an object ndarray from parquet. Order: positional lists, then ``lists``,
+    then other keywords in mapping order. Order inside each list is kept and
+    items are copied. Raises ``ValueError`` when two items share a
     ``phrase_id`` so ``explode`` cannot fail later with a less local error.
     """
     merged: list[dict[str, Any]] = []
-    sources = list(lists) if isinstance(lists, (list, tuple)) else [lists]
+    sources = list(lists)
+    if "lists" in named:
+        sources.extend(_as_phrase_items(named.pop("lists")))
     for source in (*sources, *named.values()):
         merged.extend(_as_phrase_dict(item) for item in _as_phrase_items(source))
     seen: set[Any] = set()
