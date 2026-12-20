@@ -1365,6 +1365,30 @@
       "qualname": "text_summarizer",
       "spec_version": "1"
     },
+    "vq_walk_figure": {
+      "example_count": 3,
+      "examples_sha256": "e5df516c6c24b4c8f6415147da0ee9042bbc3f70e4de8db1857af6723ff015fb",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-20"
+        },
+        {
+          "artefact": "3 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-20"
+        }
+      ],
+      "module": "vongole.functions.grain.vq",
+      "name": "vq_walk_figure",
+      "qualname": "vq_walk_figure",
+      "spec_version": "1"
+    },
     "word_count": {
       "example_count": 3,
       "examples_sha256": "f06d952db0ab8e3ab1f098c5ccd2c67c893ab8a67d8d527a29bafee9ba3e9962",

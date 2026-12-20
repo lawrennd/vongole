@@ -229,3 +229,113 @@ def test_walk_builder_helpers_and_edge_cases():
     assert _ellipse_polyline([0.0, 0.0], np.zeros((2, 2))) is None
     signed = _qr_stiefel(np.array([[-1.0, 0.0], [0.0, -1.0], [0.0, 0.0]]))
     assert signed[0, 0] >= 0.0 and signed[0, 1] >= 0.0
+
+
+def test_vq_walk_figure_admitted_deterministic_and_empty_safe(monkeypatch):
+    import vongole.seeds as seeds_mod
+    from vongole.harness import run_restricted
+    from vongole.registry import admitted_compute_entries, clear_registry, get_registry
+    from vongole.seeds import load_seeds
+
+    monkeypatch.delenv("VONGOLE_REVERIFY_L1", raising=False)
+    clear_registry()
+    seeds_mod._SEEDS_LOADED = False
+    try:
+        load_seeds()
+        reg = get_registry()
+        assert "vq_walk_figure" in reg
+        entry = reg["vq_walk_figure"]
+        assert entry.spec.effect == "pure"
+        assert entry.spec.outputs == {"vq_spec": "str"}
+        assert entry.highest_evidence_level() == "L1"
+
+        rng = np.random.default_rng(11)
+        # Unnormalised embeddings with non-unit radial scale so member means
+        # visibly differ from L2-normalised codebook_embeddings.
+        emb = (rng.normal(size=(18, 5)) * 5.0 + np.array([10.0, -4.0, 2.0, 0.0, 1.0])).tolist()
+        ids = [0] * 8 + [1] * 6 + [2] * 4
+        phrases = [f"phrase {i}" for i in range(18)]
+
+        res1 = run_restricted(
+            "vq_walk_figure",
+            embeddings=emb,
+            cluster_ids=ids,
+            phrases=phrases,
+            vq_mass=[8.0, 6.0, 4.0],
+            seed=3,
+            vq_walk_frames=7,
+            vq_walk_subspace=4,
+            vq_walk_linger=True,
+        ).output
+        res2 = run_restricted(
+            "vq_walk_figure",
+            embeddings=emb,
+            cluster_ids=ids,
+            phrases=phrases,
+            vq_mass=[8.0, 6.0, 4.0],
+            seed=3,
+            vq_walk_frames=7,
+            vq_walk_subspace=4,
+            vq_walk_linger=True,
+        ).output
+        assert res1 == res2
+        parsed = json.loads(res1["vq_spec"])
+        assert len(parsed["frames"]) == 7
+        assert len(parsed["data"][1]["x"]) == 3
+        # Frame-0 projected centres must equal the mean of projected member phrases
+        # in each cluster (which would fail if L2-normalised codebook_embeddings were used).
+        px = np.asarray(parsed["data"][0]["x"], dtype=float)
+        py = np.asarray(parsed["data"][0]["y"], dtype=float)
+        cx = np.asarray(parsed["data"][1]["x"], dtype=float)
+        cy = np.asarray(parsed["data"][1]["y"], dtype=float)
+        ids_arr = np.asarray(ids, dtype=int)
+        for j in range(3):
+            np.testing.assert_allclose(cx[j], px[ids_arr == j].mean(), atol=1e-10)
+            np.testing.assert_allclose(cy[j], py[ids_arr == j].mean(), atol=1e-10)
+
+        # Empty / missing / mismatched inputs return {"vq_spec": ""} without raising.
+        for bad_emb, bad_ids in (
+            ([], []),
+            (None, None),
+            ("", ""),
+            (float("nan"), float("nan")),
+            (emb, []),
+            (emb, None),
+            (emb, [float("nan")] * 18),
+            (emb, [0, 1]),  # mismatched length
+        ):
+            out_empty = run_restricted(
+                "vq_walk_figure",
+                embeddings=bad_emb,
+                cluster_ids=bad_ids,
+            ).output
+            assert out_empty == {"vq_spec": ""}
+
+        # CIP-000B NaN scalar knobs fall back to defaults (e.g. vq_walk_linger -> True).
+        emitted = {
+            e["name"]: e["function"]
+            for e in admitted_compute_entries(minimum_level="L1")
+        }
+        nan = float("nan")
+        nan_out = emitted["vq_walk_figure"](
+            embeddings=emb,
+            cluster_ids=ids,
+            phrases=phrases,
+            seed=nan,
+            vq_walk_speed=nan,
+            vq_walk_frames=nan,
+            vq_walk_subspace=nan,
+            vq_walk_linger=nan,
+        )
+        def_out = emitted["vq_walk_figure"](
+            embeddings=emb,
+            cluster_ids=ids,
+            phrases=phrases,
+        )
+        assert nan_out == def_out
+        parsed_nan = json.loads(nan_out["vq_spec"])
+        assert len(parsed_nan["frames"]) == 48
+        assert "linger=on" in parsed_nan["layout"]["title"]["text"]
+    finally:
+        clear_registry()
+        seeds_mod._SEEDS_LOADED = False
