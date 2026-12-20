@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-20"
 id: "000B"
 last_updated: "2026-12-20"
-status: "Proposed"
+status: "Accepted"
 compressed: false
 related_requirements: ["0002"]
 related_cips: ["0009", "0007"]
@@ -26,7 +26,7 @@ title: "Missing stored values fall back to function defaults for typed scalar in
 ## Status
 
 - [x] Proposed - Initial idea documented
-- [ ] Accepted - Approved, ready to start work
+- [x] Accepted - Approved, ready to start work
 - [ ] In Progress - Actively being implemented
 - [ ] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
