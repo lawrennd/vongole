@@ -153,11 +153,15 @@ copy to be deleted.
 
 The grain figure builders (`local_uq_plotly_spec`,
 `proposed_split_plotly_spec`, `cluster_pca_plotly_spec`,
-`cluster_dendrogram_plotly_spec`) and the VQ walk from CIP-0009 can
-start as candidates in dods-pub-dialogue, ported from
-`referia/util/plotly_figures.py`. They are then promoted by CIP-0009 or a
-sibling CIP. CIP-0009's split of fit from figure is unchanged; only the
-admission route becomes staged.
+`cluster_dendrogram_plotly_spec`) can start as candidates in
+dods-pub-dialogue, ported from `referia/util/plotly_figures.py`. They are
+then promoted by a sibling CIP.
+
+The VQ walk is not a first candidate. CIP-0009 (Accepted) admits
+`vq_walk_figure` and the real projection-walk builder directly, with a golden
+test against referia's output, because that builder is already settled and
+needed now. It is the last figure builder admitted without staging; later
+builders use this route.
 
 ## Implementation Plan
 
