@@ -27,7 +27,7 @@ tags:
 In `vongole/registry.py`:
 
 - Add a missing-value test: `None`, `""`, `float('nan')`, `numpy.nan` and `pandas.NA` are missing; lists, arrays, mappings and non-empty strings are not.
-- Add `_omit_missing_defaults(spec, fn)`. For each `Spec.inputs` entry of type `int`, `float` or `bool` whose parameter has a default, drop the keyword when its value is missing. Parameters without a default pass through unchanged. Build it once per entry with `functools.wraps`; skip entries with nothing to guard.
+- Add `_omit_missing_defaults(spec, fn)`. For each `Spec.inputs` entry of a scalar type (`int`, `integer`, `float`, `number`, `bool`, `boolean`) whose parameter has a default, drop the keyword when its value is missing. Parameters without a default pass through unchanged. Build it once per entry with `functools.wraps`; skip entries with nothing to guard.
 - Emit the wrapper from `admitted_compute_entries` (`"function": ...`). The registry keeps the raw callable.
 
 Add `tests/test_cip000b_missing_args.py`.

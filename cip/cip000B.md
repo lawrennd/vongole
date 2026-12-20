@@ -87,7 +87,9 @@ every engine user, not only for vongole's admitted components.
 At the point vongole emits an admitted component to the engine, wrap the
 callable. On each call, for every keyword argument that satisfies **all** of:
 
-1. the name is in `Spec.inputs` with a scalar type: `int`, `float` or `bool`;
+1. the name is in `Spec.inputs` with a scalar type: `int`, `integer`,
+   `float`, `number`, `bool` or `boolean` (the audit found `number` on 12
+   inputs, more than `float`; lynguine's coercion accepts the same aliases);
 2. the value is *missing*: `None`, `""`, or a scalar NaN/NA (`pandas.isna` on a
    scalar; lists, arrays, mappings and non-empty strings are never missing);
 3. the implementation's signature gives that parameter a default;
@@ -96,6 +98,48 @@ drop the keyword so Python applies the default. Present values are passed
 through unchanged. A required parameter (no default) is also passed through
 unchanged: omitting it would turn a clear error into a confusing
 `missing argument`, and silently choosing a value is not this CIP's job.
+
+### Declaring the knobs pages pass (added after the audit, 2026-12-20)
+
+The wrapper only sees `Spec.inputs`. The audit (backlog task
+`2026-12-20_cip000b-audit-nan-handling`) found 26 declared scalar inputs but
+53 scalar knobs with defaults that are **not** declared, many converted with a
+bare `int(...)`. The study pages pass most of them. A NaN in any of them would
+still crash.
+
+The fix is to declare them, not to infer types from defaults. `Spec` is the
+admitted contract (verified-component-registry tenet), and the same
+declarations are what lynguine CIP-001F reads through `resolve_arg_types` when
+it is released. Inferring from a default would add a second, implicit contract.
+
+Scope: knobs that a dods study page passes, found by grepping the pages:
+
+| Component | Knobs to declare |
+|---|---|
+| `subject_vq_fit` | `kmeans_n_init`, `kmeans_max_iter` (the `vq_walk_*` knobs move to `vq_walk_figure` in CIP-0009 and are declared there) |
+| `subject_grain_fit` | `k`, `em_accept`, `kmeans_n_init`, `kmeans_max_iter` |
+| `subject_grain_seed_fit` | `sigma2`, `em_accept` |
+| `subject_grain_propose_split` | `em_accept`, `mass_threshold` |
+| `subject_grain_reset` | `n_clusters`; and give `seed` a named default (it arrives through `**kwargs` today, so there is nothing to fall back to) |
+| `llm_extract_phrases` | `min_words`, `max_words`, `max_items`, `quote_support_threshold` |
+| `llm_embed_extraction_phrases` | `l2_normalise`, `pca_dim` |
+| `run_format_share_compare`, `run_basis_share_compare` | `n_boot`, `min_gap`, `min_mass`, `seed` |
+| `run_document_distance_analysis` | `min_mass`, `n_perm`, `n_components`, `seed` |
+| `run_rebuild_speaker_turns` | `labelled_min_share` |
+| `run_kind_reconstruction` | `n_folds`, `seed` |
+
+Step 1 of the plan confirms each row against the page YAML before editing,
+because the grep matched `key: value` lines and some may be literal `args`
+rather than stored fields. Knobs no page passes (for example LLM
+`temperature`) stay undeclared.
+
+A knob whose default is `None` (`k`, `sigma2`, `em_accept` on some
+components) is declared with its scalar type. A NaN is then dropped, the
+parameter takes `None`, and the function's existing `is None` branch applies.
+
+Each component whose `Spec.inputs` grows gets its `Spec.version` bumped, so
+stored evidence (`spec@<version>`) records the contract change, and
+`seeds.json` is regenerated.
 
 ### Where it sits
 
@@ -130,38 +174,52 @@ their local handling.
 | Make coercion in `Compute` (CIP-0009's first draft) | `Compute` does not build the call; the engine does, so there is no clean hook. `admitted_compute_entries` is the seam vongole owns. |
 | Treat `None` as the function's own concern | `None` already works where a function checks it. NaN and `""` do not, and the store produces all three. |
 
-### Behaviour change to audit
+### Behaviour change (audited)
 
-A function that today inspects NaN itself (for example
-`if value != value`) would now receive its default instead. Step 1 of the plan
-audits `vongole/functions/` for such checks. The expectation is that the
-default is the intended meaning, but each hit needs a look.
+A function that inspected NaN itself would now receive its default instead.
+The audit found none: guarded functions check only `is None`, so NaN currently
+crashes or leaks through, and the default is the intended meaning in every
+case.
+
+### Interaction with lynguine CIP-001F once released
+
+001F coerces declared inputs inside the engine, before the wrapper runs. It
+passes NaN and `None` through, so they still reach the wrapper and are
+dropped. It raises on `""` for `int` and `float`, so with 001F an empty-string
+knob becomes an error rather than a default. Declaring more inputs widens that
+effect. The upstream proposal (step 8) should ask 001F to treat `""` as missing
+for scalar types.
 
 ## Implementation Plan
 
-1. **Audit** `vongole/functions/` for functions with scalar `Spec.inputs` that
-   check for NaN or `None` themselves, and for parameters typed `int`, `float`
-   or `bool` without defaults. Record any function whose behaviour changes.
+1. **Audit** (done 2026-12-20): see the backlog task for the table.
 2. **Wrapper**: add `_omit_missing_defaults(spec, fn)` in `registry.py`, with
    `functools.wraps`, built once per entry; apply it in
-   `admitted_compute_entries`.
+   `admitted_compute_entries`. Scalar types include the aliases above.
 3. **Missing test**: a single helper shared with the wrapper that recognises
    `None`, `""`, `float('nan')`, `numpy.nan` and `pandas.NA` and nothing else.
-4. **Tests** (`tests/test_cip000b_missing_args.py`): see Testing Strategy.
-5. **Use in the VQ fit**: with this CIP in place, CIP-0009's `subject_vq_fit`
+4. **Declare page-fed knobs**: confirm each row of the table against the page
+   YAML; add the knobs to `Spec.inputs` in `seeds.py`; give
+   `subject_grain_reset` a named `seed` default; bump `Spec.version` for each
+   changed component; regenerate `seeds.json` with `VONGOLE_REVERIFY_L1=1`.
+5. **Tests** (`tests/test_cip000b_missing_args.py`): see Testing Strategy.
+6. **Use in the VQ fit**: with this CIP in place, CIP-0009's `subject_vq_fit`
    needs no `_as_*` helpers. A page with an empty store loads and fits with
    `n_vq=64`.
-6. **Release** with the next alpha.
-7. **Upstream** (separate, optional): propose a `missing: omit` option to
-   lynguine CIP-001F coercion, then delete the wrapper.
+7. **Release** with the next alpha.
+8. **Upstream** (separate, optional): propose a `missing: omit` option to
+   lynguine CIP-001F coercion, including `""` for scalar types, then delete
+   the wrapper.
 
 ## Backward Compatibility
 
 Alpha (`0.1.0a*`). The only change is for engine calls that pass a missing
 value to a typed scalar input that has a default: they now get the default
 instead of the missing value. Calls that crashed on such a value now succeed.
-Direct Python calls, L0/L1 evidence and `seeds.json` are unchanged. The wrapper
-does not touch present values or required parameters.
+Direct Python calls are unchanged. The wrapper does not touch present values or
+required parameters. Declaring knobs changes `Spec.inputs` for about a dozen
+components: their `Spec.version` is bumped and `seeds.json` is regenerated, but
+function signatures and behaviour on present values do not change.
 
 ## Testing Strategy
 
@@ -175,8 +233,13 @@ does not touch present values or required parameters.
   mapping are not dropped.
 - **Introspection**: `inspect.signature` and `__wrapped__` of an emitted
   function match the registered callable; the registry still holds the raw one.
-- **Evidence unchanged**: `pytest tests/test_seeds.py` passes without
-  regenerating `seeds.json`.
+- **Type aliases**: `number`, `integer` and `boolean` inputs are covered
+  (`text_summarizer.fraction` with NaN gives 0.1).
+- **Declared knobs**: for each component in the table, a NaN knob through the
+  emitted entry gives the default; `subject_grain_reset` with NaN `seed`
+  gives its new named default.
+- **Evidence**: `pytest tests/test_seeds.py` passes after regeneration; changed
+  components record the bumped `spec@<version>`.
 - **End to end** through `vongole.Compute` against released lynguine 0.1.2,
   with NaN in a stored `int` field: the call uses the default. The same test
   runs against a lynguine with CIP-001F to show the two cooperate.
@@ -188,8 +251,9 @@ does not touch present values or required parameters.
 
 ## Implementation Status
 
-- [ ] Audit of functions that handle NaN themselves
+- [x] Audit of functions that handle NaN themselves
 - [ ] Wrapper in `admitted_compute_entries`
+- [ ] Declare page-fed knobs in `Spec.inputs`; version bumps; evidence
 - [ ] Tests
 - [ ] Release
 - [ ] Upstream proposal to lynguine (optional)
