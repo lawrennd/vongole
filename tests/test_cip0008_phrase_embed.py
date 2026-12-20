@@ -145,3 +145,102 @@ def test_merge_duplicate_phrase_id_raises():
             concern_phrases=[{"phrase_id": "x"}],
             benefit_phrases=[{"phrase_id": "x"}],
         )
+
+
+# --- bulk prefetch ------------------------------------------------------------
+
+
+@pytest.fixture(autouse=False)
+def _clean_cache():
+    phrases.clear_embed_cache()
+    yield
+    phrases.clear_embed_cache()
+
+
+def _columns():
+    concern = [
+        [{"phrase": "battery life"}, {"phrase": "heat"}],
+        [{"phrase": "heat"}],
+        None,
+        [{"phrase": "  "}],
+    ]
+    benefit = [
+        [{"phrase": "fast charging"}],
+        [{"phrase": "battery life"}],
+        [{"phrase": "cheap"}],
+        [],
+    ]
+    return concern, benefit
+
+
+def test_prefetch_matches_rowwise(_clean_cache):
+    concern, benefit = _columns()
+    row = [{"phrase": "battery life"}, {"phrase": "cheap"}]
+    plain = phrases.llm_embed_extraction_phrases(row, embed=StubEmbed())
+    phrases.clear_embed_cache()
+    fetched = phrases.llm_embed_extraction_phrases(
+        row,
+        embed=StubEmbed(),
+        prefetch_concern=concern,
+        prefetch_benefit=benefit,
+    )
+    for a, b in zip(plain, fetched):
+        assert np.allclose(a["embedding"], b["embedding"], atol=1e-6)
+
+
+def test_prefetch_dedupes_and_batches(_clean_cache):
+    concern, benefit = _columns()
+    stub = StubEmbed()
+    phrases.llm_embed_extraction_phrases(
+        [{"phrase": "heat"}],
+        embed=stub,
+        prefetch_concern=concern,
+        prefetch_benefit=benefit,
+        batch_size=2,
+        workers=2,
+    )
+    sent = [t for call in stub.calls for t in call]
+    # unique non-blank texts: battery life, heat, fast charging, cheap
+    assert sorted(sent) == sorted({"battery life", "heat", "fast charging", "cheap"})
+    assert all(len(call) <= 2 for call in stub.calls)
+
+
+def test_prefetched_rows_make_no_further_calls(_clean_cache):
+    concern, benefit = _columns()
+    stub = StubEmbed()
+    kw = dict(embed=stub, prefetch_concern=concern, prefetch_benefit=benefit)
+    phrases.llm_embed_extraction_phrases([{"phrase": "heat"}], **kw)
+    n = len(stub.calls)
+    for row in ([{"phrase": "cheap"}, {"phrase": "battery life"}], [{"phrase": "heat"}]):
+        out = phrases.llm_embed_extraction_phrases(row, **kw)
+        assert all("embedding" in item for item in out)
+    assert len(stub.calls) == n
+
+
+def test_prefetch_only_fetches_missing_for_unlisted_text(_clean_cache):
+    concern, benefit = _columns()
+    stub = StubEmbed()
+    kw = dict(embed=stub, prefetch_concern=concern, prefetch_benefit=benefit)
+    phrases.llm_embed_extraction_phrases([{"phrase": "heat"}], **kw)
+    n = len(stub.calls)
+    out = phrases.llm_embed_extraction_phrases([{"phrase": "novel text"}], **kw)
+    assert "embedding" in out[0]
+    assert len(stub.calls) == n + 1 and stub.calls[-1] == ["novel text"]
+
+
+def test_no_prefetch_does_not_populate_cache(_clean_cache):
+    phrases.llm_embed_extraction_phrases([{"phrase": "heat"}], embed=StubEmbed())
+    assert not phrases._EMBED_CACHE
+
+
+def test_prefetch_applies_pca_and_normalise_per_row(_clean_cache):
+    concern, benefit = _columns()
+    out = phrases.llm_embed_extraction_phrases(
+        [{"phrase": "battery life"}, {"phrase": "cheap"}, {"phrase": "heat"}],
+        embed=StubEmbed(dim=6),
+        pca_dim=2,
+        prefetch_concern=concern,
+        prefetch_benefit=benefit,
+    )
+    assert all(len(item["embedding"]) == 2 for item in out)
+    assert all(abs(np.linalg.norm(item["embedding"]) - 1.0) < 1e-6 for item in out)

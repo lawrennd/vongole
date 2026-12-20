@@ -12,6 +12,8 @@ from __future__ import annotations
 import difflib
 import json
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Mapping, Optional, Sequence
 
 import numpy as np
@@ -29,6 +31,7 @@ __all__ = [
     "as_kinds",
     "merge_phrase_lists",
     "llm_embed_extraction_phrases",
+    "clear_embed_cache",
 ]
 
 
@@ -480,6 +483,72 @@ def _l2_normalise(vector: Sequence[float], eps: float = 1e-12) -> list[float]:
     return arr.tolist() if norm < eps else (arr / norm).tolist()
 
 
+# Process-level cache of raw (pre-PCA, pre-normalise) embeddings. Populated
+# only by prefetch, so plain per-row calls keep their old memory profile.
+_EMBED_CACHE: dict[tuple[str, Any, str], np.ndarray] = {}
+_PREFETCHED: set[tuple[Any, ...]] = set()
+_EMBED_CACHE_LOCK = threading.Lock()
+
+
+def clear_embed_cache() -> None:
+    """Drop all prefetched embeddings (tests, or to free memory)."""
+    with _EMBED_CACHE_LOCK:
+        _EMBED_CACHE.clear()
+        _PREFETCHED.clear()
+
+
+def _embed_key(embed: Optional[EmbedFn]) -> Any:
+    return None if embed is None else id(embed)
+
+
+def _prefetch_embeddings(
+    columns: Sequence[Any],
+    *,
+    model: str,
+    embed: Optional[EmbedFn],
+    batch_size: int,
+    workers: int,
+    **kwargs: Any,
+) -> int:
+    """Embed every unique uncached phrase text in ``columns``; return the count.
+
+    Each column is a sequence of phrase lists (one per row). Texts are sent in
+    batches of ``batch_size`` across ``workers`` threads and cached as float32.
+    """
+    ekey = _embed_key(embed)
+    signature = (model, ekey, tuple(len(c) for c in columns))
+    with _EMBED_CACHE_LOCK:
+        if signature in _PREFETCHED:
+            return 0
+    texts: dict[str, None] = {}
+    for column in columns:
+        for cell in column:
+            for item in _as_phrase_items(cell):
+                text = _phrase_text(item)
+                if text:
+                    texts.setdefault(text, None)
+    with _EMBED_CACHE_LOCK:
+        todo = [t for t in texts if (model, ekey, t) not in _EMBED_CACHE]
+    size = max(1, int(batch_size))
+    batches = [todo[i : i + size] for i in range(0, len(todo), size)]
+
+    def run(batch: list[str]) -> None:
+        vectors = llm_embed(batch, model=model, embed=embed, **kwargs)
+        with _EMBED_CACHE_LOCK:
+            for text, vec in zip(batch, vectors):
+                _EMBED_CACHE[(model, ekey, text)] = np.asarray(vec, dtype=np.float32)
+
+    if len(batches) <= 1 or int(workers) <= 1:
+        for batch in batches:
+            run(batch)
+    else:
+        with ThreadPoolExecutor(max_workers=int(workers)) as pool:
+            list(pool.map(run, batches))
+    with _EMBED_CACHE_LOCK:
+        _PREFETCHED.add(signature)
+    return len(todo)
+
+
 def llm_embed_extraction_phrases(
     extraction_phrases: Any,
     *,
@@ -487,6 +556,8 @@ def llm_embed_extraction_phrases(
     pca_dim: Optional[int] = None,
     l2_normalise: bool = True,
     embed: Optional[EmbedFn] = None,
+    batch_size: int = 256,
+    workers: int = 4,
     **kwargs: Any,
 ) -> list[dict[str, Any]]:
     """Embed each phrase dict in a chunk row; attach ``embedding`` (CIP-0008).
@@ -499,7 +570,25 @@ def llm_embed_extraction_phrases(
 
     All phrases in the row are sent in one request. ``pca_dim`` applies only
     when the row has more than one phrase.
+
+    **Prefetch.** Keywords named ``prefetch_*`` are whole columns of phrase
+    lists (YAML ``column_args``). Their unique phrase texts are embedded once,
+    in batches of ``batch_size`` over ``workers`` threads, and cached; this
+    row and later rows then read vectors from the cache and make no request
+    for cached texts. Without ``prefetch_*`` keywords nothing is cached.
     """
+    prefetch = [
+        kwargs.pop(key) for key in [k for k in kwargs if k.startswith("prefetch_")]
+    ]
+    if prefetch:
+        _prefetch_embeddings(
+            prefetch,
+            model=model,
+            embed=embed,
+            batch_size=batch_size,
+            workers=workers,
+            **kwargs,
+        )
     items = _as_phrase_items(extraction_phrases)
     if not items:
         return []
@@ -509,8 +598,15 @@ def llm_embed_extraction_phrases(
     if not nonempty:
         return out
 
-    vectors = llm_embed(nonempty, model=model, embed=embed, **kwargs)
-    X = np.asarray(vectors, dtype=float)
+    ekey = _embed_key(embed)
+    with _EMBED_CACHE_LOCK:
+        cached = {t: _EMBED_CACHE.get((model, ekey, t)) for t in set(nonempty)}
+    missing = [t for t in dict.fromkeys(nonempty) if cached[t] is None]
+    if missing:
+        fetched = llm_embed(missing, model=model, embed=embed, **kwargs)
+        for text, vec in zip(missing, fetched):
+            cached[text] = np.asarray(vec, dtype=float)
+    X = np.asarray([cached[t] for t in nonempty], dtype=float)
     if X.ndim == 1:
         X = X.reshape(1, -1)
     dim = _coerce_pca_dim(pca_dim)
