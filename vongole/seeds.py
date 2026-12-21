@@ -1204,6 +1204,102 @@ def load_seeds() -> None:
             "seed": "cip0009",
         },
     )
+    _ppca_R = [[1.0, 0.0], [1.0, 0.0], [0.0, 1.0], [0.0, 1.0], [0.5, 0.5], [0.5, 0.5]]
+    _admit(
+        "ppca_coverage_walk",
+        fn=grain.ppca_coverage_walk,
+        inputs={
+            "codebook_embeddings": "matrix",
+            "responsibilities": "matrix",
+            "codebook_phrases": "sequence",
+            "topic_keys": "sequence",
+            "topic_labels": "mapping",
+            "sigma2": "float",
+            "vq_walk_speed": "float",
+            "vq_walk_frames": "int",
+            "vq_walk_subspace": "int",
+            "vq_walk_linger": "bool",
+            "seed": "int",
+        },
+        outputs={
+            "ppca_walk_spec": "str",
+            "ppca_coverage_md": "str",
+            "ppca_coverage_mean": "float",
+        },
+        examples=[
+            {
+                "codebook_embeddings": _grain_emb,
+                "responsibilities": _ppca_R,
+                "codebook_phrases": _grain_phrases,
+                "topic_keys": ["T0", "T1"],
+                "topic_labels": {"T0": "first", "T1": "second"},
+                "sigma2": 0.01,
+                "vq_walk_speed": 0.08,
+                "vq_walk_frames": 5,
+                "vq_walk_subspace": 2,
+                "vq_walk_linger": True,
+                "seed": 0,
+            },
+            {
+                "codebook_embeddings": _grain_emb,
+                "responsibilities": _ppca_R,
+                "codebook_phrases": None,
+                "topic_keys": None,
+                "topic_labels": None,
+                "sigma2": 0.05,
+                "vq_walk_speed": 0.1,
+                "vq_walk_frames": 3,
+                "vq_walk_subspace": 2,
+                "vq_walk_linger": False,
+                "seed": 1,
+            },
+            {
+                "codebook_embeddings": [],
+                "responsibilities": [],
+                "codebook_phrases": None,
+                "topic_keys": None,
+                "topic_labels": None,
+                "sigma2": 0.01,
+                "vq_walk_speed": 0.08,
+                "vq_walk_frames": 5,
+                "vq_walk_subspace": 2,
+                "vq_walk_linger": True,
+                "seed": 0,
+            },
+        ],
+        properties=[
+            Property(
+                "empty_inputs_give_blank",
+                lambda codebook_embeddings, out, **_: (
+                    out["ppca_walk_spec"] == "" and out["ppca_coverage_md"] == ""
+                    if not codebook_embeddings
+                    else out["ppca_walk_spec"] != ""
+                ),
+            ),
+            Property(
+                "frame_count_matches",
+                lambda vq_walk_frames, out, **_: (
+                    True
+                    if out["ppca_walk_spec"] == ""
+                    else len(json.loads(out["ppca_walk_spec"])["frames"])
+                    == int(vq_walk_frames)
+                ),
+            ),
+            Property(
+                "coverage_is_a_share",
+                lambda out, **_: (
+                    out["ppca_walk_spec"] == ""
+                    or 0.0 <= out["ppca_coverage_mean"] <= 1.0
+                ),
+            ),
+        ],
+        effect="pure",
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip000c",
+        },
+    )
     _admit(
         "subject_grain_seed_fit",
         fn=grain.subject_grain_seed_fit,
