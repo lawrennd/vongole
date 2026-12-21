@@ -7,7 +7,39 @@ responses without a live network. Default ``complete`` uses the optional
 
 from __future__ import annotations
 
+import os
 from typing import Any, Callable, Optional, Sequence
+
+_PLACEHOLDER_API_KEYS = frozenset({
+    "",
+    "REPLACE_ME",
+    "your-openai-api-key-here",
+    "your-openai-key-here",
+    "your-key-here",
+})
+
+try:
+    from dotenv import find_dotenv, load_dotenv
+
+    if os.environ.get("OPENAI_API_KEY", "").strip() in _PLACEHOLDER_API_KEYS:
+        os.environ.pop("OPENAI_API_KEY", None)
+    _loaded_dotenv = False
+    try:
+        _dotenv_path = find_dotenv(usecwd=True, raise_error_if_not_found=False)
+        if _dotenv_path:
+            load_dotenv(dotenv_path=_dotenv_path, verbose=False)
+            _loaded_dotenv = True
+    except OSError:
+        pass
+    if not _loaded_dotenv:
+        _home_env = os.path.join(os.path.expanduser("~"), ".env")
+        if os.path.isfile(_home_env):
+            try:
+                load_dotenv(dotenv_path=_home_env, verbose=False)
+            except OSError:
+                pass
+except ImportError:
+    pass
 
 CompleteFn = Callable[..., str]
 

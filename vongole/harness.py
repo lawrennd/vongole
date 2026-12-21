@@ -7,10 +7,15 @@ later ``vongole[llm]`` work.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping, MutableMapping
+from typing import Any, Callable, Iterable, Mapping, MutableMapping
 
-from vongole.assess.compute import PROFILE_RESTRICTED, Compute
+from vongole.assess.compute import (
+    PROFILE_DEVELOPMENT,
+    PROFILE_RESTRICTED,
+    Compute,
+)
 from vongole.registry import get_component, get_registry
 from vongole.seeds import load_seeds
 
@@ -65,6 +70,30 @@ def make_restricted_compute(
     iface: dict[str, Any] = dict(interface or {})
     iface["compute_profile"] = PROFILE_RESTRICTED
     return Compute(iface, compute_profile=PROFILE_RESTRICTED, **kwargs)
+
+
+def make_development_compute(
+    interface: Mapping[str, Any] | None = None,
+    *,
+    candidate_paths: Iterable[str | os.PathLike[str]] = (),
+    project_root: str | os.PathLike[str] | None = None,
+    **kwargs: Any,
+) -> Compute:
+    """Construct a ``Compute`` under the ``development`` profile (CIP-000A).
+
+    Loads candidates from operator-supplied ``candidate_paths`` confined to
+    ``project_root`` (defaults to ``Path.cwd()``).
+    """
+    load_seeds()
+    iface: dict[str, Any] = dict(interface or {})
+    iface.pop("compute_profile", None)
+    return Compute(
+        iface,
+        compute_profile=PROFILE_DEVELOPMENT,
+        candidate_paths=list(candidate_paths),
+        project_root=project_root,
+        **kwargs,
+    )
 
 
 def run_restricted(

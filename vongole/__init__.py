@@ -9,6 +9,16 @@ from __future__ import annotations
 
 from typing import Any
 
+from vongole.candidates import (
+    CandidateEntry,
+    PROFILE_DEVELOPMENT,
+    candidate,
+    clear_candidates,
+    format_candidates_report,
+    get_candidates,
+    list_candidates,
+    load_candidate_paths,
+)
 from vongole.registry import (
     AdmissionError,
     Evidence,
@@ -25,15 +35,23 @@ from vongole.seeds import deferred_seed_names, load_seeds
 
 __all__ = [
     "AdmissionError",
+    "CandidateEntry",
     "Compute",
     "Evidence",
+    "PROFILE_DEVELOPMENT",
     "Property",
     "Spec",
     "access_namespace",
     "attach_implementation",
+    "candidate",
+    "clear_candidates",
     "deferred_seed_names",
+    "format_candidates_report",
+    "get_candidates",
     "get_component",
     "get_registry",
+    "list_candidates",
+    "load_candidate_paths",
     "load_seeds",
     "register_component",
     "set_access_namespace",

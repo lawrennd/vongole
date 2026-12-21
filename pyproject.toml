@@ -56,6 +56,9 @@ grain = [
 Homepage = "https://github.com/lawrennd/vongole"
 Documentation = "https://github.com/lawrennd/lynguine/blob/main/cip/cip0007.md"
 
+[project.scripts]
+vongole = "vongole.__main__:main"
+
 [dependency-groups]
 dev = [
     "pytest>=9.0.3,<10",

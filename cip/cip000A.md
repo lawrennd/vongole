@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-20"
 id: "000A"
 last_updated: "2026-12-20"
-status: "Proposed"
+status: "Implemented"
 compressed: false
 related_requirements: ["0001", "0002", "0005"]
 related_cips: ["0001", "0004", "0009"]
@@ -21,9 +21,9 @@ title: "Staged candidate compute: local trial, profile-gated resolution, promoti
 ## Status
 
 - [x] Proposed - Initial idea documented
-- [ ] Accepted - Approved, ready to start work
-- [ ] In Progress - Actively being implemented
-- [ ] Implemented - Work complete, awaiting verification
+- [x] Accepted - Approved, ready to start work
+- [x] In Progress - Actively being implemented
+- [x] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
 - [ ] Rejected - Will not be implemented
 - [ ] Deferred - Postponed
@@ -224,12 +224,12 @@ is registered under `development`.
 
 ## Implementation Status
 
-- [ ] Candidate registry and decorator
-- [ ] `development` profile with operator-supplied paths
-- [ ] Profile-gated resolution and candidate errors
-- [ ] Candidate-aware figure stubs
-- [ ] Harness and promotion report
-- [ ] referia operator flag, escalation refusal, banner (referia CIP)
+- [x] Candidate registry and decorator
+- [x] `development` profile with operator-supplied paths
+- [x] Profile-gated resolution and candidate errors
+- [x] Candidate-aware figure stubs
+- [x] Harness and promotion report
+- [x] referia operator flag, escalation refusal, banner (referia CIP-002A)
 - [ ] First candidates: grain figure builders
 
 ## References

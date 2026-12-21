@@ -91,7 +91,8 @@ def test_figures_module_imports_only_stdlib_and_numpy(monkeypatch):
             if node.module:
                 imported_roots.add(node.module.split(".")[0])
 
-    assert imported_roots <= {"__future__", "typing", "numpy"}
+    # ``vongole`` covers the CIP-000A candidate delegation in the remaining stubs.
+    assert imported_roots <= {"__future__", "typing", "numpy", "vongole"}
     assert "sklearn" not in imported_roots
     assert "plotly" not in imported_roots
     assert "referia" not in imported_roots
