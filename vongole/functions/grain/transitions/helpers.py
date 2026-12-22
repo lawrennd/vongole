@@ -38,6 +38,15 @@ def as_embedding_matrix(X: Any) -> np.ndarray:
     ``np.asarray`` on a packed object series of 3072-float lists is a 1-D
     object array; stacking that inside EM is the hang we saw on Draghi.
     """
+    if hasattr(X, "to_numpy"):
+        raw = X.to_numpy()
+        if raw.ndim == 1 and len(raw) > 0 and isinstance(raw[0], np.ndarray):
+            try:
+                stacked = np.stack(raw)
+                if stacked.ndim == 2:
+                    return np.ascontiguousarray(stacked, dtype=np.float64)
+            except ValueError:
+                pass
     arr = np.asarray(X)
     if arr.ndim == 2 and arr.dtype != object:
         return np.ascontiguousarray(arr, dtype=np.float64)

@@ -145,6 +145,11 @@ def _is_empty_walk_input(value: Any) -> bool:
         return bool(np.isnan(value))
     if type(value).__name__ == "NAType":
         return True
+    if hasattr(value, "__len__") and not isinstance(value, (str, bytes)):
+        try:
+            return len(value) == 0
+        except TypeError:
+            pass
     return False
 
 

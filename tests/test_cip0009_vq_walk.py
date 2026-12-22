@@ -611,3 +611,48 @@ def test_empty_store_compute_run_with_cip001f_mapping_unpack(monkeypatch):
     finally:
         clear_registry()
         seeds_mod._SEEDS_LOADED = False
+
+
+def test_vq_walk_and_embedding_matrix_accept_tall_pandas_series():
+    import pandas as pd
+
+    from vongole.functions.grain.transitions.helpers import as_embedding_matrix
+    from vongole.functions.grain.vq import vq_walk_figure
+    from vongole.functions.stores import named_store_status
+
+    empty_series = pd.Series([], dtype=object)
+    assert vq_walk_figure(embeddings=empty_series, cluster_ids=[]) == {"vq_spec": ""}
+
+    rng = np.random.default_rng(7)
+    tall_vecs = pd.Series(
+        [rng.normal(size=4).astype(np.float32) for _ in range(12)],
+        index=[f"p{i}" for i in range(12)],
+    )
+    tall_phrases = pd.Series([f"phrase {i}" for i in range(12)], index=tall_vecs.index)
+    mat = as_embedding_matrix(tall_vecs)
+    assert mat.shape == (12, 4)
+    assert mat.dtype == np.float64
+
+    out = vq_walk_figure(
+        embeddings=tall_vecs,
+        cluster_ids=[i % 3 for i in range(12)],
+        phrases=tall_phrases,
+        vq_walk_frames=4,
+    )
+    assert out["vq_spec"] != ""
+
+    tall_df = pd.DataFrame({"embedding": tall_vecs, "phrase": tall_phrases})
+    status = named_store_status(
+        interface={
+            "input": {"filename": "phrases.parquet", "index": "phrase_id"},
+            "output": {
+                "filename": "codebook.parquet",
+                "index": "Name",
+                "select": "corpus",
+            },
+        },
+        data=tall_df,
+    )
+    assert status["input"]["n_rows"] == 12
+    assert status["output"]["n_rows"] == 1
+

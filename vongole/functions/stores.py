@@ -164,13 +164,18 @@ def named_store_status(
                 entry.setdefault("index", str(index))
             entry.setdefault("role", key)
             if key in {"input", "output", "cache", "data"}:
-                cat = _frame_catalogue(data)
-                if "n_rows" in cat:
-                    entry["n_rows"] = cat["n_rows"]
-                if cat.get("columns") and "columns" not in entry:
-                    entry["columns"] = cat["columns"]
-                if cat.get("index") and "index" not in entry:
-                    entry["index"] = cat["index"]
+                if _store_get(details, "select") is not None:
+                    entry.setdefault("n_rows", 1)
+                elif isinstance(_store_get(details, "explode"), Mapping):
+                    pass
+                else:
+                    cat = _frame_catalogue(data)
+                    if "n_rows" in cat:
+                        entry.setdefault("n_rows", cat["n_rows"])
+                    if cat.get("columns") and "columns" not in entry:
+                        entry["columns"] = cat["columns"]
+                    if cat.get("index") and "index" not in entry:
+                        entry["index"] = cat["index"]
             status[str(key)] = entry
     if llm_cache_dir:
         exists = os.path.isdir(llm_cache_dir)
