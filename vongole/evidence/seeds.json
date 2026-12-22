@@ -792,6 +792,30 @@
       "qualname": "pipeline_stage_params_md",
       "spec_version": "1"
     },
+    "ppca_coverage_walk": {
+      "example_count": 3,
+      "examples_sha256": "7067deff1ac931a26f74d1130cb84ec8d6d41deebae0cccb28635dcbba02ee0f",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-21"
+        },
+        {
+          "artefact": "3 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-21"
+        }
+      ],
+      "module": "vongole.functions.grain.ppca_walk",
+      "name": "ppca_coverage_walk",
+      "qualname": "ppca_coverage_walk",
+      "spec_version": "1"
+    },
     "return_longest": {
       "example_count": 1,
       "examples_sha256": "bd9617ee19aeb2b1bfa6995512a0407bd8ade397a4b8b7f42989173a3ccaccb1",
