@@ -8,6 +8,7 @@ responses without a live network. Default ``complete`` uses the optional
 from __future__ import annotations
 
 import os
+import threading
 from typing import Any, Callable, Optional, Sequence
 
 _PLACEHOLDER_API_KEYS = frozenset({
@@ -43,6 +44,37 @@ except ImportError:
 
 CompleteFn = Callable[..., str]
 
+_CLIENT_ENV = ("OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_ORG_ID", "OPENAI_PROJECT_ID")
+_client_lock = threading.Lock()
+_client_cache: tuple[tuple[Optional[str], ...], Any] | None = None
+
+
+def _openai_client(caller: str, injectable: str) -> Any:
+    """Return the process-wide ``OpenAI`` client for the current environment.
+
+    One client (and its connection pool) serves every thread; a change to any
+    variable in ``_CLIENT_ENV`` builds a fresh client. Superseded clients are not
+    closed because other threads may still be using them.
+    """
+    global _client_cache
+    key = tuple(os.environ.get(name) for name in _CLIENT_ENV)
+    cached = _client_cache
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    with _client_lock:
+        if _client_cache is not None and _client_cache[0] == key:
+            return _client_cache[1]
+        try:
+            from openai import OpenAI
+        except ImportError as exc:  # pragma: no cover
+            raise ImportError(
+                f"{caller}: install vongole[llm] (pip install 'vongole[llm]') "
+                f"or inject a {injectable} callable."
+            ) from exc
+        client = OpenAI()
+        _client_cache = (key, client)
+        return client
+
 
 def _default_complete(
     prompt: str,
@@ -53,14 +85,7 @@ def _default_complete(
     system_prompt: Optional[str] = None,
     **kwargs: Any,
 ) -> str:
-    try:
-        from openai import OpenAI
-    except ImportError as exc:  # pragma: no cover
-        raise ImportError(
-            "llm_* helpers require vongole[llm] (pip install 'vongole[llm]') "
-            "or an injected complete= callable."
-        ) from exc
-    client = OpenAI()
+    client = _openai_client("llm_* helpers", "complete=")
     messages: list[dict[str, str]] = []
     if system_prompt:
         messages.append({"role": "system", "content": system_prompt})
@@ -212,14 +237,7 @@ def llm_embed(
     payload = [texts] if isinstance(texts, str) else list(texts)
     if embed is not None:
         return embed(payload, model=model, **kwargs)
-    try:
-        from openai import OpenAI
-    except ImportError as exc:  # pragma: no cover
-        raise ImportError(
-            "llm_embed requires vongole[llm] (pip install 'vongole[llm]') "
-            "or an injected embed= callable."
-        ) from exc
-    client = OpenAI()
+    client = _openai_client("llm_embed", "embed=")
     resp = client.embeddings.create(model=model, input=payload, **kwargs)
     return [item.embedding for item in resp.data]
 
