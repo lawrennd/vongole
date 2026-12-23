@@ -1,7 +1,7 @@
 ---
 id: "2026-12-23_cip0034-vongole-emit-effect"
 title: "Emit Spec.effect on admitted and candidate registry entries"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-23"
 last_updated: "2026-12-23"
@@ -31,15 +31,15 @@ may run on a worker thread (`external` and `read-io` only).
 
 ## Acceptance Criteria
 
-- [ ] Both emitters add `"effect": <spec.effect>` to every entry.
-- [ ] Existing keys and their values are unchanged.
-- [ ] A test asserts every admitted seed and every registered candidate emits
+- [x] Both emitters add `"effect": <spec.effect>` to every entry.
+- [x] Existing keys and their values are unchanged.
+- [x] A test asserts every admitted seed and every registered candidate emits
       an `effect` from the allowed set (`pure`, `pure-seeded`,
       `state-passing`, `read-io`, `external`).
-- [ ] A test asserts `llm_extract_phrases`, `llm_embed` and
+- [x] A test asserts `llm_extract_phrases`, `llm_embed` and
       `llm_embed_extraction_phrases` report the effect their seeds declare,
       so a change of effect is a visible, tested decision.
-- [ ] `poetry run pytest` passes.
+- [x] `poetry run pytest` passes.
 
 ## Implementation Notes
 
@@ -48,6 +48,8 @@ may run on a worker thread (`external` and `read-io` only).
   to satisfy property tests, decide in this task whether `external` is the
   honest declaration, because the lynguine rule will leave them serial
   otherwise. Record the answer in the task.
+- **Decision (2026-12-23):** the LLM seeds already declare `external`, so no
+  change of declaration was needed. The tests pin that value.
 
 ## Related
 
@@ -59,3 +61,8 @@ may run on a worker thread (`external` and `read-io` only).
 
 ### 2026-12-23
 Task created with Ready status.
+
+### 2026-12-23
+Completed. Both emitters add `effect`; `tests/test_cip0034_effect_on_entries.py`
+covers admitted seeds, candidates for every effect class, unchanged keys and
+the three LLM seeds. Full suite: 220 passed, 2 skipped.
