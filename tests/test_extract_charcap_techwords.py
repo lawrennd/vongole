@@ -61,6 +61,21 @@ def test_phrase_has_term_whole_word():
     assert not phrase_has_term("anything at all here", None)
 
 
+def test_phrase_has_term_hyphens_and_plurals():
+    assert phrase_has_term("worries about gene-editing crops", ["gene editing"])
+    assert phrase_has_term("machine-learning bias in hiring", ["machine learning"])
+    assert phrase_has_term("stem cell banks", ["stem-cell"])
+    for phrase, term in [
+        ("robots replacing jobs", "robot"),
+        ("opaque algorithms deciding benefits", "algorithm"),
+        ("drones over farmland", "drone"),
+        ("destroying embryos", "embryo"),
+    ]:
+        assert phrase_has_term(phrase, [term]), phrase
+    assert not phrase_has_term("robotics-free zone", ["robot"])
+    assert not phrase_has_term("losing local dialects", ["ai"])
+
+
 def test_parse_payload_tech_words():
     kept = parse_extraction_payload(
         "nuclear waste stored near homes\nloss of trust in government",
