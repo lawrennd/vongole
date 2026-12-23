@@ -212,10 +212,22 @@ def _as_terms(terms: Any) -> list[str]:
     return [str(t).strip() for t in terms if str(t).strip()]
 
 
+def _term_pattern(term: str) -> str:
+    # Spaces and hyphens are interchangeable inside a term ("gene editing"
+    # matches "gene-editing"), and a plural "s"/"es" may follow ("robots").
+    parts = [p for p in re.split(r"[\s-]+", term) if p]
+    inner = r"[\s-]+".join(re.escape(p) for p in parts)
+    return rf"(?<!\w){inner}(?:e?s)?(?!\w)"
+
+
 def phrase_has_term(phrase: str, terms: Sequence[str] | str | None) -> bool:
-    """True if ``phrase`` contains any of ``terms`` as a whole word (case-insensitive)."""
+    """True if ``phrase`` contains any of ``terms`` as a whole word (case-insensitive).
+
+    Spaces and hyphens inside a term are interchangeable, and a trailing
+    plural ``s``/``es`` still matches.
+    """
     for term in _as_terms(terms):
-        if re.search(rf"(?<!\w){re.escape(term)}(?!\w)", phrase, flags=re.IGNORECASE):
+        if re.search(_term_pattern(term), phrase, flags=re.IGNORECASE):
             return True
     return False
 
