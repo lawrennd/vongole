@@ -203,6 +203,23 @@ def _render_prompt(template: str, *, text: str, kind: str, sentinel: str) -> str
     return rendered
 
 
+def _as_terms(terms: Any) -> list[str]:
+    """Normalise a term list (list or comma/semicolon string), dropping blanks."""
+    if terms is None:
+        return []
+    if isinstance(terms, str):
+        terms = re.split(r"[,;]", terms)
+    return [str(t).strip() for t in terms if str(t).strip()]
+
+
+def phrase_has_term(phrase: str, terms: Sequence[str] | str | None) -> bool:
+    """True if ``phrase`` contains any of ``terms`` as a whole word (case-insensitive)."""
+    for term in _as_terms(terms):
+        if re.search(rf"(?<!\w){re.escape(term)}(?!\w)", phrase, flags=re.IGNORECASE):
+            return True
+    return False
+
+
 def _split_phrase_quote(line: str) -> tuple[str, str | None]:
     if "||" in line:
         phrase, quote = line.split("||", 1)
@@ -249,8 +266,12 @@ def parse_extraction_payload(
     context: Any = None,
     unit_text: Any = None,
     quote_support_threshold: float = 0.0,
+    tech_words: Sequence[str] | str | None = None,
 ) -> list[dict[str, Any]]:
-    """Parse one kind's LLM reply into phrase dicts, applying drop rules."""
+    """Parse one kind's LLM reply into phrase dicts, applying drop rules.
+
+    Phrases containing any ``tech_words`` term as a whole word are dropped.
+    """
     parsed = None
     if isinstance(payload, (dict, list)):
         parsed = _from_json(payload)
@@ -281,6 +302,8 @@ def parse_extraction_payload(
             continue
         n_words = word_count_phrase(phrase)
         if n_words < int(min_words) or n_words > int(max_words):
+            continue
+        if phrase_has_term(phrase, tech_words):
             continue
         sup = quote_support(quote, source) if quote else 0.0
         if quote and thr > 0 and sup < thr:
@@ -353,12 +376,16 @@ def llm_extract_phrases(
     system_prompt: str | None = None,
     client: Any = None,
     complete: Optional[CompleteFn] = None,
+    char_cap: int | None = 4000,
+    tech_words: Sequence[str] | str | None = None,
     **kwargs: Any,
 ) -> tuple[dict[str, str], list[dict[str, Any]]]:
     """Extract short phrases from one chunk. Returns ``(payload, phrases)``.
 
     ``prompt_template`` and ``kinds`` come from config. Inject ``complete``
     (preferred) or ``client.call`` for tests / production LLM managers.
+    ``text`` is truncated to ``char_cap`` characters before prompting (``None``
+    or ``0`` sends it whole); phrases naming any ``tech_words`` term are dropped.
     """
     if not prompt_template or not str(prompt_template).strip():
         raise ValueError(
@@ -369,6 +396,8 @@ def llm_extract_phrases(
 
     complete_fn = _resolve_complete(complete, client)
     kind_list = _as_kinds(kinds)
+    cap = int(char_cap) if char_cap not in (None, "") else 0
+    prompt_text = str(text)[:cap] if cap > 0 else str(text)
     payload: dict[str, str] = {}
     phrases: list[dict[str, Any]] = []
     packed_doc_id = dialogue_doc_id(
@@ -386,7 +415,7 @@ def llm_extract_phrases(
     for kind in kind_list:
         sentinel = _sentinel_for(kind, sentinels, **kwargs)
         prompt = _render_prompt(
-            prompt_template, text=str(text)[:4000], kind=kind, sentinel=sentinel
+            prompt_template, text=prompt_text, kind=kind, sentinel=sentinel
         )
         reply = complete_fn(
             prompt,
@@ -409,6 +438,7 @@ def llm_extract_phrases(
                 context=context,
                 unit_text=text,
                 quote_support_threshold=quote_support_threshold,
+                tech_words=tech_words,
             )
         )
     return payload, phrases
