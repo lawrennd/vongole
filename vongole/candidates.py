@@ -254,6 +254,7 @@ def candidate_compute_entries(
                 "function": fn,
                 "context": False,
                 "default_args": {},
+                "effect": entry.spec.effect,
                 "docstr": (
                     f"vongole-candidate ({entry.spec.effect}); "
                     f"origin={entry.origin}"
