@@ -1,4 +1,6 @@
-"""llm_extract_phrases honours char_cap and the tech-term filter."""
+"""llm_extract_phrases honours char_cap, tech-term filter, and strict kwargs."""
+
+import pytest
 
 from vongole.functions.phrases import (
     llm_extract_phrases,
@@ -82,3 +84,48 @@ def test_parse_payload_tech_words():
         kind="concern", sentinel="NO_CONCERN", tech_words=["nuclear"],
     )
     assert [p["phrase"] for p in kept] == ["loss of trust in government"]
+
+
+def test_llm_extract_phrases_rejects_unknown_kwargs():
+    _, complete = _capture()
+    with pytest.raises(TypeError, match="tech_word_typo"):
+        llm_extract_phrases(
+            "some text",
+            prompt_template="<<TEXT>>",
+            kinds="concern",
+            complete=complete,
+            tech_word_typo=["ai"],
+        )
+    # Empty text still validates kwargs before returning early.
+    with pytest.raises(TypeError, match="bogus_knob"):
+        llm_extract_phrases(
+            "   ",
+            prompt_template="<<TEXT>>",
+            kinds="concern",
+            complete=complete,
+            bogus_knob=123,
+        )
+    # Bare 'sentinel_' with no kind suffix is also rejected.
+    with pytest.raises(TypeError, match="sentinel_"):
+        llm_extract_phrases(
+            "some text",
+            prompt_template="<<TEXT>>",
+            kinds="concern",
+            complete=complete,
+            sentinel_="NONE",
+        )
+
+
+def test_llm_extract_phrases_allows_sentinel_kwargs():
+    _, complete = _capture()
+    payload, phrases = llm_extract_phrases(
+        "some text",
+        prompt_template="<<TEXT>> {{ sentinel }}",
+        kinds="concern",
+        complete=lambda *_a, **_k: "CUSTOM_SENTINEL",
+        sentinel_concern="CUSTOM_SENTINEL",
+        sentinel="FALLBACK_SENTINEL",
+    )
+    assert payload == {"concern": "CUSTOM_SENTINEL"}
+    assert phrases == []
+

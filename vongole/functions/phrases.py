@@ -27,6 +27,7 @@ __all__ = [
     "stamp_dialogue_doc_ids",
     "segment_dialogue_units",
     "parse_extraction_payload",
+    "check_extract_kwargs",
     "llm_extract_phrases",
     "as_kinds",
     "merge_phrase_lists",
@@ -365,6 +366,22 @@ def _resolve_complete(
     return _default_complete
 
 
+def _is_sentinel_kwarg(key: str) -> bool:
+    return key == "sentinel" or (
+        key.startswith("sentinel_") and len(key) > len("sentinel_")
+    )
+
+
+def check_extract_kwargs(kwargs: Mapping[str, Any]) -> None:
+    """Reject unrecognised keyword arguments to :func:`llm_extract_phrases`."""
+    unknown = sorted(k for k in kwargs if not _is_sentinel_kwarg(k))
+    if unknown:
+        joined = ", ".join(repr(k) for k in unknown)
+        raise TypeError(
+            f"llm_extract_phrases() got unexpected keyword argument(s): {joined}"
+        )
+
+
 def llm_extract_phrases(
     text: str,
     *,
@@ -398,7 +415,10 @@ def llm_extract_phrases(
     (preferred) or ``client.call`` for tests / production LLM managers.
     ``text`` is truncated to ``char_cap`` characters before prompting (``None``
     or ``0`` sends it whole); phrases naming any ``tech_words`` term are dropped.
+    Dynamic keyword arguments are limited to ``sentinel`` and ``sentinel_<kind>``;
+    any other keyword raises ``TypeError``.
     """
+    check_extract_kwargs(kwargs)
     if not prompt_template or not str(prompt_template).strip():
         raise ValueError(
             "llm_extract_phrases requires prompt_template from constants or args."

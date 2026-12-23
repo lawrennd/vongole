@@ -551,18 +551,32 @@ def _is_missing_scalar(value: Any) -> bool:
     return False
 
 
+_WRAPPED_CACHE: dict[
+    tuple[tuple[tuple[str, str], ...], Callable[..., Any]], Callable[..., Any]
+] = {}
+
+
 def _omit_missing_defaults(
     spec: Spec,
     fn: Callable[..., Any],
 ) -> Callable[..., Any]:
     """Wrap ``fn`` so missing scalar kwargs fall back to signature defaults (CIP-000B).
 
-    Built once per emitted compute entry. Entries with no scalar ``Spec.inputs``
+    Cached by ``(spec.inputs, fn)`` so repeated registry emissions do not
+    re-inspect signatures per row. Entries with no scalar ``Spec.inputs``
     carrying a Python default return ``fn`` untouched.
     """
+    cache_key = (
+        tuple(sorted((str(k), str(v)) for k, v in spec.inputs.items())),
+        fn,
+    )
+    cached_fn = _WRAPPED_CACHE.get(cache_key)
+    if cached_fn is not None:
+        return cached_fn
     try:
         sig = inspect.signature(fn)
     except (TypeError, ValueError):
+        _WRAPPED_CACHE[cache_key] = fn
         return fn
     params = sig.parameters
     guarded = frozenset(
@@ -578,6 +592,7 @@ def _omit_missing_defaults(
         and param.default is not inspect.Parameter.empty
     )
     if not guarded:
+        _WRAPPED_CACHE[cache_key] = fn
         return fn
 
     @functools.wraps(fn)
@@ -591,6 +606,7 @@ def _omit_missing_defaults(
             return fn(*args, **filtered)
         return fn(*args)
 
+    _WRAPPED_CACHE[cache_key] = wrapped
     return wrapped
 
 
