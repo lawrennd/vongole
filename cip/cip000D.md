@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-27"
 id: "000D"
 last_updated: "2026-12-27"
-status: "Implemented"
+status: "Closed"
 branch: "cip000D-python-312-floor"
 github_prs: [47]
 compressed: false
@@ -32,7 +32,7 @@ title: "Floor Python at 3.12 and align the engine extra with lynguine CIP-0022"
 - [x] Accepted - Approved, ready to start work (2026-12-27)
 - [x] In Progress - Actively being implemented (2026-12-27)
 - [x] Implemented - Work complete, awaiting verification (2026-12-27)
-- [ ] Closed - Verified and complete
+- [x] Closed - Verified and complete (2026-12-27)
 - [ ] Rejected - Will not be implemented
 - [ ] Deferred - Postponed
 
@@ -230,7 +230,9 @@ Admitted Spec shapes, YAML names, and evidence artefacts stay unchanged.
 - [x] Lock refresh to Liquid-3 lynguine and pin drop
 - [x] Optional 3.12 typing (`@override`, `type` aliases)
 - [x] Tests on 3.12 and 3.13; `seeds.json` left untouched
-- [ ] PR merged
+- [x] PR merged
+
+Closed 2026-12-27 after [PR 47](https://github.com/lawrennd/vongole/pull/47) merged with green CI on Python 3.12 and 3.13.
 
 ## References
 
