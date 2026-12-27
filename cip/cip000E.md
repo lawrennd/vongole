@@ -170,7 +170,7 @@ but this CIP does not change what admission requires.
 
 ## Implementation Status
 
-- [ ] Phase 1: correctness gate and import fixes
+- [x] Phase 1: correctness gate and import fixes (2026-12-27, PR 50)
 - [ ] Phase 2: remaining lint rules
 - [ ] Phase 3: mypy gate
 - [ ] Phase 4: full annotations
