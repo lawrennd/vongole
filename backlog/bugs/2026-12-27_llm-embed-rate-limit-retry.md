@@ -1,7 +1,7 @@
 ---
 id: "2026-12-27_llm-embed-rate-limit-retry"
 title: "Embedding fails on rate limits, and concurrent rows repeat the prefetch"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-27"
 last_updated: "2026-12-27"
@@ -59,3 +59,5 @@ from CIP-0008:
 ### 2026-12-27
 
 Task created and fix implemented on `embed-rate-limit-retry`.
+
+GitHub PR 54 merged with green CI. Task completed.
