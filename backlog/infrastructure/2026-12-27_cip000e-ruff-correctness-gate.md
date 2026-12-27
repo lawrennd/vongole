@@ -1,12 +1,13 @@
 ---
 id: "2026-12-27_cip000e-ruff-correctness-gate"
 title: "CIP-000E: Add Ruff with a correctness-only gate in CI"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-27"
 last_updated: "2026-12-27"
 category: "infrastructure"
 related_cips: ["000E"]
+github_prs: [50]
 owner: "lawrennd"
 dependencies:
 - "2026-12-27_cip000e-mppca-missing-imports"
@@ -38,7 +39,7 @@ The two undefined names that Ruff reports today are fixed first, in
 - [x] `pyproject.toml` has the Ruff config with the six rules above
 - [x] `uv run ruff check vongole tests` passes
 - [x] The gate reports both missing imports when run on the code before the fix
-- [ ] The Python Tests workflow runs the check on Python 3.12 and 3.13
+- [x] The Python Tests workflow runs the check on Python 3.12 and 3.13
 
 ## Implementation Notes
 
@@ -62,3 +63,7 @@ Task created.
 Ruff added to the dev group, `uv.lock` (0.17.8), `pyproject.toml` and the Python
 Tests workflow. Run on the code before the import fixes, it reports both missing
 names. It passes on `vongole` and `tests` now. Waiting on CI.
+
+### 2026-12-27 (CI)
+
+PR 50 passes on Python 3.12 and 3.13 with the Ruff step running.
