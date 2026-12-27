@@ -5,6 +5,7 @@ id: "000D"
 last_updated: "2026-12-27"
 status: "Implemented"
 branch: "cip000D-python-312-floor"
+github_prs: [47]
 compressed: false
 related_requirements: ["0004"]
 related_cips: ["0007"]

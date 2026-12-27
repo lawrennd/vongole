@@ -7,6 +7,7 @@ created: "2026-12-27"
 last_updated: "2026-12-27"
 category: "infrastructure"
 related_cips: ["000D"]
+github_prs: [47]
 owner: "lawrennd"
 dependencies:
 - "2026-12-27_cip000d-python-floor"
