@@ -592,6 +592,9 @@ def _embed_forward_kwargs(kwargs: Mapping[str, Any]) -> dict[str, Any]:
 _EMBED_CACHE: dict[tuple[str, Any, str], np.ndarray] = {}
 _PREFETCHED: set[tuple[Any, ...]] = set()
 _EMBED_CACHE_LOCK = threading.Lock()
+# Populate concurrency starts several rows at once. Without this lock every
+# first-batch row would prefetch the same columns and multiply the TPM burst.
+_PREFETCH_LOCK = threading.Lock()
 
 
 def clear_embed_cache() -> None:
@@ -623,36 +626,37 @@ def _prefetch_embeddings(
     """
     ekey = _embed_key(embed, forward)
     signature = (model, ekey, tuple(len(c) for c in columns))
-    with _EMBED_CACHE_LOCK:
-        if signature in _PREFETCHED:
-            return 0
-    texts: dict[str, None] = {}
-    for column in columns:
-        for cell in column:
-            for item in _as_phrase_items(cell):
-                text = _phrase_text(item)
-                if text:
-                    texts.setdefault(text, None)
-    with _EMBED_CACHE_LOCK:
-        todo = [t for t in texts if (model, ekey, t) not in _EMBED_CACHE]
-    size = max(1, int(batch_size))
-    batches = [todo[i : i + size] for i in range(0, len(todo), size)]
-
-    def run(batch: list[str]) -> None:
-        vectors = llm_embed(batch, model=model, embed=embed, **forward)
+    with _PREFETCH_LOCK:
         with _EMBED_CACHE_LOCK:
-            for text, vec in zip(batch, vectors):
-                _EMBED_CACHE[(model, ekey, text)] = np.asarray(vec, dtype=np.float32)
+            if signature in _PREFETCHED:
+                return 0
+        texts: dict[str, None] = {}
+        for column in columns:
+            for cell in column:
+                for item in _as_phrase_items(cell):
+                    text = _phrase_text(item)
+                    if text:
+                        texts.setdefault(text, None)
+        with _EMBED_CACHE_LOCK:
+            todo = [t for t in texts if (model, ekey, t) not in _EMBED_CACHE]
+        size = max(1, int(batch_size))
+        batches = [todo[i : i + size] for i in range(0, len(todo), size)]
 
-    if len(batches) <= 1 or int(workers) <= 1:
-        for batch in batches:
-            run(batch)
-    else:
-        with ThreadPoolExecutor(max_workers=int(workers)) as pool:
-            list(pool.map(run, batches))
-    with _EMBED_CACHE_LOCK:
-        _PREFETCHED.add(signature)
-    return len(todo)
+        def run(batch: list[str]) -> None:
+            vectors = llm_embed(batch, model=model, embed=embed, **forward)
+            with _EMBED_CACHE_LOCK:
+                for text, vec in zip(batch, vectors):
+                    _EMBED_CACHE[(model, ekey, text)] = np.asarray(vec, dtype=np.float32)
+
+        if len(batches) <= 1 or int(workers) <= 1:
+            for batch in batches:
+                run(batch)
+        else:
+            with ThreadPoolExecutor(max_workers=int(workers)) as pool:
+                list(pool.map(run, batches))
+        with _EMBED_CACHE_LOCK:
+            _PREFETCHED.add(signature)
+        return len(todo)
 
 
 def llm_embed_extraction_phrases(

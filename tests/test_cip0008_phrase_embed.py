@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import threading
+import time
+
 import numpy as np
 import pytest
 
@@ -233,6 +236,41 @@ def test_prefetch_matches_rowwise(_clean_cache):
     )
     for a, b in zip(plain, fetched):
         assert np.allclose(a["embedding"], b["embedding"], atol=1e-6)
+
+
+def test_prefetch_is_single_flight_under_concurrency(_clean_cache):
+    concern, benefit = _columns()
+
+    class SlowEmbed(StubEmbed):
+        def __call__(self, texts, model=None, **_):
+            time.sleep(0.05)
+            return super().__call__(texts, model=model)
+
+    stub = SlowEmbed()
+    kw = dict(
+        embed=stub,
+        prefetch_concern=concern,
+        prefetch_benefit=benefit,
+        workers=1,
+    )
+    errors: list[BaseException] = []
+
+    def worker():
+        try:
+            phrases.llm_embed_extraction_phrases([{"phrase": "heat"}], **kw)
+        except BaseException as exc:  # noqa: BLE001 — collect for the parent thread
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert errors == []
+    sent = [text for call in stub.calls for text in call]
+    assert sorted(sent) == sorted(
+        {"battery life", "heat", "fast charging", "cheap"}
+    )
 
 
 def test_prefetch_dedupes_and_batches(_clean_cache):
