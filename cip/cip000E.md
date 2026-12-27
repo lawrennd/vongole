@@ -12,7 +12,7 @@ tags:
 - lint
 - ruff
 - typing
-- mypy
+- ty
 title: "Lint and static type checks for vongole"
 ---
 
@@ -33,8 +33,8 @@ title: "Lint and static type checks for vongole"
 
 ## Summary
 
-Add Ruff and mypy to vongole and run both in CI. Ruff finds undefined names,
-shadowed definitions and missing annotations. mypy checks that the annotations
+Add Ruff and ty to vongole and run both in CI. Ruff finds undefined names,
+shadowed definitions and missing annotations. ty checks that the annotations
 are right. vongole goes first because it is small and 85% annotated already.
 
 ## Motivation
@@ -51,7 +51,7 @@ into a subpackage. Two names were not imported in their new modules:
 | `geometry.component_local_plane` | `weighted_leading_ppca` |
 
 Both raise `NameError` when the affected line runs. The 235 tests pass, because
-none reaches those lines. Ruff's `F821` reports both, as does mypy.
+none reaches those lines. Ruff's `F821` reports both, as does ty.
 
 ## Detailed Description
 
@@ -67,17 +67,47 @@ extras. Ruff counts cover `vongole/` and `tests/`; the others cover `vongole/`.
 | Import order (`I`) / modern syntax (`UP`) | 22 / 77 |
 | Files `ruff format` would change | 46 of 71 |
 | Functions fully annotated | 316 of 372 |
-| mypy errors, `check_untyped_defs` | 33 in 13 files |
-| mypy errors, also `disallow_untyped_defs` | 94 in 20 files |
+| ty findings (`ty` 1.5.0) | 40 in 13 of 48 files |
+
+Five of the ty findings are optional packages that the environment does not install.
 
 ### Two tools
 
 Ruff's `ANN` rules check that an annotation is present. They accept a wrong one.
-mypy checks annotations against the code. Both are needed.
+ty checks annotations against the code. Both are needed.
 
-mypy is preferred to pyright because its per-module overrides suit the gradual
-adoption that lynguine and referia need, and it is a plain Python dependency in
-`uv.lock`. One checker is used across the three repositories.
+### Why ty
+
+This CIP first proposed mypy. That was changed on 2026-12-27, after comparing the
+checkers on these repositories. ty 1.0 was released on 2026-12-01.
+
+| | mypy 2.5.0 | ty 1.5.0 |
+|---|---|---|
+| Time on referia, no cache | 21 s | 1 s |
+| Checks calls into a package without `py.typed` | no | yes |
+| Exemptions for files not yet clean | yes | yes |
+| Checks unannotated functions | with an option | by default |
+
+The second row decides it. referia calls lynguine and lynguine calls vongole, and none
+of them ships `py.typed` yet. mypy treats those calls as unknown. ty reports a missing
+argument in them today.
+
+Other options:
+
+- **Pyrefly** passes more of the typing conformance suite, but reported nothing on a
+  small test with six errors until it is configured.
+- **pyright** needs Node.js, and took over 11 seconds on vongole.
+
+Risks, and what limits them:
+
+- **ty is new.** A minor release may report new errors, so pin one minor version and
+  upgrade in its own PR.
+- **Its baseline file is a preview feature.** Use per-file exemptions instead.
+- **It misses some things mypy finds.** In referia's `routes.py`, mypy reports
+  arithmetic on a possible `None` that ty does not.
+
+One checker is used across the three repositories. Annotations are not tied to a
+checker, so a later change would be cheap.
 
 ### Target configuration
 
@@ -89,16 +119,14 @@ ignore = ["ANN401"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ANN"]
 
-[tool.mypy]
-python_version = "3.12"
-files = ["vongole"]
-check_untyped_defs = true
-disallow_untyped_defs = true
+[tool.ty.src]
+include = ["vongole"]
 
-[[tool.mypy.overrides]]
-module = ["<untyped third-party packages, listed by name>"]
-ignore_missing_imports = true
+[tool.ty.environment]
+python-version = "3.12"
 ```
+
+ty has no setting that requires annotations, so Ruff's `ANN` rules do that.
 
 `ANN401` (use of `Any`) is ignored because many seed inputs are `Any` on purpose:
 there are 255 uses. Tightening those to array protocols stays out of scope, as in
@@ -108,14 +136,14 @@ CIP-000D.
 
 - Do not add `Any` to silence a missing-annotation error. Work out the type, or
   leave the function until someone can.
-- Keep annotation changes apart from behaviour changes. A bug found by mypy gets
+- Keep annotation changes apart from behaviour changes. A bug found by ty gets
   its own commit and test.
-- Use `# type: ignore[code]` with the code and a reason, never a bare one.
+- Use `# ty: ignore[rule]` with the rule and a reason, never a bare one.
 
 ### What this does not change
 
 - **Evidence levels.** L2 in vongole means executable property gates (CIP-0005).
-  Passing mypy is not L2 evidence, and admission does not depend on it. lynguine
+  Passing ty is not L2 evidence, and admission does not depend on it. lynguine
   CIP-0007 uses L2 for static checks; that difference is left as it is.
 - **Admission signatures.** Changing an annotation can change what
   `inspect.signature` returns. The admission and golden tests must pass unchanged.
@@ -127,11 +155,9 @@ phase 1 fixes two functions that fail today, so it goes first across the three
 repositories. Running the pilot here also tests the settings before lynguine and
 referia copy them.
 
-### Decision needed
+### Decision made
 
-- **mypy or pyright.** This CIP proposes mypy, for the reasons above. The choice
-  applies to all three repositories, so settle it before phase 3. Phases 1 and 2
-  do not depend on it.
+- **ty**, on 2026-12-27, for all three repositories. See "Why ty".
 
 ## Implementation Plan
 
@@ -140,12 +166,11 @@ referia copy them.
    regression tests.
 2. **Remaining lint**: `F`, `I`, `UP`, `B006` and `B904`. Check each unused import
    before removing it, in case it is re-exported.
-3. **mypy gate**: fix the 33 errors, then run mypy in CI with `check_untyped_defs`
-   and the `engine` and `grain` extras installed.
-4. **Full annotations**: annotate the remaining 56 functions, then turn on `ANN`
-   and `disallow_untyped_defs`.
-5. **`py.typed`**: ship the marker, so that lynguine and referia are checked
-   against vongole's types.
+3. **ty gate**: clear the findings, then run ty in CI with the `engine` and `grain`
+   extras installed. List optional packages that are not installed by name.
+4. **Full annotations**: annotate the remaining 56 functions, then turn on `ANN`.
+5. **`py.typed`**: ship the marker, for users who check with mypy or pyright. ty does
+   not need it.
 6. **Format**: one commit of `ruff format`, listed in `.git-blame-ignore-revs`,
    then a CI check.
 
@@ -161,7 +186,7 @@ own code.
 
 - The regression tests fail before the import fixes and pass after them.
 - The full suite passes at each step, with no change to goldens or admission.
-- `ruff check` and `mypy` run in CI on Python 3.12.
+- `ruff check` and `ty check` run in CI on Python 3.12.
 
 ## Related Requirements
 
@@ -172,7 +197,7 @@ but this CIP does not change what admission requires.
 
 - [x] Phase 1: correctness gate and import fixes (2026-12-27, PR 50)
 - [ ] Phase 2: remaining lint rules
-- [ ] Phase 3: mypy gate
+- [ ] Phase 3: ty gate
 - [ ] Phase 4: full annotations
 - [ ] Phase 5: `py.typed`
 - [ ] Phase 6: format gate
@@ -182,4 +207,5 @@ but this CIP does not change what admission requires.
 - CIP-0005 Phase 1 (`3992eee`), CIP-000D
 - lynguine CIP-0042, referia CIP-0041
 - [Ruff rules](https://docs.astral.sh/ruff/rules/)
-- [mypy: existing code](https://mypy.readthedocs.io/en/stable/existing_code.html)
+- [ty configuration](https://docs.astral.sh/ty/reference/configuration/)
+- [ty versioning](https://docs.astral.sh/ty/reference/versioning/)
