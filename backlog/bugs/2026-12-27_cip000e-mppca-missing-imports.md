@@ -1,7 +1,7 @@
 ---
 id: "2026-12-27_cip000e-mppca-missing-imports"
 title: "CIP-000E: Two mppca functions raise NameError since the subpackage split"
-status: "Ready"
+status: "Completed"
 priority: "High"
 created: "2026-12-27"
 last_updated: "2026-12-27"
@@ -35,10 +35,10 @@ The existing tests do not reach either line.
 
 ## Acceptance Criteria
 
-- [ ] `example_phrases_for_soft_topics` returns ranked examples with a repeatable key
-- [ ] `component_local_plane` pads the plane when `component_fit` is `None`
-- [ ] Each function has a regression test that fails before the fix
-- [ ] The rest of the suite, including the goldens, passes unchanged
+- [x] `example_phrases_for_soft_topics` returns ranked examples with a repeatable key
+- [x] `component_local_plane` pads the plane when `component_fit` is `None`
+- [x] Each function has a regression test that fails before the fix
+- [x] The rest of the suite, including the goldens, passes unchanged
 
 ## Implementation Notes
 
@@ -57,3 +57,8 @@ The existing tests do not reach either line.
 ### 2026-12-27
 
 Task created. Both failures reproduced by calling the functions.
+
+### 2026-12-27 (implementation)
+
+Both imports restored. Regression tests are in `tests/test_mppca_split_imports.py`;
+both failed before the fix. The full suite passes (237 tests).

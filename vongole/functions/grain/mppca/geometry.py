@@ -10,7 +10,7 @@ from ..transitions.helpers import (
     as_embedding_matrix as _as_embedding_matrix,
     topic_keys,
 )
-from .ppca import fit_weighted_ppca
+from .ppca import fit_weighted_ppca, weighted_leading_ppca
 from .types import as_fit_dict
 
 def component_local_plane(
