@@ -1,4 +1,4 @@
-"""Lynguine CIP-0034: compute registry entries carry the spec's effect class."""
+"""Compute registry entries carry the spec's effect class (lynguine CIP-0034) and version."""
 
 from __future__ import annotations
 
@@ -51,10 +51,34 @@ def test_llm_seeds_declare_external(name):
 def test_existing_entry_keys_are_unchanged():
     load_seeds()
     for entry in admitted_compute_entries(minimum_level="L0"):
-        assert set(entry) == {"name", "function", "context", "default_args", "effect", "docstr"}
+        assert set(entry) == {
+            "name", "function", "context", "default_args", "effect", "version", "docstr",
+        }
         assert entry["context"] is False
         assert entry["default_args"] == {}
         assert entry["docstr"].startswith(f"vongole-admitted ({entry['effect']}); ")
+
+
+def test_every_admitted_entry_emits_its_spec_version():
+    load_seeds()
+    registry = get_registry()
+    versions = {e["name"]: e["version"] for e in admitted_compute_entries(minimum_level="L0")}
+    assert versions == {name: registry[name].spec.version for name in versions}
+    # A bumped spec whose implementation version was left at its default.
+    component = registry["llm_extract_phrases"]
+    assert component.spec.version != component.primary().version
+    assert versions["llm_extract_phrases"] == component.spec.version
+
+
+def test_candidate_entries_emit_version():
+    spec = Spec(inputs={"x": "int"}, outputs={"y": "int"}, effect="pure", version="7")
+
+    @candidate("trial_version", spec, note="version test")
+    def trial_version(x: int) -> dict[str, int]:
+        return {"y": x}
+
+    (entry,) = candidate_compute_entries()
+    assert entry["version"] == "7"
 
 
 @pytest.mark.parametrize("effect", sorted(EFFECT_CLASSES))

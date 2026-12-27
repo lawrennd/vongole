@@ -629,6 +629,7 @@ def admitted_compute_entries(
                 "context": False,
                 "default_args": {},
                 "effect": component.spec.effect,
+                "version": component.spec.version,
                 "docstr": (
                     f"vongole-admitted ({component.spec.effect}); "
                     f"evidence={level}; spec={component.spec.version}"
