@@ -7,9 +7,23 @@ responses without a live network. Default ``complete`` uses the optional
 
 from __future__ import annotations
 
+import logging
 import os
+import re
 import threading
+import time
 from typing import Any, Callable, Optional, Sequence
+
+logger = logging.getLogger(__name__)
+
+# TPM 429s often advertise a few milliseconds; wait at least the backoff
+# so the next call does not immediately refill the same window.
+_EMBED_RETRY_ATTEMPTS = 8
+_EMBED_RETRY_BACKOFF = 2.0
+_EMBED_RETRY_WAIT_RE = re.compile(
+    r"try again in\s+([0-9]*\.?[0-9]+)\s*(ms|s|seconds?)?",
+    re.IGNORECASE,
+)
 
 _PLACEHOLDER_API_KEYS = frozenset({
     "",
@@ -227,6 +241,72 @@ def llm_chat(
 type EmbedFn = Callable[..., list[list[float]]]
 
 
+def _embed_error_is_retryable(exc: BaseException) -> bool:
+    """Whether a failed OpenAI embed call may succeed if repeated.
+
+    Covers what the client itself would retry (connection errors, timeouts,
+    408, 409, 429 and 5xx), because its own retries are off for this call.
+    Exhausted quota is also a 429, but waiting does not clear it.
+    """
+    import openai
+
+    if isinstance(exc, openai.APIConnectionError):  # includes APITimeoutError
+        return True
+    if not isinstance(exc, openai.APIStatusError):
+        return False
+    if "insufficient_quota" in (exc.code, exc.type):
+        return False
+    return exc.status_code in (408, 409, 429) or exc.status_code >= 500
+
+
+def _embed_retry_wait(exc: BaseException, fallback: float) -> float:
+    """Seconds to wait after a retryable embed error.
+
+    Prefer ``Retry-After``, then the ``try again in 12ms`` hint, but never
+    wait less than ``fallback``. Cap at 60s so a bad header cannot stall a run.
+    """
+    wait = float(fallback)
+    response = getattr(exc, "response", None)
+    headers = getattr(response, "headers", None) or {}
+    retry_after = None
+    if hasattr(headers, "get"):
+        retry_after = headers.get("retry-after") or headers.get("Retry-After")
+    if retry_after is not None:
+        try:
+            wait = max(wait, float(retry_after))
+        except (TypeError, ValueError):
+            pass
+    match = _EMBED_RETRY_WAIT_RE.search(str(exc))
+    if match:
+        amount = float(match.group(1))
+        unit = (match.group(2) or "s").lower()
+        hinted = amount / 1000.0 if unit == "ms" else amount
+        wait = max(wait, hinted)
+    return min(max(wait, 0.05), 60.0)
+
+
+def _embeddings_create_with_retry(client: Any, model: str, payload: list[str], **kwargs: Any):
+    # This loop does the retrying: the client's own retries would multiply it.
+    client = client.with_options(max_retries=0)
+    attempts = _EMBED_RETRY_ATTEMPTS
+    for attempt in range(attempts):
+        try:
+            return client.embeddings.create(model=model, input=payload, **kwargs)
+        except Exception as exc:
+            if attempt >= attempts - 1 or not _embed_error_is_retryable(exc):
+                raise
+            wait = _embed_retry_wait(exc, fallback=_EMBED_RETRY_BACKOFF ** attempt)
+            logger.warning(
+                "Embedding call failed (%s/%s): %s; retrying in %.2fs",
+                attempt + 1,
+                attempts,
+                exc,
+                wait,
+            )
+            time.sleep(wait)
+    raise RuntimeError("embedding retry loop exited without a response")
+
+
 def llm_embed(
     texts: Sequence[str] | str,
     model: str = "text-embedding-3-small",
@@ -238,7 +318,7 @@ def llm_embed(
     if embed is not None:
         return embed(payload, model=model, **kwargs)
     client = _openai_client("llm_embed", "embed=")
-    resp = client.embeddings.create(model=model, input=payload, **kwargs)
+    resp = _embeddings_create_with_retry(client, model, payload, **kwargs)
     return [item.embedding for item in resp.data]
 
 

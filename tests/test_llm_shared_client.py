@@ -32,6 +32,9 @@ class _FakeOpenAI:
             )
         )
 
+    def with_options(self, **_):
+        return self
+
 
 @pytest.fixture(autouse=True)
 def fake_openai(monkeypatch):
