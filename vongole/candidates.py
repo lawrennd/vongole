@@ -255,6 +255,7 @@ def candidate_compute_entries(
                 "context": False,
                 "default_args": {},
                 "effect": entry.spec.effect,
+                "version": entry.spec.version,
                 "docstr": (
                     f"vongole-candidate ({entry.spec.effect}); "
                     f"origin={entry.origin}"
