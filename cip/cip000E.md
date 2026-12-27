@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-27"
 id: "000E"
 last_updated: "2026-12-27"
-status: "Proposed"
+status: "Accepted"
 compressed: false
 related_requirements: []
 related_cips: ["0005", "0007", "000D"]
@@ -24,7 +24,7 @@ title: "Lint and static type checks for vongole"
 ## Status
 
 - [x] Proposed - Initial idea documented
-- [ ] Accepted - Approved, ready to start work
+- [x] Accepted - Approved, ready to start work
 - [ ] In Progress - Actively being implemented
 - [ ] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
