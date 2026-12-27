@@ -1860,7 +1860,8 @@ def load_seeds() -> None:
     )
 
     if (
-        _RUN_L1
+        # ty: narrowed to the None set above, but the seed calls assign it.
+        _RUN_L1  # ty: ignore[redundant-condition]
         and _EVIDENCE_COLLECTED
         and os.environ.get("VONGOLE_REVERIFY_L1", "").strip().lower()
         in {"1", "true", "yes", "on"}

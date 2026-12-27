@@ -25,7 +25,7 @@ import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Iterable, Iterator, Mapping, MutableMapping, Sequence
+from typing import Any, Callable, Generator, Iterable, Mapping, MutableMapping, Sequence
 
 from vongole.registry import (
     AdmissionError,
@@ -163,7 +163,8 @@ def candidate(
             origin=origin,
             note=note,
         )
-        fn.__candidate__ = {  # type: ignore[attr-defined]
+        # ty: the attribute marks the function as a candidate; Callable has no such field.
+        fn.__candidate__ = {  # ty: ignore[missing-attribute]
             "name": name,
             "spec": spec,
             "note": note,
@@ -178,7 +179,7 @@ def candidate(
 @contextlib.contextmanager
 def development_resolution_scope(
     on_invoke: Callable[[str], None] | None = None,
-) -> Iterator[None]:
+) -> Generator[None, None, None]:
     """Enable internal candidate stub lookups for the duration of a call."""
     recorder = on_invoke if on_invoke is not None else (lambda _name: None)
     token = _ACTIVE_DEV_RECORDER.set(recorder)

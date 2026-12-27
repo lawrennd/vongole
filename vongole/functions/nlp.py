@@ -82,5 +82,5 @@ def text_summarizer(text: str, fraction: float = 0.1) -> str:
     if not sentence_scores:
         return ""
     n = max(1, int(len(sentence_scores) * float(fraction)))
-    top = set(sorted(sentence_scores, key=sentence_scores.get, reverse=True)[:n])
+    top = set(sorted(sentence_scores, key=sentence_scores.__getitem__, reverse=True)[:n])
     return " ".join(s.text.strip() for s in doc.sents if s in top)

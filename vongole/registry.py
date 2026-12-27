@@ -131,9 +131,9 @@ class ComponentEntry:
 
     def highest_evidence_level(self) -> str | None:
         levels = [
-            impl.highest_evidence_level()
+            level
             for impl in self.implementations
-            if impl.highest_evidence_level() is not None
+            if (level := impl.highest_evidence_level()) is not None
         ]
         if not levels:
             return None

@@ -317,16 +317,16 @@ def permanova(
     emd_matrix, groups: Sequence, n_perm: int = 999, seed: int = 0
 ) -> dict[str, float]:
     """One-way PERMANOVA on a distance matrix."""
-    groups = np.asarray(list(groups))
+    group_ids = np.asarray(list(groups))
     D2 = _as_2d("emd_matrix", emd_matrix) ** 2
-    f_obs, r2 = _pseudo_f(D2, groups)
+    f_obs, r2 = _pseudo_f(D2, group_ids)
     n_perm = int(n_perm)
     rng = np.random.default_rng(int(seed))
     if not np.isfinite(f_obs) or n_perm < 1:
         p_value = 1.0
     else:
         exceed = sum(
-            _pseudo_f(D2, rng.permutation(groups))[0] >= f_obs
+            _pseudo_f(D2, rng.permutation(group_ids))[0] >= f_obs
             for _ in range(n_perm)
         )
         p_value = (1 + exceed) / (1 + n_perm)
@@ -334,8 +334,8 @@ def permanova(
         "pseudo_F": f_obs,
         "R2": r2,
         "p_value": float(p_value),
-        "n_docs": int(len(groups)),
-        "n_groups": int(len(np.unique(groups))),
+        "n_docs": int(len(group_ids)),
+        "n_groups": int(len(np.unique(group_ids))),
         "n_perm": n_perm,
     }
 
@@ -344,14 +344,14 @@ def permdisp(
     emd_matrix, groups: Sequence, n_perm: int = 999, seed: int = 0
 ) -> dict[str, Any]:
     """Test whether groups differ in multivariate dispersion."""
-    groups = np.asarray(list(groups))
+    group_ids = np.asarray(list(groups))
     X = classical_mds(emd_matrix)["full_coords"]
     if X.size == 0:
-        X = np.zeros((len(groups), 1))
-    labels = np.unique(groups)
-    z = np.zeros(len(groups))
+        X = np.zeros((len(group_ids), 1))
+    labels = np.unique(group_ids)
+    z = np.zeros(len(group_ids))
     for g in labels:
-        idx = groups == g
+        idx = group_ids == g
         centroid = X[idx].mean(axis=0) if idx.any() else 0.0
         z[idx] = np.linalg.norm(X[idx] - centroid, axis=1)
 
@@ -372,14 +372,14 @@ def permdisp(
             return float("nan")
         return (ssb / (len(labels) - 1)) / denom
 
-    f_obs = _anova_f(z, groups)
+    f_obs = _anova_f(z, group_ids)
     n_perm = int(n_perm)
     rng = np.random.default_rng(int(seed))
     if not np.isfinite(f_obs) or n_perm < 1:
         p_value = 1.0
     else:
         exceed = sum(
-            _anova_f(z, rng.permutation(groups)) >= f_obs for _ in range(n_perm)
+            _anova_f(z, rng.permutation(group_ids)) >= f_obs for _ in range(n_perm)
         )
         p_value = (1 + exceed) / (1 + n_perm)
     return {
@@ -387,7 +387,7 @@ def permdisp(
         "p_value": float(p_value),
         "n_perm": n_perm,
         "mean_distance_to_centroid": {
-            str(g): float(z[groups == g].mean()) for g in labels
+            str(g): float(z[group_ids == g].mean()) for g in labels
         },
     }
 

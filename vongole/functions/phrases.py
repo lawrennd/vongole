@@ -117,7 +117,8 @@ def stamp_dialogue_doc_ids(
     min_words = int(min_unit_words) if min_unit_words not in (None, "") else None
     for item in units or []:
         if hasattr(item, "to_dict"):
-            item = item.to_dict()
+            # ty: hasattr narrows to ``object``, which is not callable.
+            item = item.to_dict()  # ty: ignore[not-callable]
         if not isinstance(item, Mapping):
             continue
         row = dict(item)
@@ -563,7 +564,9 @@ def _pca_reduce(X: np.ndarray, pca_dim: int) -> np.ndarray:
     return centred @ vt[:dim].T
 
 
-def _l2_normalise(vector: Sequence[float], eps: float = 1e-12) -> list[float]:
+def _l2_normalise(
+    vector: Sequence[float] | np.ndarray, eps: float = 1e-12
+) -> list[float]:
     arr = np.asarray(vector, dtype=float).ravel()
     norm = float(np.linalg.norm(arr)) if arr.size else 0.0
     return arr.tolist() if norm < eps else (arr / norm).tolist()

@@ -133,7 +133,8 @@ class KMeans:
             self.cluster_centers_ = np.asarray(
                 self._est.cluster_centers_, dtype=float
             )
-            self.inertia_ = float(self._est.inertia_)
+            # ty: scikit-learn infers None here, but ``fit`` has just set it.
+            self.inertia_ = float(self._est.inertia_)  # ty: ignore[invalid-argument-type]
             return self
         labels, centres, inertia = _lloyd_kmeans(
             np.asarray(X, dtype=float),

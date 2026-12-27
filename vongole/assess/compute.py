@@ -222,4 +222,7 @@ class Compute(lynguine.assess.compute.Compute):
 
 
 # Keep inspect.signature(Compute.gca_) identical to the installed lynguine engine.
-Compute.gca_.__signature__ = inspect.signature(lynguine.assess.compute.Compute.gca_)
+# ty: functions accept new attributes, but their type does not declare this one.
+Compute.gca_.__signature__ = inspect.signature(  # ty: ignore[missing-attribute]
+    lynguine.assess.compute.Compute.gca_
+)
