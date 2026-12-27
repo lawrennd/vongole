@@ -3,7 +3,9 @@ author: "Neil D. Lawrence"
 created: "2026-12-27"
 id: "000D"
 last_updated: "2026-12-27"
-status: "Proposed"
+status: "Implemented"
+branch: "cip000D-python-312-floor"
+github_prs: [47]
 compressed: false
 related_requirements: ["0004"]
 related_cips: ["0007"]
@@ -27,9 +29,9 @@ title: "Floor Python at 3.12 and align the engine extra with lynguine CIP-0022"
 ## Status
 
 - [x] Proposed - Initial idea documented
-- [ ] Accepted - Approved, ready to start work
-- [ ] In Progress - Actively being implemented
-- [ ] Implemented - Work complete, awaiting verification
+- [x] Accepted - Approved, ready to start work (2026-12-27)
+- [x] In Progress - Actively being implemented (2026-12-27)
+- [x] Implemented - Work complete, awaiting verification (2026-12-27)
 - [ ] Closed - Verified and complete
 - [ ] Rejected - Will not be implemented
 - [ ] Deferred - Postponed
@@ -223,10 +225,11 @@ Admitted Spec shapes, YAML names, and evidence artefacts stay unchanged.
 ## Implementation Status
 
 - [x] CIP drafted (Proposed)
-- [ ] Floor, classifiers, CI, publish, and lock `requires-python`
-- [ ] Lock refresh to Liquid-3 lynguine and pin drop
-- [ ] Optional 3.12 typing (`@override`, `type` aliases)
-- [ ] Tests on 3.12 and 3.13; `seeds.json` left untouched
+- [x] CIP Accepted; backlog tasks created
+- [x] Floor, classifiers, CI, publish, and lock `requires-python`
+- [x] Lock refresh to Liquid-3 lynguine and pin drop
+- [x] Optional 3.12 typing (`@override`, `type` aliases)
+- [x] Tests on 3.12 and 3.13; `seeds.json` left untouched
 - [ ] PR merged
 
 ## References

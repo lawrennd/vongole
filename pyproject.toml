@@ -11,13 +11,13 @@ license = "MIT"
 authors = [
     { name = "Neil D. Lawrence", email = "lawrennd@gmail.com" },
 ]
-requires-python = ">=3.11.5,<4.0"
+requires-python = ">=3.12,<4.0"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: Implementation :: CPython",
 ]
@@ -31,9 +31,6 @@ dependencies = [
 # lynguine CIP-0021 composition replaces inheritance.
 engine = [
     "lynguine>=0.1.2",
-    # lynguine still imports liquid.filter (python-liquid 2.x). 3.0 drops that
-    # module and is selected on Python 3.13 unless constrained here.
-    "python-liquid>=2,<3",
 ]
 # CIP-0003 family extras — pins land with deferred seed admission.
 nlp = [

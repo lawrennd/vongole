@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import inspect
 import os
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, override
 
 import lynguine.assess.compute
 
@@ -68,6 +68,7 @@ class Compute(lynguine.assess.compute.Compute):
     in :meth:`candidates_used`.
     """
 
+    @override
     def __init__(
         self,
         interface: Any,
@@ -109,6 +110,7 @@ class Compute(lynguine.assess.compute.Compute):
         if name not in self._candidates_used:
             self._candidates_used.append(name)
 
+    @override
     def candidates_used(self) -> list[str]:
         """Return candidate names resolved during this engine's lifetime."""
         parent_fn = getattr(super(), "candidates_used", None)
@@ -120,9 +122,11 @@ class Compute(lynguine.assess.compute.Compute):
         return merged
 
     @property
+    @override
     def compute_profile(self) -> str:
         return self._compute_profile
 
+    @override
     def _compute_functions_list(self) -> list[dict]:
         base = super()._compute_functions_list()
         existing = {entry["name"] for entry in base}
@@ -146,6 +150,7 @@ class Compute(lynguine.assess.compute.Compute):
             combined.extend(extra)
         return combined
 
+    @override
     def _restricted_lookup_error(self, function: str, exc: Exception) -> ValueError:
         cand_err = candidate_not_admitted_error(function, self._compute_profile)
         if cand_err is not None:
@@ -157,6 +162,7 @@ class Compute(lynguine.assess.compute.Compute):
             f"registry_size={len(get_registry())})"
         )
 
+    @override
     def resolve_arg_types(self, fname: str) -> Mapping[str, str] | None:
         """Expose admitted (and under development, candidate) ``Spec.inputs`` for CIP-001F coercion."""
         entry = get_registry().get(fname)
@@ -168,6 +174,7 @@ class Compute(lynguine.assess.compute.Compute):
                 return dict(cand.spec.inputs)
         return None
 
+    @override
     def gcf_(self, function, data):
         """Preserve lynguine's ``gcf_`` signature; annotate restricted and candidate lookups."""
         try:
@@ -191,6 +198,7 @@ class Compute(lynguine.assess.compute.Compute):
             )
         return func
 
+    @override
     def gca_(self, *args, **kwargs):
         """Forward to lynguine ``gca_``; annotate restricted and candidate lookups.
 

@@ -42,7 +42,7 @@ try:
 except ImportError:
     pass
 
-CompleteFn = Callable[..., str]
+type CompleteFn = Callable[..., str]
 
 _CLIENT_ENV = ("OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_ORG_ID", "OPENAI_PROJECT_ID")
 _client_lock = threading.Lock()
@@ -224,7 +224,7 @@ def llm_chat(
     )
 
 
-EmbedFn = Callable[..., list[list[float]]]
+type EmbedFn = Callable[..., list[list[float]]]
 
 
 def llm_embed(
