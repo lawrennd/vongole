@@ -145,7 +145,7 @@ def ppca_coverage_walk_spec(
             cover_lens[t, j] = float(ok.mean())
         cover_frames[t] = float(inside.mean())
         out_idx = np.where(~inside)[0]
-        frame = {
+        frame: dict[str, Any] = {
             "name": str(t),
             "data": [
                 {"x": z2[:, 0].tolist(), "y": z2[:, 1].tolist()},

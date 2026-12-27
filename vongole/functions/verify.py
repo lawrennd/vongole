@@ -382,7 +382,7 @@ def run_kind_reconstruction(
     report = classification_report(
         y, y_hat, labels=class_names, output_dict=True, zero_division=0
     )
-    per_class = []
+    per_class: list[dict[str, Any]] = []
     for name in class_names:
         row = report.get(name) or {}
         per_class.append(

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Optional, Sequence
+from typing import Any, Mapping, Optional, Sequence
 
 import numpy as np
 
@@ -11,9 +11,11 @@ from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix, p
 
 from .em import mppca_fit
 from .ppca import DEFAULT_TOPIC_SIGMA2, DEFAULT_TOPIC_SIGMA2_GRID
-from .types import as_fit_dict
+from .types import MPPCAFit, as_fit_dict
 
-def topic_fit_diagnostics(fit: dict[str, Any]) -> dict[str, float | int | bool]:
+def topic_fit_diagnostics(
+    fit: MPPCAFit | Mapping[str, Any],
+) -> dict[str, float | int | bool]:
     """Summarise whether an MPPCA fit separated topics or collapsed."""
     R = np.asarray(fit["responsibilities"], dtype=float)
     means = np.asarray(fit["means"], dtype=float)
@@ -101,7 +103,7 @@ def profile_topic_sigma2(
     min_map = max(2, int(np.ceil(min_map_fraction * k)))
 
     curve: list[dict[str, float | int | bool]] = []
-    fits: dict[float, dict[str, Any]] = {}
+    fits: dict[float, MPPCAFit] = {}
     for s2 in sorted(float(s) for s in grid_vals):
         fit = mppca_fit(
             X,

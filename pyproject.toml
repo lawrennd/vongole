@@ -61,6 +61,8 @@ dev = [
     "pytest>=9.0.3,<10",
     "pytest-cov>=6.0.0,<7",
     "ruff>=0.17.0,<0.18",
+    # Minor releases may report new errors, so upgrade in a separate PR.
+    "ty>=1.5.0,<1.6",
 ]
 
 [tool.uv.sources]
@@ -93,3 +95,20 @@ select = ["E9", "F811", "F821", "F822", "F823", "E722"]
 
 [tool.ruff.format]
 quote-style = "double"
+
+# CIP-000E phase 3: type checks. No file is exempt.
+[tool.ty.src]
+include = ["vongole"]
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.ty.analysis]
+# Optional packages that CI does not install. Checked if they are present.
+allowed-unresolved-imports = [
+    "dotenv",
+    "matplotlib.**",
+    "openai",
+    "ot",
+    "spacy",
+]
