@@ -5,7 +5,7 @@ id: "000D"
 last_updated: "2026-12-27"
 status: "Closed"
 branch: "cip000D-python-312-floor"
-github_prs: [47]
+github_prs: [47, 48]
 compressed: false
 related_requirements: ["0004"]
 related_cips: ["0007"]
@@ -232,7 +232,7 @@ Admitted Spec shapes, YAML names, and evidence artefacts stay unchanged.
 - [x] Tests on 3.12 and 3.13; `seeds.json` left untouched
 - [x] PR merged
 
-Closed 2026-12-27 after [PR 47](https://github.com/lawrennd/vongole/pull/47) merged with green CI on Python 3.12 and 3.13.
+Closed 2026-12-27 after [PR 47](https://github.com/lawrennd/vongole/pull/47) merged with green CI on Python 3.12 and 3.13. The close-out is [PR 48](https://github.com/lawrennd/vongole/pull/48).
 
 ## References
 
