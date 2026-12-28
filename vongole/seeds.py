@@ -175,6 +175,8 @@ WAVE2_PHASE5_SEEDS = WAVE2_SHARE_SEEDS | WAVE2_DISTANCE_SEEDS
 
 
 _EVIDENCE_COLLECTED: dict[str, dict[str, Any]] = {}
+# Examples and extra L1 arguments, kept for checks that rerun them (CIP-000F).
+_EXAMPLES: dict[str, tuple[list[dict[str, Any]], dict[str, Any]]] = {}
 _STORED_EVIDENCE: dict[str, Any] | None = None
 _RUN_L1: bool | None = None
 
@@ -243,6 +245,7 @@ def _admit(
         run_l1=_RUN_L1,
         stored_l1=stored,
     )
+    _EXAMPLES[name] = (examples, dict(l1_call_kwargs or {}))
     if _RUN_L1:
         entry = get_registry()[name]
         entry.primary().evidence.extend(higher)
@@ -1875,6 +1878,11 @@ def load_seeds() -> None:
         write_evidence_artefact(_EVIDENCE_COLLECTED)
 
     _SEEDS_LOADED = True
+
+
+def seed_examples(name: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """L1 examples of a seed, and the extra arguments its L1 calls use."""
+    return _EXAMPLES[name]
 
 
 def deferred_seed_names() -> dict[str, str]:

@@ -81,6 +81,7 @@ For referia development once it inherits vongole, install editable vongole into 
 |------|------|
 | `vongole/registry.py` | Admission API (`register_component`, Spec, Evidence, L0/L1) |
 | `vongole/evidence/` | Stored L1 artefact (`seeds.json`) + load/write helpers |
+| `vongole/claims/` | Claims about components, their manifest, and the checks behind them (CIP-000F) |
 | `vongole/seeds.py` | Seed catalogue + deferred/out-of-scope inventory |
 | `vongole/functions/` | Seed implementations (numeric, text, grain, …) |
 | `vongole/assess/compute.py` | `Compute` with restricted / unrestricted profiles |
@@ -100,6 +101,26 @@ VONGOLE_REVERIFY_L1=1 uv run python -c "from vongole.seeds import load_seeds; lo
 ```
 
 This also runs the MPPCA core property checks in `vongole/evidence/mppca_core.py`, which L2 evidence stands for. If any check fails, regeneration stops and `seeds.json` is left as it was.
+
+### Claims
+
+A claim says that a component has a property, such as `no-generative-ai`, `local-only` or
+`deterministic`. It records who says so and whether it was declared, reviewed or tested.
+Claims do not affect loading or running a component, and none has been recorded yet.
+
+```bash
+vongole claims report
+vongole claims reaffirm NAME --by "A. Person"
+vongole claims check-determinism
+```
+
+- A claim goes stale, and counts as unknown, when the component's code or spec changes.
+  Read the change, then renew the claim by name. Regenerating evidence does not renew it.
+- A `no-generative-ai` claim must be reviewed, with a note, if the code imports a known LLM
+  client. The check cannot see models called over plain HTTP, imports built at run time,
+  functions passed in by the caller, or code in other packages, including lynguine.
+- `check-determinism` runs each component's examples in three processes. A pass means that
+  no difference was found, not that the component is proved deterministic.
 
 ## Governance
 

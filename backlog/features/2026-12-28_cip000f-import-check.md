@@ -1,7 +1,7 @@
 ---
 id: "2026-12-28_cip000f-import-check"
 title: "CIP-000F: Flag components that may use generative AI"
-status: "Proposed"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-28"
 last_updated: "2026-12-28"
@@ -34,14 +34,14 @@ Seven of the 59 components have a model generate text: `llm_chat`, `llm_classify
 
 ## Acceptance Criteria
 
-- [ ] The check parses source and imports nothing, including imports inside functions
-- [ ] A flagged `no-generative-ai` claim is refused unless its basis is `reviewed` and its
+- [x] The check parses source and imports nothing, including imports inside functions
+- [x] A flagged `no-generative-ai` claim is refused unless its basis is `reviewed` and its
       note explains why the flag does not apply
-- [ ] The message names the module and the import that caused the flag
-- [ ] A test fixes the flagged set at the eleven components above, so a change to it is
+- [x] The message names the module and the import that caused the flag
+- [x] A test fixes the flagged set at the eleven components above, so a change to it is
       noticed
-- [ ] The list of known clients is in one place and includes the main hosted and local ones
-- [ ] The documentation says what the check cannot see: plain HTTP calls, imports built at
+- [x] The list of known clients is in one place and includes the main hosted and local ones
+- [x] The documentation says what the check cannot see: plain HTTP calls, imports built at
       run time, callables passed in by the caller, and code in other packages
 
 ## Implementation Notes
@@ -60,3 +60,9 @@ Seven of the 59 components have a model generate text: `llm_chat`, `llm_classify
 ### 2026-12-28
 
 Task created.
+
+### 2026-12-28 (implementation)
+
+Implemented in `vongole/claims/import_check.py`. It flags the eleven components listed
+above. A flagged claim is refused when made, and also if it is edited into the manifest by
+hand. General cloud SDKs, such as `boto3`, are not on the list.

@@ -1,7 +1,7 @@
 ---
 id: "2026-12-28_cip000f-claims-manifest"
 title: "CIP-000F: Claim type and manifest"
-status: "Proposed"
+status: "Completed"
 priority: "High"
 created: "2026-12-28"
 last_updated: "2026-12-28"
@@ -29,21 +29,21 @@ when either changes.
 
 ## Acceptance Criteria
 
-- [ ] A claim has a name, basis, author, date and note. A `reviewed` claim also has a
+- [x] A claim has a name, basis, author, date and note. A `reviewed` claim also has a
       reviewer, who may be the author
-- [ ] Unknown bases, and `enforced`, are refused. So are claim names that are neither one
+- [x] Unknown bases, and `enforced`, are refused. So are claim names that are neither one
       of the initial three nor under a domain, such as `example.org/approved-for-exams`
-- [ ] The spec digest covers inputs, outputs, effect, argument modes, extra, version and
+- [x] The spec digest covers inputs, outputs, effect, argument modes, extra, version and
       property names. It does not cover property code
-- [ ] A claim whose implementation or spec digest does not match is reported as stale and
+- [x] A claim whose implementation or spec digest does not match is reported as stale and
       treated as unknown
-- [ ] A stale or missing claim never stops `load_seeds()` or changes how a function runs
-- [ ] A malformed manifest is refused with a message that names the entry
-- [ ] The manifest records the package versions present when each claim was made
-- [ ] `vongole claims report` lists each component's claims, and those that are stale
-- [ ] `vongole claims reaffirm NAME...` renews stale claims only for the components named,
+- [x] A stale or missing claim never stops `load_seeds()` or changes how a function runs
+- [x] A malformed manifest is refused with a message that names the entry
+- [x] The manifest records the package versions present when each claim was made
+- [x] `vongole claims report` lists each component's claims, and those that are stale
+- [x] `vongole claims reaffirm NAME...` renews stale claims only for the components named,
       and records who did so and when. No command renews all of them at once
-- [ ] The manifest is in the built wheel
+- [x] The manifest is in the built wheel
 
 ## Implementation Notes
 
@@ -65,3 +65,14 @@ when either changes.
 ### 2026-12-28
 
 Task created.
+
+### 2026-12-28 (implementation)
+
+Implemented in `vongole/claims/__init__.py`, with commands in `vongole/__main__.py`. The
+manifest is `vongole/claims/manifest.json` and holds no claims yet.
+
+- Digests are stored with each claim, not once per component. Otherwise a new claim would
+  bring older, stale claims on the same component up to date.
+- A renewal is a new claim by the person who renews it. The earlier one is in git history.
+- A `tested` claim is renewed only if its check passes again.
+- Repeated keys and unknown fields in the manifest are refused.

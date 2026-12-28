@@ -158,8 +158,9 @@ A `reviewed` claim can override the flag if its note explains why.
 
 ### Signatures
 
-Claims are grouped into a JSON manifest that lists each component's name, digests, claims
-and recorded package versions. One signature covers the manifest.
+Claims are grouped by component in a JSON manifest. Each claim holds its own digests and
+package versions, so adding a claim does not refresh older ones. One signature covers the
+manifest.
 
 The proposal is SSH signatures, made with `ssh-keygen -Y sign` and checked against an
 `allowed_signers` file. People already have the keys and tools, it works offline, and it

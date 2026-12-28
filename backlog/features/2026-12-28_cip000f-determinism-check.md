@@ -1,7 +1,7 @@
 ---
 id: "2026-12-28_cip000f-determinism-check"
 title: "CIP-000F: Test determinism claims by repeated runs"
-status: "Proposed"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-28"
 last_updated: "2026-12-28"
@@ -31,15 +31,15 @@ A pass means that no difference was found, not that none is possible. The claim 
 
 ## Acceptance Criteria
 
-- [ ] Each run is a new process with a different `PYTHONHASHSEED`
-- [ ] Outputs are compared exactly, including arrays, mappings and element order
-- [ ] A difference names the component and the example, and no `tested` claim is recorded
-- [ ] The claim records the check's name and version, the number of runs and the package
+- [x] Each run is a new process with a different `PYTHONHASHSEED`
+- [x] Outputs are compared exactly, including arrays, mappings and element order
+- [x] A difference names the component and the example, and no `tested` claim is recorded
+- [x] The claim records the check's name and version, the number of runs and the package
       versions
-- [ ] Components that need a stubbed model or a network service are not tested. A stub's
+- [x] Components that need a stubbed model or a network service are not tested. A stub's
       output says nothing about the real service
-- [ ] A test component that depends on set order is caught
-- [ ] The whole check takes less than about a minute, by testing many components in each
+- [x] A test component that depends on set order is caught
+- [x] The whole check takes less than about a minute, by testing many components in each
       process
 
 ## Implementation Notes
@@ -60,3 +60,16 @@ A pass means that no difference was found, not that none is possible. The claim 
 ### 2026-12-28
 
 Task created.
+
+### 2026-12-28 (implementation)
+
+Implemented in `vongole/claims/determinism.py`. A full check takes about 20 seconds. The
+three runs overlap, but start just over a second apart so that clock values differ.
+
+- 47 of the 59 components pass and 12 are skipped. None differed.
+- All `read-io` components are skipped as well as `external` ones, because their results
+  depend on files that are not inputs. For example, the only example for
+  `named_store_status` is a file that does not exist, so a pass would say nothing. This
+  replaces the implementation note on components that write files.
+- Stand-ins are recognised as callables among a seed's extra L1 arguments.
+- An output of a type the check cannot compare exactly is a failure, not a pass.
