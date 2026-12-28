@@ -7,6 +7,7 @@ created: "2026-12-28"
 last_updated: "2026-12-28"
 category: "bugs"
 related_cips: ["0004", "0005", "000F"]
+github_prs: [56]
 owner: "lawrennd"
 dependencies: ["2026-12-28_bind-evidence-to-implementation"]
 tags:
