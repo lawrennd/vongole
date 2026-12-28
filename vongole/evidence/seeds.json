@@ -1219,9 +1219,9 @@
           "recorded": "2026-12-28"
         },
         {
-          "artefact": "tests/test_cip0005_phase1_mppca.py",
+          "artefact": "vongole.evidence.mppca_core@sha256:03ebd352b14de1be909c59fcd372e0a46c03b7448044ec0c6dead1e10e4337b8",
           "gate_id": "mppca-core-properties",
-          "gate_version": "1",
+          "gate_version": "2",
           "level": "L2",
           "recorded": "2026-12-28"
         }
@@ -1251,9 +1251,9 @@
           "recorded": "2026-12-28"
         },
         {
-          "artefact": "tests/test_cip0005_phase1_mppca.py",
+          "artefact": "vongole.evidence.mppca_core@sha256:03ebd352b14de1be909c59fcd372e0a46c03b7448044ec0c6dead1e10e4337b8",
           "gate_id": "mppca-core-properties",
-          "gate_version": "1",
+          "gate_version": "2",
           "level": "L2",
           "recorded": "2026-12-28"
         }
@@ -1308,9 +1308,9 @@
           "recorded": "2026-12-28"
         },
         {
-          "artefact": "tests/test_cip0005_phase1_mppca.py",
+          "artefact": "vongole.evidence.mppca_core@sha256:03ebd352b14de1be909c59fcd372e0a46c03b7448044ec0c6dead1e10e4337b8",
           "gate_id": "mppca-core-properties",
-          "gate_version": "1",
+          "gate_version": "2",
           "level": "L2",
           "recorded": "2026-12-28"
         }

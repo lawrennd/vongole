@@ -27,6 +27,7 @@ from vongole.functions import (
 )
 from vongole.registry import (
     AdmissionError,
+    Evidence,
     Property,
     Spec,
     get_registry,
@@ -193,7 +194,11 @@ def _admit(
 ) -> None:
     if name in get_registry():
         return
-    from vongole.evidence import component_evidence_record
+    from vongole.evidence import (
+        MPPCA_CORE_L2_COMPONENTS,
+        component_evidence_record,
+        verify_mppca_core_properties,
+    )
     from vongole.registry import _should_run_l1
 
     global _RUN_L1, _STORED_EVIDENCE
@@ -223,6 +228,10 @@ def _admit(
         properties=properties,
         version=version,
     )
+    higher: list[Evidence] = []
+    if _RUN_L1 and name in MPPCA_CORE_L2_COMPONENTS:
+        # Before registering, so a failure does not leave the component admitted.
+        higher.append(verify_mppca_core_properties(name))
     register_component(
         name,
         spec=spec,
@@ -235,9 +244,8 @@ def _admit(
         stored_l1=stored,
     )
     if _RUN_L1:
-        from vongole.evidence import append_mppca_core_l2_to_collected
-
         entry = get_registry()[name]
+        entry.primary().evidence.extend(higher)
         gates = [
             {
                 "level": ev.level,
@@ -248,17 +256,13 @@ def _admit(
             }
             for ev in entry.primary().evidence
         ]
-        record = component_evidence_record(
+        _EVIDENCE_COLLECTED[name] = component_evidence_record(
             name=name,
             implementation=fn,
             spec=spec,
             examples=examples,
             gates=gates,
         )
-        l2 = append_mppca_core_l2_to_collected(name, record)
-        if l2 is not None:
-            entry.primary().evidence.append(l2)
-        _EVIDENCE_COLLECTED[name] = record
 
 
 def load_seeds() -> None:
