@@ -1,7 +1,7 @@
 ---
 id: "2026-12-28_l2-recorded-without-running-checks"
 title: "Regenerating evidence records MPPCA L2 without running its checks"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-28"
 last_updated: "2026-12-28"
@@ -40,17 +40,17 @@ To reproduce: replace `mppca_fit`, `propose_split` and `fit_from_responsibilitie
 
 ## Acceptance Criteria
 
-- [ ] Regeneration runs the core property checks and records L2 only if they all pass
-- [ ] A failing check stops regeneration with a message that names the component and the
+- [x] Regeneration runs the core property checks and records L2 only if they all pass
+- [x] A failing check stops regeneration with a message that names the component and the
       check, and leaves `seeds.json` unchanged
-- [ ] No function in the package creates this L2 evidence without running the checks
-- [ ] The checks run from a built wheel, which does not contain `tests/`, and under
+- [x] No function in the package creates this L2 evidence without running the checks
+- [x] The checks run from a built wheel, which does not contain `tests/`, and under
       `python -O`, which removes `assert`
-- [ ] The test suite runs the same checks, with the same cases and tolerances as before
-- [ ] L2 evidence recorded by the old code, or for a different version of the checks, is
+- [x] The test suite runs the same checks, with the same cases and tolerances as before
+- [x] L2 evidence recorded by the old code, or for a different version of the checks, is
       refused when loaded
-- [ ] Default loading still runs no checks
-- [ ] `seeds.json` is regenerated, and the full test suite, `ruff` and `ty` pass
+- [x] Default loading still runs no checks
+- [x] `seeds.json` is regenerated, and the full test suite, `ruff` and `ty` pass
 
 ## Implementation Notes
 
@@ -76,3 +76,19 @@ To reproduce: replace `mppca_fit`, `propose_split` and `fit_from_responsibilitie
 ### 2026-12-28
 
 Task created. Fault reproduced on `evidence-implementation-digest` at `368179e`.
+
+### 2026-12-28 (implementation)
+
+Implemented on branch `evidence-l2-runs-checks`, which builds on
+`evidence-implementation-digest` (GitHub PR 55).
+
+- The checks are in `vongole/evidence/mppca_core.py`, with the cases and tolerances they
+  had in the test file. The tests run them from there.
+- `verify_mppca_core_properties` runs them and is the only function that creates this L2
+  evidence. It replaces `append_mppca_core_l2_to_collected`,
+  `mppca_core_properties_gate_record` and `mppca_core_properties_evidence`.
+- The gate is now version 2. Its artefact is a digest of the checks and the core modules
+  they use, compared on loading.
+- Tried in a built wheel: regeneration under `python -O` gives an identical `seeds.json`.
+  After editing `em.py` there so that `pi` was wrong, regeneration stopped at
+  `row_stochastic_and_pi_mean` and left the file unchanged.

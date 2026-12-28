@@ -99,6 +99,8 @@ Default `load_seeds()` attaches L1 from `vongole/evidence/seeds.json` (no grain 
 VONGOLE_REVERIFY_L1=1 uv run python -c "from vongole.seeds import load_seeds; load_seeds()"
 ```
 
+This also runs the MPPCA core property checks in `vongole/evidence/mppca_core.py`, which L2 evidence stands for. If any check fails, regeneration stops and `seeds.json` is left as it was.
+
 ## Governance
 
 | Layer | Artifacts |

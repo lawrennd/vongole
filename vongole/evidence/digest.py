@@ -108,6 +108,11 @@ def _module_digest(module: str) -> tuple[str, frozenset[Path]]:
     return digest.hexdigest(), frozenset(path for path, _ in covered.values())
 
 
+def module_digest(module: str) -> str:
+    """SHA-256 of ``module`` and the ``vongole.functions`` modules it imports."""
+    return _module_digest(module)[0]
+
+
 def implementation_digest(implementation: Callable[..., Any]) -> str:
     """SHA-256 of the source that ``implementation`` depends on.
 
