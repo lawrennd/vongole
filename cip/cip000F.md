@@ -3,7 +3,8 @@ author: "Neil D. Lawrence"
 created: "2026-12-28"
 id: "000F"
 last_updated: "2026-12-28"
-status: "Proposed"
+status: "Accepted"
+branch: "cip000F-signed-claims"
 compressed: false
 related_requirements: ["0006", "0001", "0002"]
 related_cips: ["0004", "000A"]
@@ -21,7 +22,7 @@ title: "Signed claims about compute, checked against an organisation's policy"
 ## Status
 
 - [x] Proposed - Initial idea documented
-- [ ] Accepted - Approved, ready to start work
+- [x] Accepted - Approved, ready to start work
 - [ ] In Progress - Actively being implemented
 - [ ] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
