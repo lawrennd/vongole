@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-28"
 id: "000F"
 last_updated: "2026-12-28"
-status: "Accepted"
+status: "In Progress"
 branch: "cip000F-signed-claims"
 compressed: false
 related_requirements: ["0006", "0001", "0002"]
@@ -23,7 +23,7 @@ title: "Signed claims about compute, checked against an organisation's policy"
 
 - [x] Proposed - Initial idea documented
 - [x] Accepted - Approved, ready to start work
-- [ ] In Progress - Actively being implemented
+- [x] In Progress - Actively being implemented
 - [ ] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
 - [ ] Rejected - Will not be implemented
@@ -136,6 +136,18 @@ A claim that relies on evidence must say no more than the evidence does. The L2 
 `mppca-core-properties` checks the MPPCA core that `subject_grain_seed_fit`,
 `subject_grain_propose_split` and `subject_grain_fit` call. It does not check those three
 components themselves, so a claim resting on it can cover only the core.
+
+**When the code changes.** A claim whose digests no longer match is *stale* and counts as
+unknown. Unlike stale evidence, it does not stop the component loading, because with no
+policy nothing depends on it. Regenerating evidence does not renew claims: a machine can
+rerun a check, but a claim is a person's statement about particular code. Someone has to
+renew each one by name.
+
+**What a claim does not cover.** The digest covers vongole's own source, so a claim cannot
+detect a change in a package that the component calls. `segment_dialogue_units` and
+`named_store_status` call lynguine, and their notes must say so. Several components also
+accept a callable from the caller, such as `complete=` or `segment=`. A claim describes the
+default behaviour, not what is passed in.
 
 **Import check.** A component whose digest modules import a known LLM client, such as
 `openai`, is flagged if it claims `no-generative-ai`. This is a prompt for the reviewer,
