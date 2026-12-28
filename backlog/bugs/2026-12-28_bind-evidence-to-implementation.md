@@ -1,12 +1,13 @@
 ---
 id: "2026-12-28_bind-evidence-to-implementation"
 title: "Stored evidence still attaches after a function's code changes"
-status: "Proposed"
+status: "Completed"
 priority: "High"
 created: "2026-12-28"
 last_updated: "2026-12-28"
 category: "bugs"
 related_cips: ["0004", "000F"]
+github_prs: [55]
 owner: "lawrennd"
 dependencies: []
 tags:
@@ -41,17 +42,17 @@ It was not implemented.
 
 ## Acceptance Criteria
 
-- [ ] Each record in `seeds.json` has a digest of the implementation
-- [ ] Changing a function's code without regenerating evidence makes `load_seeds()` refuse
+- [x] Each record in `seeds.json` has a digest of the implementation
+- [x] Changing a function's code without regenerating evidence makes `load_seeds()` refuse
       it, with a message that names the component and `VONGOLE_REVERIFY_L1=1`
-- [ ] The same happens when a `vongole.functions` helper it imports changes, including
+- [x] The same happens when a `vongole.functions` helper it imports changes, including
       through another helper
-- [ ] Changing an unrelated module, or registry code, does not invalidate the evidence
-- [ ] A record with no digest is refused, not accepted silently
-- [ ] The digest is the same on macOS and Linux, on supported Python versions, and in an
+- [x] Changing an unrelated module, or registry code, does not invalidate the evidence
+- [x] A record with no digest is refused, not accepted silently
+- [x] The digest is the same on macOS and Linux, on supported Python versions, and in an
       editable install and a built wheel
-- [ ] Computing digests does not import optional packages or run any component
-- [ ] `seeds.json` is regenerated, and the full test suite passes
+- [x] Computing digests does not import optional packages or run any component
+- [x] `seeds.json` is regenerated, and the full test suite passes
 
 ## Implementation Notes
 
@@ -84,3 +85,21 @@ It was not implemented.
 ### 2026-12-28
 
 Task created. Gap reproduced on `main` at `978688a`.
+
+### 2026-12-28 (implementation)
+
+Implemented on branch `evidence-implementation-digest`, in `vongole/evidence/digest.py`.
+Record format is now 2, and `seeds.json` is regenerated.
+
+- The digest also checks that a function's code comes from a file it covers. This catches a
+  function replaced at run time, as in the example above. Four grain functions are defined
+  in `mppca/subjects.py` but labelled `mppca`, so the check uses the covered files, not
+  only the module's own file.
+- All 59 digests match in an editable install and in a built wheel, on Python 3.12 and
+  3.13, on macOS. Linux is left to CI, so that criterion is still open.
+- The date churn in `seeds.json` is not addressed here.
+
+### 2026-12-28 (CI)
+
+PR 55 passes on Ubuntu with Python 3.12 and 3.13, including the test that compares every
+stored digest with the code. All criteria are met.

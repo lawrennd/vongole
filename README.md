@@ -93,7 +93,7 @@ For referia development once it inherits vongole, install editable vongole into 
 
 ### Evidence reverify
 
-Default `load_seeds()` attaches L1 from `vongole/evidence/seeds.json` (no grain re-fit). To regenerate after changing Specs/examples:
+Default `load_seeds()` attaches L1 from `vongole/evidence/seeds.json` (no grain re-fit). Each record holds a digest of the function's module and the `vongole.functions` modules it imports, so evidence is refused once that code changes (comments included). To regenerate after changing code, Specs or examples:
 
 ```bash
 VONGOLE_REVERIFY_L1=1 uv run python -c "from vongole.seeds import load_seeds; load_seeds()"
