@@ -1,7 +1,7 @@
 ---
 id: "0006"
 title: "An organisation can check that a pipeline's compute has the properties it requires"
-status: "Proposed"
+status: "In Progress"
 priority: "Medium"
 created: "2026-12-28"
 last_updated: "2026-12-28"
@@ -82,3 +82,7 @@ learn that a step is unsuitable before running it.
 ### 2026-12-28
 
 Requirement created (Proposed), with CIP-000F.
+
+### 2026-12-28 (work started)
+
+Status → In Progress. CIP-000F is accepted, and its phase 1 is done.

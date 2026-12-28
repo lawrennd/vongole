@@ -1,0 +1,2448 @@
+{
+  "components": {
+    "add": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 2,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "7f4d2f5066245ace125becf264dc1cc67e820903977789a9c70ed57e4a111967"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "7f4d2f5066245ace125becf264dc1cc67e820903977789a9c70ed57e4a111967"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "7f4d2f5066245ace125becf264dc1cc67e820903977789a9c70ed57e4a111967"
+      }
+    ],
+    "addmonth": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "7e2da4c50b2335453be1de12c7ab25b46b48ffc1cf3f2426ad9e0a5e352395db"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "7e2da4c50b2335453be1de12c7ab25b46b48ffc1cf3f2426ad9e0a5e352395db"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "7e2da4c50b2335453be1de12c7ab25b46b48ffc1cf3f2426ad9e0a5e352395db"
+      }
+    ],
+    "addyear": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "2f8d6f9f1ff31a2745e9fdeb6dfc2a1336ff43a599ec8b93d95c10a831d27120"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "2f8d6f9f1ff31a2745e9fdeb6dfc2a1336ff43a599ec8b93d95c10a831d27120"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "2f8d6f9f1ff31a2745e9fdeb6dfc2a1336ff43a599ec8b93d95c10a831d27120"
+      }
+    ],
+    "augmentcurrency": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "be6ddd29916bc404478ce469967940b44b7582b1fc0b8d782863a242ffec48f6"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "be6ddd29916bc404478ce469967940b44b7582b1fc0b8d782863a242ffec48f6"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "be6ddd29916bc404478ce469967940b44b7582b1fc0b8d782863a242ffec48f6"
+      }
+    ],
+    "augmentmonth": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "f52e10dbb63ccc9ca8fbc5bc7816a53b1f9a06e2a9515fe8ca76f19b4d1593ac"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "f52e10dbb63ccc9ca8fbc5bc7816a53b1f9a06e2a9515fe8ca76f19b4d1593ac"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "f52e10dbb63ccc9ca8fbc5bc7816a53b1f9a06e2a9515fe8ca76f19b4d1593ac"
+      }
+    ],
+    "augmentyear": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "f52e10dbb63ccc9ca8fbc5bc7816a53b1f9a06e2a9515fe8ca76f19b4d1593ac"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "f52e10dbb63ccc9ca8fbc5bc7816a53b1f9a06e2a9515fe8ca76f19b4d1593ac"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "f52e10dbb63ccc9ca8fbc5bc7816a53b1f9a06e2a9515fe8ca76f19b4d1593ac"
+      }
+    ],
+    "comment_list": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "2662565874fa1af5be0e34409c81a7413ca608cd57227f614fb4be7778cf3f4d",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "75a8655679479448b57af0fcf41588518d6235ae1fc7bd2aecea1bbdbf46e73f"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "2662565874fa1af5be0e34409c81a7413ca608cd57227f614fb4be7778cf3f4d",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "75a8655679479448b57af0fcf41588518d6235ae1fc7bd2aecea1bbdbf46e73f"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "2662565874fa1af5be0e34409c81a7413ca608cd57227f614fb4be7778cf3f4d",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "75a8655679479448b57af0fcf41588518d6235ae1fc7bd2aecea1bbdbf46e73f"
+      }
+    ],
+    "dot": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "277ae26bc15d520f372f37656516a9cae7fa39705f1cc5008740274966c09f66"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "277ae26bc15d520f372f37656516a9cae7fa39705f1cc5008740274966c09f66"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "277ae26bc15d520f372f37656516a9cae7fa39705f1cc5008740274966c09f66"
+      }
+    ],
+    "gte": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 2,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "d77338ff880edb8eafbd225703fcd646393f9a397abc642a6df3db44244ebf1f"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "d77338ff880edb8eafbd225703fcd646393f9a397abc642a6df3db44244ebf1f"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "d77338ff880edb8eafbd225703fcd646393f9a397abc642a6df3db44244ebf1f"
+      }
+    ],
+    "histogram": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "2e3fd6c00a46057679c7542a56e622594d3eaa12986e9a25ac9bffb485436321",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found. Writes to the directory it is given, which could be a network drive.",
+        "packages": {
+          "matplotlib": "not installed",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "15eadd95ae5adcce9743d3baa71767711075b82d8e847508da7788167c126333"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "2e3fd6c00a46057679c7542a56e622594d3eaa12986e9a25ac9bffb485436321",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "matplotlib": "not installed",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "15eadd95ae5adcce9743d3baa71767711075b82d8e847508da7788167c126333"
+      }
+    ],
+    "identity": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "2662565874fa1af5be0e34409c81a7413ca608cd57227f614fb4be7778cf3f4d",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "50cd316c88cb9d420b9485cc7eb32d303c846a6ab65326069cede5fb102f94db"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "2662565874fa1af5be0e34409c81a7413ca608cd57227f614fb4be7778cf3f4d",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "50cd316c88cb9d420b9485cc7eb32d303c846a6ab65326069cede5fb102f94db"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "2662565874fa1af5be0e34409c81a7413ca608cd57227f614fb4be7778cf3f4d",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "50cd316c88cb9d420b9485cc7eb32d303c846a6ab65326069cede5fb102f94db"
+      }
+    ],
+    "len": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "4fccd2ddee9e8ace63507fe1a5aa024f26ee78aec0c10d22fb7cd9f8ae2be713"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "4fccd2ddee9e8ace63507fe1a5aa024f26ee78aec0c10d22fb7cd9f8ae2be713"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "4fccd2ddee9e8ace63507fe1a5aa024f26ee78aec0c10d22fb7cd9f8ae2be713"
+      }
+    ],
+    "list_lengths": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "cf17bb2def8f181dddaa6acbdd4bbd4de9e95066f0a44af46237d86a0e743491"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "cf17bb2def8f181dddaa6acbdd4bbd4de9e95066f0a44af46237d86a0e743491"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "cf17bb2def8f181dddaa6acbdd4bbd4de9e95066f0a44af46237d86a0e743491"
+      }
+    ],
+    "llm_embed": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "reviewed",
+        "date": "2026-12-28",
+        "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+        "name": "no-generative-ai",
+        "note": "Calls the embeddings endpoint only. Returns numbers; no text is generated. Covers the default behaviour, not a function passed as embed=.",
+        "packages": {
+          "dotenv": "not installed",
+          "lynguine": "0.1.2",
+          "numpy": "2.5.5",
+          "openai": "not installed",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "reviewer": "Neil Lawrence",
+        "spec_sha256": "1a8a7e5076afa0b6335436d74060c96e9cd862c312efdbac7094c7cc82b268fc"
+      }
+    ],
+    "llm_embed_extraction_phrases": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "reviewed",
+        "date": "2026-12-28",
+        "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+        "name": "no-generative-ai",
+        "note": "Gets its embeddings through llm_embed. No text is generated, though the phrases it is given may have been. Covers the default behaviour, not a function passed as embed=.",
+        "packages": {
+          "dotenv": "not installed",
+          "lynguine": "0.1.2",
+          "numpy": "2.5.5",
+          "openai": "not installed",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "reviewer": "Neil Lawrence",
+        "spec_sha256": "4ebcf1ceefdb6e11a049d17c1ea0a59637934931dfe0dc5a555591da41c71ab8"
+      }
+    ],
+    "lte": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "c3d5c1c777b99b50c2620d0b1b7047943ed88b2d19b2ec6df8bd5c2038ca2282"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "c3d5c1c777b99b50c2620d0b1b7047943ed88b2d19b2ec6df8bd5c2038ca2282"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "c3d5c1c777b99b50c2620d0b1b7047943ed88b2d19b2ec6df8bd5c2038ca2282"
+      }
+    ],
+    "matmul": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "cc474627926bc7830c34b0c20cc84eb20beaa280c0b95454d288629b30648789"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "cc474627926bc7830c34b0c20cc84eb20beaa280c0b95454d288629b30648789"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "cc474627926bc7830c34b0c20cc84eb20beaa280c0b95454d288629b30648789"
+      }
+    ],
+    "max": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "91a78760e456ab2a29390cebad20dab557acb9a7c710031cae1b050848f58176"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "91a78760e456ab2a29390cebad20dab557acb9a7c710031cae1b050848f58176"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "91a78760e456ab2a29390cebad20dab557acb9a7c710031cae1b050848f58176"
+      }
+    ],
+    "merge_phrase_lists": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism. Tested without dotenv, openai.",
+        "packages": {
+          "dotenv": "not installed",
+          "lynguine": "0.1.2",
+          "numpy": "2.5.5",
+          "openai": "not installed",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "616087e14f17bb512c4b78fb8e810a3210c94d9430a358588f0ac164032dc1d3"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "dotenv": "not installed",
+          "lynguine": "0.1.2",
+          "numpy": "2.5.5",
+          "openai": "not installed",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "616087e14f17bb512c4b78fb8e810a3210c94d9430a358588f0ac164032dc1d3"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "reviewed",
+        "date": "2026-12-28",
+        "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+        "name": "no-generative-ai",
+        "note": "Joins lists and calls no model. Flagged only because its module imports the LLM helpers.",
+        "packages": {
+          "dotenv": "not installed",
+          "lynguine": "0.1.2",
+          "numpy": "2.5.5",
+          "openai": "not installed",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "reviewer": "Neil Lawrence",
+        "spec_sha256": "616087e14f17bb512c4b78fb8e810a3210c94d9430a358588f0ac164032dc1d3"
+      }
+    ],
+    "multiply": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "d8c741b47cede9889dc51cbcf2a29c46bcebd2ecbda3eb5ddc306d5ac1560c4b"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "d8c741b47cede9889dc51cbcf2a29c46bcebd2ecbda3eb5ddc306d5ac1560c4b"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "d8c741b47cede9889dc51cbcf2a29c46bcebd2ecbda3eb5ddc306d5ac1560c4b"
+      }
+    ],
+    "named_entities": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "7004b12ba2c6d72e4e8db6aaee664ff318799867658bababf6a78afe6fbce535",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found. Uses a spaCy model installed on the machine.",
+        "packages": {
+          "python": "3.12.8",
+          "spacy": "not installed",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "fa786e195696bf1c458ddc13f353a35f2272a8aff74807590d8936940bda080f"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "7004b12ba2c6d72e4e8db6aaee664ff318799867658bababf6a78afe6fbce535",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content. Uses a spaCy model installed on the machine.",
+        "packages": {
+          "python": "3.12.8",
+          "spacy": "not installed",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "fa786e195696bf1c458ddc13f353a35f2272a8aff74807590d8936940bda080f"
+      }
+    ],
+    "named_store_status": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "1eae11689ac06c6092ced575ee045d3959fa88b9b276154898b907ec338ac9fa",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found. Calls lynguine's store_stat, read in lynguine 0.1.2 (commit 58859e0). The digest does not cover lynguine, so this claim does not change when lynguine does.",
+        "packages": {
+          "lynguine": "0.1.2",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "88e39388ce50d469f0862a7f879b9e91cec8e11b31664afe599b2fc6ca5b0cd9"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "1eae11689ac06c6092ced575ee045d3959fa88b9b276154898b907ec338ac9fa",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content. Calls lynguine's store_stat, read in lynguine 0.1.2 (commit 58859e0). The digest does not cover lynguine, so this claim does not change when lynguine does.",
+        "packages": {
+          "lynguine": "0.1.2",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "88e39388ce50d469f0862a7f879b9e91cec8e11b31664afe599b2fc6ca5b0cd9"
+      }
+    ],
+    "next_integer": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "63795b92bc50bbb2ede3724099210f2c836a72ca3d27f969c7792bdceadaaaee"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "63795b92bc50bbb2ede3724099210f2c836a72ca3d27f969c7792bdceadaaaee"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "63795b92bc50bbb2ede3724099210f2c836a72ca3d27f969c7792bdceadaaaee"
+      }
+    ],
+    "paragraph_split": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "899ebda1f5809fe887de93ef7556d315c09c84432bd88b78abfbe73a07b2d4c7"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "899ebda1f5809fe887de93ef7556d315c09c84432bd88b78abfbe73a07b2d4c7"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "899ebda1f5809fe887de93ef7556d315c09c84432bd88b78abfbe73a07b2d4c7"
+      }
+    ],
+    "pipeline_dag_figure": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "3a1c22b92b9f435c8ecc284e40aa4725867bd6d90af81cf2574baa1ee2f65053",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "8c32b211c38cf6e3a1feee8066123bc89b021165772b0b1ccaa27841826f6f8a"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "3a1c22b92b9f435c8ecc284e40aa4725867bd6d90af81cf2574baa1ee2f65053",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "8c32b211c38cf6e3a1feee8066123bc89b021165772b0b1ccaa27841826f6f8a"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "3a1c22b92b9f435c8ecc284e40aa4725867bd6d90af81cf2574baa1ee2f65053",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "8c32b211c38cf6e3a1feee8066123bc89b021165772b0b1ccaa27841826f6f8a"
+      }
+    ],
+    "pipeline_stage_params_md": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "3a1c22b92b9f435c8ecc284e40aa4725867bd6d90af81cf2574baa1ee2f65053",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "732c398ce9218d26f12c6e0fc7e141a6966fe4f7022b62d2d0b8713b41d4077e"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "3a1c22b92b9f435c8ecc284e40aa4725867bd6d90af81cf2574baa1ee2f65053",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "732c398ce9218d26f12c6e0fc7e141a6966fe4f7022b62d2d0b8713b41d4077e"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "3a1c22b92b9f435c8ecc284e40aa4725867bd6d90af81cf2574baa1ee2f65053",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "732c398ce9218d26f12c6e0fc7e141a6966fe4f7022b62d2d0b8713b41d4077e"
+      }
+    ],
+    "ppca_coverage_walk": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 3,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "715675c9c80fde8c3d3096a6f6f39f3bf40ece5f40d4d32c197166161fc13e68",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "88a7efb77a1c9cf982014fe3e2f57302caebac69ff488577f6fad2115e0f0c20"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "715675c9c80fde8c3d3096a6f6f39f3bf40ece5f40d4d32c197166161fc13e68",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "88a7efb77a1c9cf982014fe3e2f57302caebac69ff488577f6fad2115e0f0c20"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "715675c9c80fde8c3d3096a6f6f39f3bf40ece5f40d4d32c197166161fc13e68",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "88a7efb77a1c9cf982014fe3e2f57302caebac69ff488577f6fad2115e0f0c20"
+      }
+    ],
+    "return_longest": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "3eba82f89e1b132817b67421969e3e198508bb75b34e85d67cd00e94a3b0252a"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "3eba82f89e1b132817b67421969e3e198508bb75b34e85d67cd00e94a3b0252a"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "3eba82f89e1b132817b67421969e3e198508bb75b34e85d67cd00e94a3b0252a"
+      }
+    ],
+    "return_shortest": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "5d4f6748f48fa09acb2287539e3966751f24777cf7db2104a27be62ac4090cd6"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "5d4f6748f48fa09acb2287539e3966751f24777cf7db2104a27be62ac4090cd6"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "5d4f6748f48fa09acb2287539e3966751f24777cf7db2104a27be62ac4090cd6"
+      }
+    ],
+    "run_basis_reconstruction": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "5f5bcf600514f32c9b14ededa404701e173dd49e538986799d54abbb5f69aa84",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "c805be16584c596709bae939c15f958516d22e1d4d8bbc4751153435dec83b3e"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "5f5bcf600514f32c9b14ededa404701e173dd49e538986799d54abbb5f69aa84",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "c805be16584c596709bae939c15f958516d22e1d4d8bbc4751153435dec83b3e"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "5f5bcf600514f32c9b14ededa404701e173dd49e538986799d54abbb5f69aa84",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "c805be16584c596709bae939c15f958516d22e1d4d8bbc4751153435dec83b3e"
+      }
+    ],
+    "run_basis_share_compare": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "aae7b8fdad2b1d5fcc50c1cadfcbdd1fdcdfe48820380123448630393851dded",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "e81507de7953c682125507ef424beb1086ad80986f2f72c9738d86059b304319"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "aae7b8fdad2b1d5fcc50c1cadfcbdd1fdcdfe48820380123448630393851dded",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "e81507de7953c682125507ef424beb1086ad80986f2f72c9738d86059b304319"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "aae7b8fdad2b1d5fcc50c1cadfcbdd1fdcdfe48820380123448630393851dded",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "e81507de7953c682125507ef424beb1086ad80986f2f72c9738d86059b304319"
+      }
+    ],
+    "run_document_distance_analysis": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "4464a885a76412e791f2a315ede179b65dae0193b69e33b6ce420372ec016799",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "a058ca6155a4c0b938faa58d267dd47341edbc4302b75cb32a618ba474d42511"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4464a885a76412e791f2a315ede179b65dae0193b69e33b6ce420372ec016799",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "a058ca6155a4c0b938faa58d267dd47341edbc4302b75cb32a618ba474d42511"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4464a885a76412e791f2a315ede179b65dae0193b69e33b6ce420372ec016799",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "a058ca6155a4c0b938faa58d267dd47341edbc4302b75cb32a618ba474d42511"
+      }
+    ],
+    "run_format_share_compare": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "aae7b8fdad2b1d5fcc50c1cadfcbdd1fdcdfe48820380123448630393851dded",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "390a44ad598bf8a85bff9f8bd4dbb05aa39a6c0fcfdb9df646151d7789ec8d05"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "aae7b8fdad2b1d5fcc50c1cadfcbdd1fdcdfe48820380123448630393851dded",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "390a44ad598bf8a85bff9f8bd4dbb05aa39a6c0fcfdb9df646151d7789ec8d05"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "aae7b8fdad2b1d5fcc50c1cadfcbdd1fdcdfe48820380123448630393851dded",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "390a44ad598bf8a85bff9f8bd4dbb05aa39a6c0fcfdb9df646151d7789ec8d05"
+      }
+    ],
+    "run_kind_reconstruction": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "5f5bcf600514f32c9b14ededa404701e173dd49e538986799d54abbb5f69aa84",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "a761846cef88d3c7208410da6de9486f53961c4ec9494cabbf88cbd6f0fc90be"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "5f5bcf600514f32c9b14ededa404701e173dd49e538986799d54abbb5f69aa84",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "a761846cef88d3c7208410da6de9486f53961c4ec9494cabbf88cbd6f0fc90be"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "5f5bcf600514f32c9b14ededa404701e173dd49e538986799d54abbb5f69aa84",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "a761846cef88d3c7208410da6de9486f53961c4ec9494cabbf88cbd6f0fc90be"
+      }
+    ],
+    "run_lens_reconstruction": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "5f5bcf600514f32c9b14ededa404701e173dd49e538986799d54abbb5f69aa84",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "fdc4314f12c8d25726919f3174e5fd553a4230ed9c69ba3c1231f1979c3db549"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "5f5bcf600514f32c9b14ededa404701e173dd49e538986799d54abbb5f69aa84",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "fdc4314f12c8d25726919f3174e5fd553a4230ed9c69ba3c1231f1979c3db549"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "5f5bcf600514f32c9b14ededa404701e173dd49e538986799d54abbb5f69aa84",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "fdc4314f12c8d25726919f3174e5fd553a4230ed9c69ba3c1231f1979c3db549"
+      }
+    ],
+    "run_question_type_stress": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "a67e010a97c300eda354fc5b178a28ac9604883db7ef4b234c7ec20ee009d666",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "1b419069be3c545fea1e2d405e5b5b6c8cca9e8fe86ada06baaabdab4726fecb"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "a67e010a97c300eda354fc5b178a28ac9604883db7ef4b234c7ec20ee009d666",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "1b419069be3c545fea1e2d405e5b5b6c8cca9e8fe86ada06baaabdab4726fecb"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "a67e010a97c300eda354fc5b178a28ac9604883db7ef4b234c7ec20ee009d666",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "1b419069be3c545fea1e2d405e5b5b6c8cca9e8fe86ada06baaabdab4726fecb"
+      }
+    ],
+    "run_rebuild_speaker_turns": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "6d1422946613a8989991cc431b7395cf86b4149de739bcebb072c8845fd3e7a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "26e77d534281cfcaa62a631a0688e14c770bb1e92b7cb6fdf883c0f2c2bfa137"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "6d1422946613a8989991cc431b7395cf86b4149de739bcebb072c8845fd3e7a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "26e77d534281cfcaa62a631a0688e14c770bb1e92b7cb6fdf883c0f2c2bfa137"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "6d1422946613a8989991cc431b7395cf86b4149de739bcebb072c8845fd3e7a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "POT": "0.9.7.post1",
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "26e77d534281cfcaa62a631a0688e14c770bb1e92b7cb6fdf883c0f2c2bfa137"
+      }
+    ],
+    "run_wordlist_floor": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "a67e010a97c300eda354fc5b178a28ac9604883db7ef4b234c7ec20ee009d666",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "66925fffb22829aa6d94c48dc789f5367c09e4545850ac0a07f9c9fa0093c3bc"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "a67e010a97c300eda354fc5b178a28ac9604883db7ef4b234c7ec20ee009d666",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "66925fffb22829aa6d94c48dc789f5367c09e4545850ac0a07f9c9fa0093c3bc"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "a67e010a97c300eda354fc5b178a28ac9604883db7ef4b234c7ec20ee009d666",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "66925fffb22829aa6d94c48dc789f5367c09e4545850ac0a07f9c9fa0093c3bc"
+      }
+    ],
+    "segment_dialogue_units": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found. Splits documents with lynguine's document_segment; no network imports were found in the document code of lynguine 0.1.2 (commit 58859e0). The digest does not cover lynguine, so this claim does not change when lynguine does. Covers the default behaviour, not a function passed as segment=.",
+        "packages": {
+          "dotenv": "not installed",
+          "lynguine": "0.1.2",
+          "numpy": "2.5.5",
+          "openai": "not installed",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "fb108717293bb5092c61014adfdf49bdbd1a63a37487373496016615696dec55"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "reviewed",
+        "date": "2026-12-28",
+        "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+        "name": "no-generative-ai",
+        "note": "Splits documents with lynguine's document_segment. No LLM imports were found in the document code of lynguine 0.1.2 (commit 58859e0), but not every strategy was read. The digest does not cover lynguine, so this claim does not change when lynguine does. Covers the default behaviour, not a function passed as segment=.",
+        "packages": {
+          "dotenv": "not installed",
+          "lynguine": "0.1.2",
+          "numpy": "2.5.5",
+          "openai": "not installed",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "reviewer": "Neil Lawrence",
+        "spec_sha256": "fb108717293bb5092c61014adfdf49bdbd1a63a37487373496016615696dec55"
+      }
+    ],
+    "sentence_split": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "7004b12ba2c6d72e4e8db6aaee664ff318799867658bababf6a78afe6fbce535",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found. Uses a spaCy model installed on the machine.",
+        "packages": {
+          "python": "3.12.8",
+          "spacy": "not installed",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "899ebda1f5809fe887de93ef7556d315c09c84432bd88b78abfbe73a07b2d4c7"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "7004b12ba2c6d72e4e8db6aaee664ff318799867658bababf6a78afe6fbce535",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content. Uses a spaCy model installed on the machine.",
+        "packages": {
+          "python": "3.12.8",
+          "spacy": "not installed",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "899ebda1f5809fe887de93ef7556d315c09c84432bd88b78abfbe73a07b2d4c7"
+      }
+    ],
+    "subject_grain_confirm_split": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "b0ed592d5a377f778c4761fc94b90945ea3d7c42631c60c71b503d37d7cd629f"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "b0ed592d5a377f778c4761fc94b90945ea3d7c42631c60c71b503d37d7cd629f"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "b0ed592d5a377f778c4761fc94b90945ea3d7c42631c60c71b503d37d7cd629f"
+      }
+    ],
+    "subject_grain_fit": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "18ccb18e3397fef6cc7169fadc738802d3b7f19481597baf62e650f13830118b"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "18ccb18e3397fef6cc7169fadc738802d3b7f19481597baf62e650f13830118b"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "18ccb18e3397fef6cc7169fadc738802d3b7f19481597baf62e650f13830118b"
+      }
+    ],
+    "subject_grain_propose_split": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "a17e0937c63381c53b75736dc3bc117bf440f81497d4e3a2f9e5457c9d31646c"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "a17e0937c63381c53b75736dc3bc117bf440f81497d4e3a2f9e5457c9d31646c"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "a17e0937c63381c53b75736dc3bc117bf440f81497d4e3a2f9e5457c9d31646c"
+      }
+    ],
+    "subject_grain_reset": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "00e5ba0fdcc4c05a015bb36a34800d171117b6754a4681013fdbcb348c9374dd"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "00e5ba0fdcc4c05a015bb36a34800d171117b6754a4681013fdbcb348c9374dd"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "00e5ba0fdcc4c05a015bb36a34800d171117b6754a4681013fdbcb348c9374dd"
+      }
+    ],
+    "subject_grain_seed_fit": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "8df2a43d58d1d620a02bd27a804429b4412938d2027cc1b53fc9f2b94724209a"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "8df2a43d58d1d620a02bd27a804429b4412938d2027cc1b53fc9f2b94724209a"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "8df2a43d58d1d620a02bd27a804429b4412938d2027cc1b53fc9f2b94724209a"
+      }
+    ],
+    "subject_grain_undo_split": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "e0e7eda2ab328c601a5d104f8112c14865a5aa1ba70f8ed3130aede477ee4265"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "e0e7eda2ab328c601a5d104f8112c14865a5aa1ba70f8ed3130aede477ee4265"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "4b7da9bedd60120ad30a6e4d5f7e52ed81d35a8141380ed6b3081f0a9c61908a",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "e0e7eda2ab328c601a5d104f8112c14865a5aa1ba70f8ed3130aede477ee4265"
+      }
+    ],
+    "subject_vq_fit": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "95f7123d3ea54a9269abeacf12b0cca2b314fa6258356d84e6083d3908b019fa",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "6b74609a8929a3d9a859bfc4e1983cb46655c1dc9d112b3b8c3757ac94595e80"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "95f7123d3ea54a9269abeacf12b0cca2b314fa6258356d84e6083d3908b019fa",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "6b74609a8929a3d9a859bfc4e1983cb46655c1dc9d112b3b8c3757ac94595e80"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "95f7123d3ea54a9269abeacf12b0cca2b314fa6258356d84e6083d3908b019fa",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "6b74609a8929a3d9a859bfc4e1983cb46655c1dc9d112b3b8c3757ac94595e80"
+      }
+    ],
+    "subtract": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "3375bc2a99bc1feab5b5278ea8b3ce53ad1e93460797a16e05dc2d7fa8fbd8b2"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "3375bc2a99bc1feab5b5278ea8b3ce53ad1e93460797a16e05dc2d7fa8fbd8b2"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "3375bc2a99bc1feab5b5278ea8b3ce53ad1e93460797a16e05dc2d7fa8fbd8b2"
+      }
+    ],
+    "sum": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 1,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "54691db4d745b4a9608297cca4037a59d21027c0cf641bfab0eda3d2cf91572c"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "54691db4d745b4a9608297cca4037a59d21027c0cf641bfab0eda3d2cf91572c"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "c7c7e8b52c99f7ce35279fbdd8764f77ddb7c938275acf21331cc42ce99af9a4",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "54691db4d745b4a9608297cca4037a59d21027c0cf641bfab0eda3d2cf91572c"
+      }
+    ],
+    "text_summarizer": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "7004b12ba2c6d72e4e8db6aaee664ff318799867658bababf6a78afe6fbce535",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found. Uses a spaCy model installed on the machine.",
+        "packages": {
+          "python": "3.12.8",
+          "spacy": "not installed",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "8f6f1f7fad5d7d8cb0f11357789524f2365e7d1433524e6711883c3aa833306d"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "7004b12ba2c6d72e4e8db6aaee664ff318799867658bababf6a78afe6fbce535",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content. Uses a spaCy model installed on the machine. Selects existing sentences.",
+        "packages": {
+          "python": "3.12.8",
+          "spacy": "not installed",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "8f6f1f7fad5d7d8cb0f11357789524f2365e7d1433524e6711883c3aa833306d"
+      }
+    ],
+    "vq_walk_figure": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 3,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "95f7123d3ea54a9269abeacf12b0cca2b314fa6258356d84e6083d3908b019fa",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "677603288910a094c15f18f9c706a1c3832a9cbfe8777315108950f35d38e70a"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "95f7123d3ea54a9269abeacf12b0cca2b314fa6258356d84e6083d3908b019fa",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "677603288910a094c15f18f9c706a1c3832a9cbfe8777315108950f35d38e70a"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "95f7123d3ea54a9269abeacf12b0cca2b314fa6258356d84e6083d3908b019fa",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "numpy": "2.5.5",
+          "python": "3.12.8",
+          "scikit-learn": "1.9.1",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "677603288910a094c15f18f9c706a1c3832a9cbfe8777315108950f35d38e70a"
+      }
+    ],
+    "word_count": [
+      {
+        "author": "Neil Lawrence",
+        "basis": "tested",
+        "check": {
+          "examples": 3,
+          "id": "repeated-runs",
+          "runs": 3,
+          "version": "1"
+        },
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "deterministic",
+        "note": "No difference was found between runs. This does not prove determinism.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "57a900e973613af478b10ea63c0f07c0e011b5052a8a08ff8624616f2ac3bfa6"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "local-only",
+        "note": "From a scan of the code for network use. None was found.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "57a900e973613af478b10ea63c0f07c0e011b5052a8a08ff8624616f2ac3bfa6"
+      },
+      {
+        "author": "Neil Lawrence",
+        "basis": "declared",
+        "date": "2026-12-28",
+        "implementation_sha256": "e270d260e805bf45cbfbf0a6fbc195f4e3e79c319e53a80ddf64527d9b5e814c",
+        "name": "no-generative-ai",
+        "note": "From a scan of the code for model and network use. No model generates content.",
+        "packages": {
+          "python": "3.12.8",
+          "vongole": "0.1.0a12"
+        },
+        "spec_sha256": "57a900e973613af478b10ea63c0f07c0e011b5052a8a08ff8624616f2ac3bfa6"
+      }
+    ]
+  },
+  "format_version": 1
+}
