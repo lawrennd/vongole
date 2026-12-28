@@ -42,10 +42,9 @@ This implements REQ-0006. It guards against mistakes, not against hostile code.
 The registry records how well a component meets its spec. It cannot answer "may this
 pipeline be used where generative AI is not allowed?", for three reasons.
 
-1. **Evidence is not tied to the code.** `attach_stored_l1` compares the module, qualified
-   name, spec version and examples hash. It does not look at the function body. Replacing
-   the body of `numeric.add` with one that returns 999 still loads with stored L1 evidence
-   (checked 2026-12-28). A signature over that record would have the same hole.
+1. **Evidence was not tied to the code.** When this CIP was written, a function could be
+   rewritten and still load with its stored L1 evidence. A signature over that record would
+   have had the same hole. Phase 1 has fixed this.
 2. **The effect class is too coarse.** `external` covers an LLM call and any other network
    call alike.
 3. **Organisations cannot admit their own functions.** Only `vongole.*` modules pass the
@@ -77,9 +76,8 @@ would need separate processes and real isolation, which would be a different CIP
 ### Digest
 
 The digest covers the source of the module that defines the function, and every
-`vongole.functions.*` module it imports, directly or indirectly. The first step is the
-backlog task `2026-12-28_bind-evidence-to-implementation`, which also fixes the evidence
-gap above.
+`vongole.functions.*` module it imports, directly or indirectly. This is in place, in
+`vongole/evidence/digest.py`, and stored evidence already uses it.
 
 Imports of registry code (`vongole.registry`, `vongole.candidates`, `vongole.seeds`,
 `vongole.evidence`) are not followed. Nine grain components reach those modules, and
@@ -96,14 +94,31 @@ A claim has a name, a basis, a short note and a date. The initial names are:
 
 | Claim | Meaning | Support available |
 |---|---|---|
-| `no-generative-ai` | Neither the function nor anything it calls uses a generative model, hosted or local | Review, helped by an import check |
+| `no-generative-ai` | Neither the function nor anything it calls has a model, hosted or local, generate text or other content (see below) | Review, helped by an import check |
 | `local-only` | Inputs and outputs do not leave the machine | Review; tests with network access blocked |
 | `deterministic` | Same inputs, seed and recorded environment give the same output | Repeated runs, which can disprove it but not prove it |
+
+**What counts as generative AI.** A function uses generative AI if it, or anything it calls,
+has a model generate text or other content, even if that content is only used internally.
+The test is how the function works, not what it is for:
+
+| Function | How it works | Generative? |
+|---|---|---|
+| `llm_embed`, `llm_embed_extraction_phrases` | Text in, numbers out | No |
+| A trained classifier that outputs scores | Fixed labels, no generated content | No |
+| `llm_classify` | Asks a chat model to reply with a category, and returns the reply | Yes |
+
+So embeddings and score-based classifiers built on language models can carry the claim. It
+does not say that a function makes no automated judgement: a classifier that grades essays
+generates nothing, but does stand in for a person's judgement. An organisation that objects
+to that needs a claim of its own. Nor does it say that data stays on the machine. Hosted
+embeddings can be `no-generative-ai` but not `local-only`.
 
 The basis is one of:
 
 - `declared`: the author says so.
-- `reviewed`: a named person read the code and agrees.
+- `reviewed`: a named person read the code and agrees. The claim records both the author
+  and the reviewer, who may be the same person.
 - `tested`: a named check ran and found no contradiction.
 - `enforced`: the runtime prevents the opposite. Nothing here provides this yet; the name
   is reserved for sandboxed execution.
@@ -116,11 +131,17 @@ under a name they control, such as `example.org/approved-for-exams`.
 
 Claims do not change the meaning of the effect class or the evidence levels.
 
+A claim that relies on evidence must say no more than the evidence does. The L2 gate
+`mppca-core-properties` checks the MPPCA core that `subject_grain_seed_fit`,
+`subject_grain_propose_split` and `subject_grain_fit` call. It does not check those three
+components themselves, so a claim resting on it can cover only the core.
+
 **Import check.** A component whose digest modules import a known LLM client, such as
 `openai`, is flagged if it claims `no-generative-ai`. This is a prompt for the reviewer,
-not a verdict: `vongole.functions.phrases` imports `vongole.functions.llm`, so every
-component in that module is flagged whether or not it calls a model. A `reviewed` claim can
-override the flag if its note explains why.
+not a verdict, because an import does not show which calls are made. `llm_embed` uses the
+same client as `llm_complete` but generates nothing, and every component in
+`vongole.functions.phrases` is flagged because that module imports `vongole.functions.llm`.
+A `reviewed` claim can override the flag if its note explains why.
 
 ### Signatures
 
@@ -166,6 +187,14 @@ require:
   `restricted`.
 - With no policy, nothing changes.
 
+Two further settings are optional for each required claim:
+
+- `independent_review: true` accepts a `reviewed` claim only if the author and reviewer are
+  different people. The default is false, since small teams may have nobody else.
+- `max_age_days` refuses claims older than this. By default a claim lasts until the code it
+  covers changes. An age limit is useful where behaviour can change without the code
+  changing, as with a hosted model.
+
 An error should say what to do, for example: "`llm_summarise` does not meet policy
 `no-generative-ai-assessment`: no `no-generative-ai` claim".
 
@@ -203,6 +232,11 @@ shadowing checks. The import allowlist is extended only for the packages listed,
 where a trusted signature matches the installed code. The digest follows imports within that
 package. A function without a matching signature is still only a candidate.
 
+These functions run under a new profile, `organisation`, which allows everything
+`restricted` does plus the packages in `admit_from`. Like `development`, only the operator
+can select it. A policy with `admit_from` under any other profile is refused when it loads.
+`restricted` keeps its present meaning (REQ-0002): vongole and lynguine names only.
+
 ### Run record
 
 After a run under a policy, vongole can produce a record of the policy name and digest, each
@@ -220,8 +254,10 @@ never confuses it with a claim about inspected code. A remote function can never
 
 ## Implementation Plan
 
-1. **Digest**: backlog task `2026-12-28_bind-evidence-to-implementation`. It completes
-   CIP-0004's stored evidence and is useful without the rest of this CIP.
+1. **Digest** (done, GitHub PR 55): backlog task `2026-12-28_bind-evidence-to-implementation`.
+   It completes CIP-0004's stored evidence and is useful without the rest of this CIP. The
+   related task `2026-12-28_l2-recorded-without-running-checks` (GitHub PR 56) makes L2
+   evidence depend on its checks passing.
 2. **Claims**: claim type, initial names, manifest format, spec digest and import check. Add
    claims for the seed components.
 3. **Policy**: policy file, `check_components`, `report` and `enforce`, and a command that
@@ -229,7 +265,7 @@ never confuses it with a claim about inspected code. A remote function can never
 4. **Signatures**: sign and verify manifests, with trusted signers for each claim.
 5. **Enforcement**: resolution hook and pipeline listing, through a lynguine CIP; operator
    flag in referia.
-6. **Organisation packages**: `admit_from`.
+6. **Organisation packages**: `admit_from` and the `organisation` profile.
 7. **Run record**.
 
 Until phase 4 is done, a policy that names signers must refuse to load. Otherwise it would
@@ -238,7 +274,7 @@ appear to check signatures when it does not.
 ## Backward Compatibility
 
 Nothing changes unless a policy is selected. Phase 1 is the exception: stored evidence will
-be refused when the code has changed, and `seeds.json` must be regenerated once.
+be refused when the code has changed, and must then be regenerated.
 
 ## Testing Strategy
 
@@ -248,20 +284,25 @@ be refused when the code has changed, and `seeds.json` must be regenerated once.
 - A signature made under another namespace is refused.
 - A page cannot select or relax a policy.
 - A policy never makes a candidate resolvable under `restricted`.
+- An organisation's own functions resolve under `organisation` and not under `restricted`.
+- `independent_review` refuses a claim whose author is its reviewer, and `max_age_days`
+  refuses one that is too old.
 - A `deterministic` claim with basis `tested` is backed by repeated runs in separate
   processes.
 - With no policy, the existing test suite passes unchanged.
 
-## Open Questions
+## Decisions
 
-1. **Who reviews?** Can the author of a function also be its reviewer, or must a policy be
-   able to require someone different?
-2. **Expiry.** Should claims expire, or last until the code changes?
-3. **Local models.** Should embeddings and classifiers built on language models count as
-   generative AI? The table above says only "generative model", and organisations will
-   differ. A second claim, such as `no-language-model`, may be clearer.
-4. **Restricted profile.** Should `admit_from` work under `restricted`, or need a profile of
-   its own? REQ-0002 currently limits `restricted` to vongole and lynguine names.
+The questions first raised here were settled on 2026-12-28. The reasons are in the sections
+above.
+
+1. **Who reviews?** An author may review their own function. Both names are recorded, and a
+   policy can require two different people.
+2. **Expiry.** Claims last until the code changes, unless a policy sets a maximum age.
+3. **Embeddings and classifiers.** They are not generative AI unless a model generates
+   content along the way.
+4. **Organisation functions.** They run under their own `organisation` profile, so
+   `restricted` is unchanged.
 
 ## Related Requirements
 
@@ -271,17 +312,20 @@ be refused when the code has changed, and `seeds.json` must be regenerated once.
 
 ## Implementation Status
 
-- [ ] Digest
+- [x] Digest
 - [ ] Claims and manifest
 - [ ] Policy and check
 - [ ] Signatures
 - [ ] Enforcement in lynguine and referia
-- [ ] Organisation packages
+- [ ] Organisation packages and profile
 - [ ] Run record
 
 ## References
 
-- `vongole/evidence/__init__.py`: `attach_stored_l1`, `implementation_identity`
+- `vongole/evidence/__init__.py`: `attach_stored_l1`
+- `vongole/evidence/digest.py`: `implementation_digest`
+- `vongole/evidence/mppca_core.py`: the checks behind the L2 gate
+- `vongole/functions/llm.py`: `llm_embed`, `llm_classify`
 - `vongole/registry.py`: `Spec`, `_IMPORT_ALLOWLIST_PREFIXES`
 - CIP-0004 (stored evidence), CIP-000A (candidates and operator-only settings)
 - [lynguine CIP-0007 verification note](https://github.com/lawrennd/lynguine/blob/main/cip/cip0007/verification.md):
