@@ -8,6 +8,7 @@ branch: "cip000F-signed-claims"
 compressed: false
 related_requirements: ["0006", "0001", "0002"]
 related_cips: ["0004", "000A"]
+github_prs: [55, 56, 57]
 tags:
 - cip
 - registry
