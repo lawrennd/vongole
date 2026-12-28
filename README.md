@@ -125,6 +125,38 @@ vongole claims check-determinism
   an optional package that the code imports is not recorded unless `--allow-missing` names
   it.
 
+### Policies
+
+A policy is a TOML file that says which claims a set of components needs, and on what
+basis:
+
+```toml
+name = "no-generative-ai-assessment"
+version = "1"
+mode = "enforce"            # or "report"
+
+[require.no-generative-ai]
+basis = ["declared", "reviewed"]
+
+[require.local-only]
+basis = ["declared", "reviewed", "tested"]
+```
+
+```bash
+vongole policy check --policy policy.toml add word_count
+vongole policy check --policy policy.toml --all
+```
+
+- **No pipeline is stopped yet.** The command checks the names you give it. In `enforce`
+  mode it exits with status 1 if any fail, so a script can act on that. From Python,
+  `require_components` in `vongole.claims.policy_check` raises an error.
+- Anything unknown fails: a missing or stale claim, a candidate, a function that belongs to
+  lynguine, or a name that vongole does not have.
+- Three settings are optional for each claim. `independent_review = true` needs a review by
+  someone other than the author. `max_age_days = 365` limits a claim's age.
+  `match_packages = true` needs the package versions recorded with the claim.
+- Claims are not signed yet, so a policy that names signers is refused.
+
 ## Governance
 
 | Layer | Artifacts |

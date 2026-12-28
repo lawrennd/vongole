@@ -1,8 +1,9 @@
-"""CLI entry point for vongole: ``candidates`` (CIP-000A), ``claims`` (CIP-000F)."""
+"""CLI entry point: ``candidates`` (CIP-000A), ``claims`` and ``policy`` (CIP-000F)."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Any, Sequence
@@ -41,6 +42,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Directory or .py file under --root to load candidates from (repeatable; defaults to '_compute' if present).",
     )
     _add_claims_parser(sub)
+    _add_policy_parser(sub)
     return parser
 
 
@@ -94,6 +96,39 @@ def _add_claims_parser(sub: Any) -> None:
         command.add_argument(
             "--manifest", type=Path, help="Manifest file (default: vongole's own)."
         )
+
+
+def _add_policy_parser(sub: Any) -> None:
+    policy = sub.add_parser(
+        "policy", help="Check components against an operator's policy (CIP-000F)."
+    )
+    policy_sub = policy.add_subparsers(dest="policy_command", required=True)
+    check = policy_sub.add_parser(
+        "check",
+        help="Say which components meet a policy, and why the others do not.",
+        description=(
+            "Say which components meet a policy, and why the others do not. This does "
+            "not stop a pipeline from running."
+        ),
+        epilog=(
+            "Exit status: 0 if all pass, or in report mode; 1 if any fail in enforce "
+            "mode; 2 if the check could not be made."
+        ),
+    )
+    check.add_argument("names", nargs="*", metavar="NAME")
+    check.add_argument("--policy", type=Path, required=True, help="Policy file (TOML).")
+    check.add_argument(
+        "--all", action="store_true", help="Check every admitted component."
+    )
+    check.add_argument(
+        "--manifest",
+        action="append",
+        dest="manifests",
+        metavar="FILE",
+        help="Manifest file (repeatable). The default is vongole's own. If you name "
+        "any, add '--manifest vongole' to use vongole's own as well.",
+    )
+    check.add_argument("--json", action="store_true", help="Print JSON.")
 
 
 def _claims_report(manifest: Any) -> None:
@@ -166,6 +201,70 @@ def _run_claims(args: argparse.Namespace) -> int:
     return int(any(result.outcome in {"differed", "failed"} for result in results))
 
 
+def _run_policy_check(args: argparse.Namespace) -> int:
+    from vongole.claims import ClaimError, load_manifest
+    from vongole.claims.policy import load_policy
+    from vongole.claims.policy_check import check_components
+    from vongole.registry import get_registry
+    from vongole.seeds import load_seeds
+
+    if args.all and args.names:
+        raise ClaimError("give component names or --all, not both")
+    policy = load_policy(args.policy)
+    sources = args.manifests or ["vongole"]
+    manifests = [
+        load_manifest(None if source == "vongole" else Path(source))
+        for source in sources
+    ]
+    load_seeds()
+    names = sorted(get_registry()) if args.all else args.names
+    results = check_components(names, policy, manifests)
+    failed = sum(not result.passed for result in results)
+
+    if args.json:
+        output = {
+            "policy": {
+                "name": policy.name,
+                "version": policy.version,
+                "mode": policy.mode,
+                "sha256": policy.digest(),
+            },
+            "manifests": sources,
+            "claims_signed": False,
+            "passed": failed == 0,
+            "components": [
+                {
+                    "name": result.component,
+                    "passed": result.passed,
+                    "claims": [claim.to_dict() for claim in result.relied_on],
+                    "failures": [
+                        {"kind": f.kind, "claim": f.claim, "message": f.message}
+                        for f in result.failures
+                    ],
+                }
+                for result in results
+            ],
+        }
+        print(json.dumps(output, indent=2, ensure_ascii=False))
+    else:
+        for result in results:
+            if result.passed:
+                relied_on = ", ".join(
+                    f"{claim.name} {claim.basis} by {claim.author}"
+                    for claim in result.relied_on
+                )
+                print(f"{result.component}: passes ({relied_on})")
+            else:
+                reasons = "; ".join(failure.message for failure in result.failures)
+                print(f"{result.component}: FAILS - {reasons}")
+        print(
+            f"{len(results) - failed} pass, {failed} fail: policy {policy.name!r} "
+            f"version {policy.version!r}, {policy.mode} mode"
+        )
+        print("The claims are not signed, so nothing confirms who made them.")
+    return int(failed > 0 and policy.mode == "enforce")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(list(argv) if argv is not None else None)
@@ -188,6 +287,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         except (AdmissionError, ClaimError) as exc:
             print(f"vongole claims: {exc}", file=sys.stderr)
             return 1
+
+    if args.command == "policy":
+        from vongole.claims import ClaimError
+
+        try:
+            return _run_policy_check(args)
+        except (AdmissionError, ClaimError) as exc:
+            print(f"vongole policy: {exc}", file=sys.stderr)
+            return 2
 
     parser.print_help()
     return 1

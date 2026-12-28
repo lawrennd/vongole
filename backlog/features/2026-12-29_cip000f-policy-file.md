@@ -1,7 +1,7 @@
 ---
 id: "2026-12-29_cip000f-policy-file"
 title: "CIP-000F: Policy file"
-status: "Proposed"
+status: "Completed"
 priority: "High"
 created: "2026-12-29"
 last_updated: "2026-12-29"
@@ -28,20 +28,20 @@ loading, because a setting that is silently ignored would weaken the policy.
 
 ## Acceptance Criteria
 
-- [ ] A policy has a name, a version, a mode (`report` or `enforce`) and at least one
+- [x] A policy has a name, a version, a mode (`report` or `enforce`) and at least one
       required claim
-- [ ] Each required claim lists the bases it accepts. An empty list, an unknown basis and
+- [x] Each required claim lists the bases it accepts. An empty list, an unknown basis and
       `enforced` are refused
-- [ ] Claim names follow the same rules as in the manifest, so `example.org/...` works and a
+- [x] Claim names follow the same rules as in the manifest, so `example.org/...` works and a
       misspelt `no-genertive-ai` is refused
-- [ ] `independent_review` (default false) and `max_age_days` (a positive whole number) can
+- [x] `independent_review` (default false) and `max_age_days` (a positive whole number) can
       be set for each claim
-- [ ] `match_packages` (default false) can be set for each claim, and requires the recorded
-      package versions to equal those installed
-- [ ] Unknown settings and repeated keys are refused, and the message names them
-- [ ] A policy that names `signers` or `allowed_signers` is refused, with a message that
+- [x] `match_packages` (default false) can be set for each claim, and requires the recorded
+      package versions to equal those installed, apart from vongole's own version
+- [x] Unknown settings and repeated keys are refused, and the message names them
+- [x] A policy that names `signers` or `allowed_signers` is refused, with a message that
       signatures are not checked yet. So is one with `admit_from`
-- [ ] The policy has a digest, for the later run record
+- [x] The policy has a digest, for the later run record
 
 ## Implementation Notes
 
@@ -62,3 +62,13 @@ loading, because a setting that is silently ignored would weaken the policy.
 ### 2026-12-29
 
 Task created.
+
+### 2026-12-29 (implementation)
+
+Implemented in `vongole/claims/policy.py`.
+
+- `match_packages` ignores vongole's own version. The digest covers vongole's code, and
+  otherwise every release would fail claims about code that had not changed.
+- `independent_review` is refused where it would do nothing: if the policy does not accept
+  `reviewed`, or if it also accepts `declared`.
+- The digest covers the settings, not the file's layout or comments.

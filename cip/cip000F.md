@@ -279,8 +279,9 @@ never confuses it with a claim about inspected code. A remote function can never
    evidence depend on its checks passing.
 2. **Claims** (done): claim type, initial names, manifest format, spec digest and import check. Add
    claims for the seed components.
-3. **Policy**: policy file, `check_components`, `report` and `enforce`, and a command that
-   prints the result.
+3. **Policy** (done): policy file, `check_components`, `report` and `enforce`, and a command
+   that prints the result. It checks the names it is given. Nothing stops a pipeline until
+   phase 5.
 4. **Signatures**: sign and verify manifests, with trusted signers for each claim.
 5. **Enforcement**: resolution hook and pipeline listing, through a lynguine CIP; operator
    flag in referia.
@@ -336,7 +337,7 @@ settled on 2026-12-29.
 
 - [x] Digest
 - [x] Claims and manifest
-- [ ] Policy and check
+- [x] Policy and check
 - [ ] Signatures
 - [ ] Enforcement in lynguine and referia
 - [ ] Organisation packages and profile

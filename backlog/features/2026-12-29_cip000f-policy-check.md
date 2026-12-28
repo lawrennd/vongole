@@ -1,7 +1,7 @@
 ---
 id: "2026-12-29_cip000f-policy-check"
 title: "CIP-000F: Check components against a policy"
-status: "Proposed"
+status: "Completed"
 priority: "High"
 created: "2026-12-29"
 last_updated: "2026-12-29"
@@ -28,23 +28,24 @@ not. Anything not known to conform fails.
 
 ## Acceptance Criteria
 
-- [ ] Every name given gets a result, in order, including names that are not admitted
-- [ ] A component passes only if every required claim is met by at least one current claim
+- [x] Every name given gets a result, in order, including names that are not admitted
+- [x] A component passes only if every required claim is met by at least one current claim
       that satisfies all of that requirement's settings
-- [ ] These failures have different messages, and each says what to do: no claim, stale
+- [x] These failures have different messages, and each says what to do: no claim, stale
       claim, claim refused by the import check, basis not accepted, author is the reviewer,
       too old, packages differ, a candidate, and a name vongole does not know
-- [ ] With `independent_review`, only a `reviewed` claim can pass, and its author and
-      reviewer must differ after ignoring case and surrounding spaces
-- [ ] A claim dated in the future fails `max_age_days`
-- [ ] A candidate never passes, whatever it is called
-- [ ] An empty list of names is an error, not a pass
-- [ ] Results name the claims relied on and say that they are unsigned
-- [ ] In `enforce` mode, `require_components(names, policy)` raises one error that lists
+- [x] With `independent_review`, a `reviewed` claim passes only if its author and reviewer
+      differ, ignoring case and spacing. A `tested` claim still passes if the policy
+      accepts that basis
+- [x] A claim dated in the future fails `max_age_days`
+- [x] A candidate never passes, whatever it is called
+- [x] An empty list of names is an error, not a pass
+- [x] Results name the claims relied on and say that they are unsigned
+- [x] In `enforce` mode, `require_components(names, policy)` raises one error that lists
       every failure. In `report` mode it returns the same results without raising
-- [ ] Claims can come from more than one manifest, so an organisation can keep its own
+- [x] Claims can come from more than one manifest, so an organisation can keep its own
       claims about vongole functions. A claim in one never hides a failure to read another
-- [ ] With no policy, the existing test suite passes unchanged
+- [x] With no policy, the existing test suite passes unchanged
 
 ## Implementation Notes
 
@@ -65,3 +66,13 @@ not. Anything not known to conform fails.
 ### 2026-12-29
 
 Task created.
+
+### 2026-12-29 (implementation)
+
+Implemented in `vongole/claims/policy_check.py`.
+
+- The criterion for `independent_review` first said that only a `reviewed` claim could pass.
+  It now follows the CIP, where the setting applies to reviews and a test still counts if
+  the policy accepts one.
+- Candidates are checked first, so an admitted component of the same name cannot hide one.
+- Components must already be loaded. One that is not fails as unknown.

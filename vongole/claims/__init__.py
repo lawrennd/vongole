@@ -51,6 +51,16 @@ class ClaimError(ValueError):
     """Raised when a claim or manifest is not acceptable."""
 
 
+def check_claim_name(name: str) -> None:
+    """Refuse a name that is neither an initial claim nor under a domain."""
+    if name not in INITIAL_CLAIMS and not _ORGANISATION_CLAIM.fullmatch(name):
+        raise ClaimError(
+            f"unknown claim {name!r}; expected one of "
+            f"{sorted(INITIAL_CLAIMS)}, or a name under a domain such as "
+            "'example.org/approved-for-exams'"
+        )
+
+
 @dataclass(frozen=True)
 class Claim:
     """One statement about one component.
@@ -74,14 +84,7 @@ class Claim:
         for name in ("name", "basis", "author", "date", "note"):
             if not isinstance(getattr(self, name), str):
                 raise ClaimError(f"{name} must be a string")
-        if self.name not in INITIAL_CLAIMS and not _ORGANISATION_CLAIM.fullmatch(
-            self.name
-        ):
-            raise ClaimError(
-                f"unknown claim {self.name!r}; expected one of "
-                f"{sorted(INITIAL_CLAIMS)}, or a name under a domain such as "
-                "'example.org/approved-for-exams'"
-            )
+        check_claim_name(self.name)
         if self.basis == "enforced":
             raise ClaimError("basis 'enforced' is reserved and not available yet")
         if self.basis not in BASES:
