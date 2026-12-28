@@ -15,9 +15,11 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
+from vongole.evidence.digest import implementation_digest
 from vongole.registry import AdmissionError, Evidence, Spec
 
-EVIDENCE_FORMAT_VERSION = 1
+# 2: each component records ``implementation_sha256``.
+EVIDENCE_FORMAT_VERSION = 2
 
 # CIP-0005: L2 core-properties gate on Layer-2 admits that call mppca_fit /
 # propose_split (confirm/undo are catalogue packing only — no core call).
@@ -102,7 +104,7 @@ def load_evidence_artefact(path: Path | None = None) -> dict[str, Any]:
     if int(data.get("format_version", 0)) != EVIDENCE_FORMAT_VERSION:
         raise AdmissionError(
             f"Unsupported evidence format_version={data.get('format_version')!r}; "
-            f"expected {EVIDENCE_FORMAT_VERSION}"
+            f"expected {EVIDENCE_FORMAT_VERSION}; re-run with VONGOLE_REVERIFY_L1=1"
         )
     return data
 
@@ -142,6 +144,7 @@ def component_evidence_record(
         "name": name,
         "module": ident["module"],
         "qualname": ident["qualname"],
+        "implementation_sha256": implementation_digest(implementation),
         "spec_version": spec.version,
         "examples_sha256": examples_digest(examples),
         "example_count": len(examples),
@@ -220,6 +223,18 @@ def attach_stored_l1(
             f"Stored evidence for {name!r} does not match implementation "
             f"{ident['module']}.{ident['qualname']} "
             f"(stored {stored.get('module')}.{stored.get('qualname')}); "
+            "re-run with VONGOLE_REVERIFY_L1=1"
+        )
+    try:
+        live_digest = implementation_digest(implementation)
+    except AdmissionError as exc:
+        raise AdmissionError(
+            f"Stored evidence for {name!r} cannot be checked: {exc}"
+        ) from exc
+    if stored.get("implementation_sha256") != live_digest:
+        raise AdmissionError(
+            f"Stored evidence for {name!r} does not match the current code of "
+            f"{ident['module']} or a vongole.functions module it imports; "
             "re-run with VONGOLE_REVERIFY_L1=1"
         )
     if stored.get("spec_version") != spec.version:
