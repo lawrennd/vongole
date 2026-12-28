@@ -29,7 +29,14 @@ from typing import Any
 
 import numpy as np
 
-from vongole.claims import DETERMINISTIC, Claim, ClaimError, make_claim
+from vongole.claims import (
+    DETERMINISTIC,
+    Claim,
+    ClaimError,
+    make_claim,
+    missing_packages,
+    package_versions,
+)
 from vongole.registry import get_registry
 from vongole.seeds import load_seeds, seed_examples
 
@@ -259,19 +266,44 @@ def check_seeds(
     ]
 
 
-def claim_from_result(result: Result, *, author: str) -> Claim:
-    """Turn a pass into a ``tested`` claim. Any other outcome is refused."""
+def missing_for(component: str) -> set[str]:
+    """Packages that the component's code imports and that are not installed.
+
+    Without them a component may run simpler fallback code, or never reach the code
+    that needs them, so a pass says less than it seems to.
+    """
+    module = get_registry()[component].primary().callable.__module__
+    return missing_packages(package_versions(module))
+
+
+def claim_from_result(
+    result: Result, *, author: str, allow_missing: Set[str] = frozenset()
+) -> Claim:
+    """Turn a pass into a ``tested`` claim. Any other outcome is refused.
+
+    So is a pass without a package that the code imports, unless it is named in
+    ``allow_missing``. The note then says which packages were missing.
+    """
     if result.outcome != "passed":
         raise ClaimError(
             f"{result.component!r} has no determinism result to record: "
             f"{result.outcome} ({result.detail})"
         )
+    missing = missing_for(result.component)
+    if refused := sorted(missing - allow_missing):
+        raise ClaimError(
+            f"{result.component!r} was tested without {', '.join(refused)}, which its "
+            "code imports. Install it, or allow it if the component does not use it"
+        )
+    note = "No difference was found between runs. This does not prove determinism."
+    if missing:
+        note += f" Tested without {', '.join(sorted(missing))}."
     return make_claim(
         result.component,
         DETERMINISTIC,
         basis="tested",
         author=author,
-        note="No difference was found between runs. This does not prove determinism.",
+        note=note,
         check={
             "id": CHECK_ID,
             "version": CHECK_VERSION,

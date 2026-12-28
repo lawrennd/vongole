@@ -201,6 +201,22 @@ def test_spec_digest_covers_what_is_declared():
 # --- Manifest ---
 
 
+def test_components_that_generate_text_do_not_claim_otherwise():
+    generative = {
+        "llm_chat",
+        "llm_classify",
+        "llm_classify_grounds",
+        "llm_complete",
+        "llm_extract",
+        "llm_extract_phrases",
+        "llm_summarise",
+    }
+    manifest = load_manifest()
+    assert manifest
+    for name in generative:
+        assert NO_AI not in {claim.name for claim in manifest.get(name, ())}
+
+
 def test_packaged_manifest_is_valid_and_has_no_refused_claims():
     assert not [
         status
@@ -386,6 +402,19 @@ def test_reaffirm_reruns_the_check_behind_a_tested_claim(
         with pytest.raises(ClaimError, match="differed"):
             reaffirm(manifest, ["add"], author="B")
     assert calls == [["add"]]
+
+
+def test_reaffirm_refuses_a_newly_missing_package(edit_source, monkeypatch):
+    manifest = with_claim({}, "add", _tested())
+    edit_source("functions/numeric.py")
+    monkeypatch.setattr(determinism, "missing_for", lambda name: {"numpy"})
+    monkeypatch.setattr(
+        determinism,
+        "check_seeds",
+        lambda names: [determinism.Result(n, "passed", runs=3) for n in names],
+    )
+    with pytest.raises(ClaimError, match="tested without numpy"):
+        reaffirm(manifest, ["add"], author="B")
 
 
 def test_reaffirm_refuses_a_check_it_cannot_rerun(edit_source):

@@ -42,6 +42,7 @@ _ORGANISATION_CLAIM = re.compile(
     r"[a-z0-9-]+(\.[a-z0-9-]+)+/[a-z0-9]([a-z0-9._-]*[a-z0-9])?"
 )
 _SHA256 = re.compile(r"[0-9a-f]{64}")
+_NOT_INSTALLED = "not installed"
 
 Manifest = Mapping[str, tuple["Claim", ...]]
 
@@ -294,11 +295,16 @@ def package_versions(module: str) -> dict[str, str]:
     for top in sorted(tops | {"vongole"}):
         distributions = _distributions().get(top)
         if not distributions:
-            versions[top] = "not installed"
+            versions[top] = _NOT_INSTALLED
             continue
         for name in sorted(set(distributions)):
             versions[name] = importlib.metadata.version(name)
     return versions
+
+
+def missing_packages(versions: Mapping[str, str]) -> set[str]:
+    """Packages that :func:`package_versions` did not find."""
+    return {name for name, version in versions.items() if version == _NOT_INSTALLED}
 
 
 # --- Making and checking claims ---------------------------------------------
@@ -464,7 +470,8 @@ def _retest(
     """Rerun the determinism check, once for all components that need it."""
     from vongole.claims import determinism
 
-    names: list[str] = []
+    # A package may be missing now only if it was missing for the old claim too.
+    allowed: dict[str, set[str]] = {}
     for component, stale in stale_claims.items():
         for claim in stale:
             if claim.basis != "tested":
@@ -475,12 +482,14 @@ def _retest(
                     f"{component!r}: cannot rerun the check behind {claim.name!r}; "
                     "record a new claim instead"
                 )
-            names.append(component)
-    if not names:
+            allowed[component] = missing_packages(claim.packages)
+    if not allowed:
         return {}
     return {
-        result.component: determinism.claim_from_result(result, author=author)
-        for result in determinism.check_seeds(names)
+        result.component: determinism.claim_from_result(
+            result, author=author, allow_missing=allowed[result.component]
+        )
+        for result in determinism.check_seeds(allowed)
     }
 
 

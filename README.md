@@ -106,7 +106,8 @@ This also runs the MPPCA core property checks in `vongole/evidence/mppca_core.py
 
 A claim says that a component has a property, such as `no-generative-ai`, `local-only` or
 `deterministic`. It records who says so and whether it was declared, reviewed or tested.
-Claims do not affect loading or running a component, and none has been recorded yet.
+Claims do not affect loading or running a component. The manifest is
+`vongole/claims/manifest.json`. A component with no claim is unknown, not unsuitable.
 
 ```bash
 vongole claims report
@@ -120,7 +121,9 @@ vongole claims check-determinism
   client. The check cannot see models called over plain HTTP, imports built at run time,
   functions passed in by the caller, or code in other packages, including lynguine.
 - `check-determinism` runs each component's examples in three processes. A pass means that
-  no difference was found, not that the component is proved deterministic.
+  no difference was found, not that the component is proved deterministic. A pass without
+  an optional package that the code imports is not recorded unless `--allow-missing` names
+  it.
 
 ## Governance
 

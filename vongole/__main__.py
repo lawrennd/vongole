@@ -81,6 +81,14 @@ def _add_claims_parser(sub: Any) -> None:
         metavar="PERSON",
         help="Record a tested claim, made by PERSON, for each component that passes.",
     )
+    check.add_argument(
+        "--allow-missing",
+        action="append",
+        default=[],
+        metavar="PACKAGE",
+        help="Record a pass even though PACKAGE, which the code imports, is not "
+        "installed (repeatable). Only for components that do not use it.",
+    )
 
     for command in (report, renew, check):
         command.add_argument(
@@ -135,11 +143,23 @@ def _run_claims(args: argparse.Namespace) -> int:
     results = determinism.check_seeds(args.names, runs=args.runs)
     for result in results:
         detail = f" ({result.detail})" if result.detail else ""
+        if result.outcome == "passed" and (
+            missing := determinism.missing_for(result.component)
+        ):
+            detail = f" (without {', '.join(sorted(missing))})"
         print(f"{result.component}: {result.outcome}{detail}")
     if args.record_by:
-        passed = [result for result in results if result.outcome == "passed"]
+        allowed = set(args.allow_missing)
+        passed = [
+            result
+            for result in results
+            if result.outcome == "passed"
+            and determinism.missing_for(result.component) <= allowed
+        ]
         for result in passed:
-            claim = determinism.claim_from_result(result, author=args.record_by)
+            claim = determinism.claim_from_result(
+                result, author=args.record_by, allow_missing=allowed
+            )
             manifest = claims.with_claim(manifest, result.component, claim)
         claims.write_manifest(manifest, args.manifest)
         print(f"Recorded {len(passed)} claims")

@@ -75,6 +75,15 @@ def test_only_a_pass_can_be_recorded(outcome):
         determinism.claim_from_result(Result("add", outcome, "why"), author="A")
 
 
+def test_a_pass_without_an_imported_package_is_refused(monkeypatch):
+    result = Result("sentence_split", "passed", runs=3, examples=1)
+    monkeypatch.setattr(determinism, "missing_for", lambda name: {"spacy"})
+    with pytest.raises(ClaimError, match="tested without spacy"):
+        determinism.claim_from_result(result, author="A")
+    claim = determinism.claim_from_result(result, author="A", allow_missing={"spacy"})
+    assert claim.note.endswith("Tested without spacy.")
+
+
 def test_components_with_stand_ins_or_outside_inputs_are_skipped():
     assert determinism.skip_reason("llm_complete") == "calls an outside service"
     assert "files" in (determinism.skip_reason("segment_dialogue_units") or "")

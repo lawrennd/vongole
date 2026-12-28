@@ -272,7 +272,7 @@ never confuses it with a claim about inspected code. A remote function can never
    It completes CIP-0004's stored evidence and is useful without the rest of this CIP. The
    related task `2026-12-28_l2-recorded-without-running-checks` (GitHub PR 56) makes L2
    evidence depend on its checks passing.
-2. **Claims**: claim type, initial names, manifest format, spec digest and import check. Add
+2. **Claims** (done): claim type, initial names, manifest format, spec digest and import check. Add
    claims for the seed components.
 3. **Policy**: policy file, `check_components`, `report` and `enforce`, and a command that
    prints the result.
@@ -327,7 +327,7 @@ above.
 ## Implementation Status
 
 - [x] Digest
-- [ ] Claims and manifest
+- [x] Claims and manifest
 - [ ] Policy and check
 - [ ] Signatures
 - [ ] Enforcement in lynguine and referia

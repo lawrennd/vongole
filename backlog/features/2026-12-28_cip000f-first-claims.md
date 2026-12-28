@@ -1,7 +1,7 @@
 ---
 id: "2026-12-28_cip000f-first-claims"
 title: "CIP-000F: First claims for the seed components"
-status: "Proposed"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-28"
 last_updated: "2026-12-28"
@@ -33,18 +33,18 @@ have agreed to it.
 
 ## Acceptance Criteria
 
-- [ ] Every component has been considered for all three claims. Where one is not made, the
+- [x] Every component has been considered for all three claims. Where one is not made, the
       draft says why
-- [ ] The seven components that generate text do not claim `no-generative-ai`
-- [ ] `llm_embed` and `llm_embed_extraction_phrases` claim neither `local-only` nor
+- [x] The seven components that generate text do not claim `no-generative-ai`
+- [x] `llm_embed` and `llm_embed_extraction_phrases` claim neither `local-only` nor
       `deterministic`. Where the text goes depends on `OPENAI_BASE_URL`
-- [ ] Components that call lynguine say in their notes that the digest does not cover that
+- [x] Components that call lynguine say in their notes that the digest does not cover that
       code
-- [ ] The four flagged components that generate nothing claim `no-generative-ai` only if a
+- [x] The four flagged components that generate nothing claim `no-generative-ai` only if a
       person has reviewed them
-- [ ] `tested` claims come from the determinism check, not from hand editing
-- [ ] Neil has approved the list before it is committed
-- [ ] The README explains how to read and renew claims
+- [x] `tested` claims come from the determinism check, not from hand editing
+- [x] Neil has approved the list before it is committed
+- [x] The README explains how to read and renew claims
 
 ## Implementation Notes
 
@@ -66,3 +66,23 @@ have agreed to it.
 ### 2026-12-28
 
 Task created.
+
+### 2026-12-28 (claims recorded)
+
+Neil approved the list, and the manifest matches it: 146 claims on 52 components.
+
+| Claim | Basis | Components |
+|---|---|---|
+| `no-generative-ai` | declared | 48 |
+| `no-generative-ai` | reviewed | 4 |
+| `local-only` | declared | 50 |
+| `deterministic` | tested | 44 |
+
+- The seven components that generate text have no claims.
+- `sentence_split`, `named_entities` and `text_summarizer` have no `deterministic` claim.
+  They passed, but without spaCy, so only their fallback code ran. They need testing with
+  spaCy and its English model.
+- `run_document_distance_analysis` was tested with POT installed.
+- The check now names imported packages that are missing. It does not record such a pass
+  unless `--allow-missing` names the package. `merge_phrase_lists` was recorded this way,
+  because it does not use `openai` or `dotenv`.
