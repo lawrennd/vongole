@@ -1,7 +1,7 @@
 ---
 id: "2026-12-28_bind-evidence-to-implementation"
 title: "Stored evidence still attaches after a function's code changes"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-28"
 last_updated: "2026-12-28"
@@ -49,7 +49,7 @@ It was not implemented.
       through another helper
 - [x] Changing an unrelated module, or registry code, does not invalidate the evidence
 - [x] A record with no digest is refused, not accepted silently
-- [ ] The digest is the same on macOS and Linux, on supported Python versions, and in an
+- [x] The digest is the same on macOS and Linux, on supported Python versions, and in an
       editable install and a built wheel
 - [x] Computing digests does not import optional packages or run any component
 - [x] `seeds.json` is regenerated, and the full test suite passes
@@ -98,3 +98,8 @@ Record format is now 2, and `seeds.json` is regenerated.
 - All 59 digests match in an editable install and in a built wheel, on Python 3.12 and
   3.13, on macOS. Linux is left to CI, so that criterion is still open.
 - The date churn in `seeds.json` is not addressed here.
+
+### 2026-12-28 (CI)
+
+PR 55 passes on Ubuntu with Python 3.12 and 3.13, including the test that compares every
+stored digest with the code. All criteria are met.
