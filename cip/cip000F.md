@@ -2,13 +2,13 @@
 author: "Neil D. Lawrence"
 created: "2026-12-28"
 id: "000F"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 status: "In Progress"
 branch: "cip000F-signed-claims"
 compressed: false
 related_requirements: ["0006", "0001", "0002"]
 related_cips: ["0004", "000A"]
-github_prs: [55, 56, 57]
+github_prs: [55, 56, 57, 59]
 tags:
 - cip
 - registry
@@ -179,21 +179,25 @@ signature from an unlisted signer is reported as untrusted, not as invalid.
 
 ### Policy
 
-A policy is a file chosen by the operator:
+A policy is a TOML file chosen by the operator:
 
-```yaml
-name: no-generative-ai-assessment
-version: "1"
-mode: enforce            # or: report
-allowed_signers: allowed_signers
-require:
-  no-generative-ai:
-    basis: [reviewed]
-    signers: [reviews@example.org]
-  local-only:
-    basis: [reviewed, tested]
-    signers: [reviews@example.org, compute@example.org]
+```toml
+name = "no-generative-ai-assessment"
+version = "1"
+mode = "enforce"            # or "report"
+allowed_signers = "allowed_signers"
+
+[require.no-generative-ai]
+basis = ["reviewed"]
+signers = ["reviews@example.org"]
+
+[require.local-only]
+basis = ["reviewed", "tested"]
+signers = ["reviews@example.org", "compute@example.org"]
 ```
+
+A claim name that contains a domain needs quotes:
+`[require."example.org/approved-for-exams"]`.
 
 - `report` runs the pipeline and lists what would have been refused. `enforce` refuses it.
 - The policy is given when the engine starts, like `candidate_paths` in CIP-000A. A page
@@ -204,7 +208,7 @@ require:
 
 Two further settings are optional for each required claim:
 
-- `independent_review: true` accepts a `reviewed` claim only if the author and reviewer are
+- `independent_review = true` accepts a `reviewed` claim only if the author and reviewer are
   different people. The default is false, since small teams may have nobody else.
 - `max_age_days` refuses claims older than this. By default a claim lasts until the code it
   covers changes. An age limit is useful where behaviour can change without the code
@@ -236,10 +240,10 @@ below do not depend on it.
 An organisation can already sign claims about functions in vongole. To admit its own, the
 policy names the packages it trusts:
 
-```yaml
-admit_from:
-  - package: example_org_compute
-    signers: [compute@example.org]
+```toml
+[[admit_from]]
+package = "example_org_compute"
+signers = ["compute@example.org"]
 ```
 
 These components go through the same `register_component` gates (L0 and L1) and the same
@@ -275,8 +279,9 @@ never confuses it with a claim about inspected code. A remote function can never
    evidence depend on its checks passing.
 2. **Claims** (done): claim type, initial names, manifest format, spec digest and import check. Add
    claims for the seed components.
-3. **Policy**: policy file, `check_components`, `report` and `enforce`, and a command that
-   prints the result.
+3. **Policy** (done): policy file, `check_components`, `report` and `enforce`, and a command
+   that prints the result. It checks the names it is given. Nothing stops a pipeline until
+   phase 5.
 4. **Signatures**: sign and verify manifests, with trusted signers for each claim.
 5. **Enforcement**: resolution hook and pipeline listing, through a lynguine CIP; operator
    flag in referia.
@@ -308,8 +313,8 @@ be refused when the code has changed, and must then be regenerated.
 
 ## Decisions
 
-The questions first raised here were settled on 2026-12-28. The reasons are in the sections
-above.
+The first four were settled on 2026-12-28, with reasons in the sections above. The fifth was
+settled on 2026-12-29.
 
 1. **Who reviews?** An author may review their own function. Both names are recorded, and a
    policy can require two different people.
@@ -318,6 +323,9 @@ above.
    content along the way.
 4. **Organisation functions.** They run under their own `organisation` profile, so
    `restricted` is unchanged.
+5. **Policy file format.** TOML. Python reads it without a new dependency, and it refuses
+   repeated settings. YAML would match lynguine's files, but would add PyYAML to a package
+   that requires only numpy, and its usual reader accepts repeated settings silently.
 
 ## Related Requirements
 
@@ -329,7 +337,7 @@ above.
 
 - [x] Digest
 - [x] Claims and manifest
-- [ ] Policy and check
+- [x] Policy and check
 - [ ] Signatures
 - [ ] Enforcement in lynguine and referia
 - [ ] Organisation packages and profile
