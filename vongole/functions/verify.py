@@ -711,10 +711,40 @@ def hard_lens_labels(responsibilities, cluster_ids, topic_labels=None) -> list[s
     return [names[int(i)] for i in idx]
 
 
+def _basis_texts(phrases, quotes, unit_texts, text_source) -> list[str]:
+    """Join aligned columns into the text that ``text_source`` names."""
+    source = str(text_source or "phrase").strip().lower()
+    if quotes is None and source in {
+        "quote",
+        "quote_and_phrase",
+        "phrase_and_quote",
+        "quote_and_unit",
+        "unit",
+    }:
+        raise ValueError(f"text_source {source!r} needs quotes.")
+    if unit_texts is None and source in {"quote_and_unit", "unit"}:
+        raise ValueError(f"text_source {source!r} needs unit_texts.")
+    phrases = [] if phrases is None else list(phrases)
+    n = len(phrases)
+    quotes = [None] * n if quotes is None else list(quotes)
+    unit_texts = [None] * n if unit_texts is None else list(unit_texts)
+    if len(quotes) != n or len(unit_texts) != n:
+        raise ValueError(
+            f"quotes ({len(quotes)}) and unit_texts ({len(unit_texts)}) "
+            f"must align with phrases ({n})."
+        )
+    return [
+        siding_row_text({"phrase": p, "quote": q, "extract_text": u}, source)
+        for p, q, u in zip(phrases, quotes, unit_texts)
+    ]
+
+
 def run_basis_reconstruction(
     phrases,
     kinds,
     *,
+    quotes=None,
+    unit_texts=None,
     label_mode: str = "experience",
     text_source: str = "quote_and_phrase",
     **kwargs,
@@ -724,7 +754,13 @@ def run_basis_reconstruction(
     Callers supply aligned ``phrases`` and ``kinds`` (already joined). When
     ``label_mode`` is ``experience`` / ``binary``, ``kinds`` are collapsed
     via :func:`collapse_basis_labels` before CV.
+
+    With ``quotes`` or ``unit_texts`` (aligned with ``phrases``), the text the
+    model sees is built here from ``text_source``. Without them ``phrases`` is
+    used as given, and ``text_source`` only labels the report.
     """
+    if quotes is not None or unit_texts is not None:
+        phrases = _basis_texts(phrases, quotes, unit_texts, text_source)
     kwargs.setdefault("label_name", "basis")
     kwargs.setdefault(
         "missing_hint",

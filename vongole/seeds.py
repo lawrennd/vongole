@@ -1548,6 +1548,8 @@ def load_seeds() -> None:
         "authority",
         "authority",
     ]
+    _recon_quotes = [f"I said {phrase}" for phrase in _recon_phrases]
+    _recon_units = [f"Then I said {phrase} to them" for phrase in _recon_phrases]
     _recon_l1_kwargs = {
         "n_folds": 2,
         "seed": 0,
@@ -1614,6 +1616,8 @@ def load_seeds() -> None:
         inputs={
             "phrases": "sequence",
             "kinds": "sequence",
+            "quotes": "sequence",
+            "unit_texts": "sequence",
             "label_mode": "str",
             "text_source": "str",
         },
@@ -1622,19 +1626,28 @@ def load_seeds() -> None:
             {
                 "phrases": _recon_phrases,
                 "kinds": _recon_basis,
+                "quotes": None,
+                "unit_texts": None,
                 "label_mode": "experience",
                 "text_source": "phrase",
-            }
+            },
+            {
+                "phrases": _recon_phrases,
+                "kinds": _recon_basis,
+                "quotes": _recon_quotes,
+                "unit_texts": _recon_units,
+                "label_mode": "experience",
+                "text_source": "quote_and_unit",
+            },
         ],
         properties=[
             Property(
                 "recon_tuple",
-                lambda phrases, kinds, label_mode, text_source, out: _recon_tuple(
-                    out
-                ),
+                lambda out, **_: _recon_tuple(out),
             )
         ],
         effect="pure-seeded",
+        version="2",
         l1_call_kwargs=_recon_l1_kwargs,
         provenance={
             "design": "lawrennd",
