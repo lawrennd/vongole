@@ -5,13 +5,16 @@ name that vongole does not know.
 
 Nothing here runs when a pipeline does. A policy stops something only where a caller
 uses :func:`require_components`, or acts on the results.
+
+If the policy names trusted signers, a claim counts only when its manifest is signed by
+one of them. If signatures cannot be checked at all, the whole check raises.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
-from typing import Iterable, Sequence
+from typing import Iterable, Mapping, Sequence
 
 from vongole.candidates import get_candidates
 from vongole.claims import (
@@ -19,10 +22,15 @@ from vongole.claims import (
     ClaimError,
     Manifest,
     claim_status,
-    load_manifest,
     package_versions,
 )
 from vongole.claims.policy import Policy, Requirement
+from vongole.claims.signing import (
+    ManifestFile,
+    SignatureResult,
+    check_signature,
+    read_manifest_file,
+)
 from vongole.registry import access_namespace, get_registry
 
 
@@ -42,12 +50,14 @@ class Failure:
 class ComponentResult:
     """Whether one component meets a policy, and the claims that show it.
 
-    The claims are unsigned, so their authors' names are only text.
+    ``signed_by`` maps each claim relied on to the trusted signers of its manifest. It is
+    empty if the policy names no signers: then nothing confirms who made the claims.
     """
 
     component: str
     relied_on: tuple[Claim, ...] = ()
     failures: tuple[Failure, ...] = ()
+    signed_by: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
     @property
     def passed(self) -> bool:
@@ -89,14 +99,60 @@ def _package_changes(component: str, claim: Claim) -> list[str]:
     ]
 
 
+@dataclass(frozen=True)
+class _Source:
+    """A manifest's claims, and its signature if the policy asks for one."""
+
+    claims: Manifest
+    signature: SignatureResult | None = None
+
+
+def _source(manifest: Manifest | ManifestFile, policy: Policy) -> _Source:
+    claims = manifest.claims if isinstance(manifest, ManifestFile) else manifest
+    if policy.allowed_signers is None:
+        return _Source(claims)
+    if isinstance(manifest, ManifestFile):
+        data, signature = manifest.data, manifest.signature
+    else:
+        data, signature = b"", None
+    return _Source(claims, check_signature(data, signature, policy.allowed_signers))
+
+
+def _trusted_signers(
+    signature: SignatureResult, requirement: Requirement
+) -> tuple[str, ...]:
+    return tuple(name for name in signature.signers if name in requirement.signers)
+
+
 def _problems(
-    component: str, claim: Claim, requirement: Requirement, today: date
+    component: str,
+    claim: Claim,
+    requirement: Requirement,
+    signature: SignatureResult | None,
+    today: date,
 ) -> list[Failure]:
     """Why ``claim`` does not satisfy ``requirement``. Empty if it does."""
 
     def fail(kind: str, message: str) -> Failure:
         text = f"{claim.basis} {claim.name!r} claim by {claim.author} {message}"
         return Failure(kind, text, claim.name)
+
+    if signature is not None:
+        if signature.state != "trusted":
+            return [
+                fail(
+                    signature.state,
+                    f"does not count. Its manifest: {signature.message}",
+                )
+            ]
+        if not _trusted_signers(signature, requirement):
+            return [
+                fail(
+                    "signer",
+                    f"is signed by {' and '.join(signature.signers)}, whom the policy "
+                    "does not trust for this claim",
+                )
+            ]
 
     status = claim_status(component, claim)
     if status.state == "stale":
@@ -153,7 +209,7 @@ def _problems(
 
 
 def _check_component(
-    component: str, policy: Policy, manifests: Sequence[Manifest], today: date
+    component: str, policy: Policy, sources: Sequence[_Source], today: date
 ) -> ComponentResult:
     # Candidates come first: an admitted component of the same name must not hide one.
     if component in get_candidates():
@@ -169,11 +225,16 @@ def _check_component(
         message = "vongole has no component with this name. Check the spelling"
         return ComponentResult(component, failures=(Failure("unknown", message),))
 
-    claims = [claim for manifest in manifests for claim in manifest.get(component, ())]
+    claims = [
+        (claim, source.signature)
+        for source in sources
+        for claim in source.claims.get(component, ())
+    ]
+    signed_by: dict[str, tuple[str, ...]] = {}
     relied_on: list[Claim] = []
     failures: list[Failure] = []
     for requirement in policy.require:
-        matching = [claim for claim in claims if claim.name == requirement.claim]
+        matching = [pair for pair in claims if pair[0].name == requirement.claim]
         if not matching:
             message = (
                 f"no {requirement.claim!r} claim. If the property holds, someone who "
@@ -182,27 +243,29 @@ def _check_component(
             failures.append(Failure("no-claim", message, requirement.claim))
             continue
         problems: list[Failure] = []
-        for claim in matching:
-            found = _problems(component, claim, requirement, today)
+        for claim, signature in matching:
+            found = _problems(component, claim, requirement, signature, today)
             if not found:
                 relied_on.append(claim)
+                if signature is not None:
+                    signed_by[claim.name] = _trusted_signers(signature, requirement)
                 break
             problems.extend(found)
         else:
             failures.extend(problems)
-    return ComponentResult(component, tuple(relied_on), tuple(failures))
+    return ComponentResult(component, tuple(relied_on), tuple(failures), signed_by)
 
 
 def check_components(
     names: Iterable[str],
     policy: Policy,
-    manifests: Sequence[Manifest] | None = None,
+    manifests: Sequence[Manifest | ManifestFile] | None = None,
 ) -> list[ComponentResult]:
     """Check each name against ``policy``. Results are in the order given.
 
     ``manifests`` defaults to vongole's own. With several, a requirement is met by a
-    suitable claim in any of them. Components must already be loaded: one that is not
-    fails as unknown.
+    suitable claim in any of them. A manifest given as a plain mapping has no signature.
+    Components must already be loaded: one that is not fails as unknown.
     """
     if isinstance(names, str):
         raise ClaimError("names must be a list of component names, not one string")
@@ -210,15 +273,16 @@ def check_components(
     if not names:
         raise ClaimError("no component names to check")
     if manifests is None:
-        manifests = [load_manifest()]
+        manifests = [read_manifest_file()]
+    sources = [_source(manifest, policy) for manifest in manifests]
     today = datetime.now(timezone.utc).date()
-    return [_check_component(name, policy, manifests, today) for name in names]
+    return [_check_component(name, policy, sources, today) for name in names]
 
 
 def require_components(
     names: Iterable[str],
     policy: Policy,
-    manifests: Sequence[Manifest] | None = None,
+    manifests: Sequence[Manifest | ManifestFile] | None = None,
 ) -> list[ComponentResult]:
     """As :func:`check_components`, but under ``enforce`` any failure raises.
 

@@ -1,7 +1,7 @@
 ---
 id: "2026-12-29_cip000f-verify-signature"
 title: "CIP-000F: Verify a manifest's signature"
-status: "Proposed"
+status: "Completed"
 priority: "High"
 created: "2026-12-29"
 last_updated: "2026-12-29"
@@ -31,18 +31,18 @@ the authors and reviewers named in it made their claims.
 
 ## Acceptance Criteria
 
-- [ ] The signature is beside the manifest, as `<manifest>.sig`, and covers the exact bytes
+- [x] The signature is beside the manifest, as `<manifest>.sig`, and covers the exact bytes
       of the file. The same bytes are verified and parsed, so the file cannot change between
       the two
-- [ ] Anyone can check it by hand with `ssh-keygen -Y verify`
-- [ ] These outcomes are told apart: trusted, no signature, manifest altered since signing,
+- [x] Anyone can check it by hand with `ssh-keygen -Y verify`
+- [x] These outcomes are told apart: trusted, no signature, manifest altered since signing,
       wrong namespace, signer not listed, key expired or not yet valid, signature file
       unreadable, and `ssh-keygen` missing or unable to verify
-- [ ] A good signature from someone unlisted is reported as untrusted, not as invalid
-- [ ] An `allowed_signers` file with a malformed line is refused, naming the line
-- [ ] Wildcard identities, such as `*`, and `cert-authority` lines are refused for now
-- [ ] `ssh-keygen` runs without a shell, with a time limit, and without network access
-- [ ] A missing or bad signature never stops vongole loading, or `vongole claims report`
+- [x] A good signature from someone unlisted is reported as untrusted, not as invalid
+- [x] An `allowed_signers` file with a malformed line is refused, naming the line
+- [x] Wildcard identities, such as `*`, and `cert-authority` lines are refused for now
+- [x] `ssh-keygen` runs without a shell, with a time limit, and without network access
+- [x] A missing or bad signature never stops vongole loading, or `vongole claims report`
 
 ## Implementation Notes
 
@@ -70,3 +70,12 @@ the authors and reviewers named in it made their claims.
 ### 2026-12-29
 
 Task created.
+
+### 2026-12-29 (implementation)
+
+Implemented in `vongole/claims/signing.py`.
+
+- vongole reads the signature and `allowed_signers` itself, to say what went wrong, and
+  gives `ssh-keygen` only the entries that it understood.
+- An answer from `ssh-keygen` that is not recognised raises an error. It is never taken as
+  a verdict, so an old version cannot make a good manifest look altered.

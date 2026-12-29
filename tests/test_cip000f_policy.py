@@ -132,8 +132,12 @@ def test_a_policy_is_read(tmp_path):
         (GOOD + "max_age_days = 1.5\n", "max_age_days"),
         (GOOD + "independent_review = 1\n", "independent_review must be true or false"),
         (GOOD + 'match_packages = "no"\n', "match_packages must be true or false"),
-        (GOOD + 'signers = ["a@example.org"]\n', "signatures are not checked yet"),
-        ('allowed_signers = "x"\n' + GOOD, "signatures are not checked yet"),
+        (GOOD + 'signers = ["a@example.org"]\n', "needs allowed_signers"),
+        ('allowed_signers = "missing"\n' + GOOD, "Cannot read allowed signers"),
+        ("allowed_signers = 1\n" + GOOD, "must be a file name"),
+        (GOOD + "signers = []\n", "at least one name"),
+        (GOOD + 'signers = "a"\n', "at least one name"),
+        (GOOD + "signers = [1]\n", "list of names"),
         (GOOD + '[[admit_from]]\npackage = "x"\n', "not supported yet"),
         (HEAD + "[require.example.org/x]\n", "needs quotes"),
         (HEAD + '[require.example.org]\nbasis = ["reviewed"]\n', "needs quotes"),
@@ -350,7 +354,7 @@ def test_command_reports_each_name(policy_file, capsys):
     assert "add: passes (local-only declared by " in out
     assert "llm_chat: FAILS - no 'local-only' claim" in out
     assert "1 pass, 1 fail" in out
-    assert "not signed" in out
+    assert "Signatures were not checked" in out
     assert _run(policy_file, "add") == 0
 
 

@@ -155,7 +155,41 @@ vongole policy check --policy policy.toml --all
 - Three settings are optional for each claim. `independent_review = true` needs a review by
   someone other than the author. `max_age_days = 365` limits a claim's age.
   `match_packages = true` needs the package versions recorded with the claim.
-- Claims are not signed yet, so a policy that names signers is refused.
+
+### Signatures
+
+An SSH signature shows who stands behind a manifest, and that it has not changed since.
+
+```bash
+vongole claims sign --key ~/.ssh/id_ed25519 --manifest claims.json
+vongole claims verify --allowed-signers allowed_signers --signer reviews@example.org \
+    --manifest claims.json
+```
+
+The signature is kept in `claims.json.sig`. `allowed_signers` lists the people you trust and
+their public keys, in the format that `ssh-keygen` uses:
+
+```text
+reviews@example.org ssh-ed25519 AAAA...
+```
+
+A policy can then say whom it trusts for each claim. Every required claim must list
+`signers`:
+
+```toml
+allowed_signers = "allowed_signers"     # above the first [require...]; relative to the policy
+
+[require.no-generative-ai]
+basis = ["reviewed"]
+signers = ["reviews@example.org"]
+```
+
+- A signature covers the whole manifest. It does not prove that the authors and reviewers
+  named in it made their claims.
+- Changing a manifest's claims removes its signature. Read them and sign again.
+- Get a signer's public key from somewhere you trust, not from beside the manifest.
+- vongole's own manifest is not signed yet.
+- Signing and checking need `ssh-keygen`, which some small containers do not have.
 
 ## Governance
 

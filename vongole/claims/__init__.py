@@ -147,8 +147,14 @@ def default_manifest_path() -> Path:
     return Path(__file__).resolve().parent / "manifest.json"
 
 
+def signature_path(path: Path | None = None) -> Path:
+    """Where the signature of a manifest is kept."""
+    target = path or default_manifest_path()
+    return target.with_name(f"{target.name}.sig")
+
+
 def canonical_json(value: Any) -> bytes:
-    """The one byte form of ``value`` used for digests, and later for signing."""
+    """The one byte form of ``value`` used for digests."""
     return json.dumps(
         value,
         sort_keys=True,
@@ -211,11 +217,18 @@ def load_manifest(path: Path | None = None) -> dict[str, tuple[Claim, ...]]:
     """Read a manifest. Raises :class:`ClaimError` that names a malformed entry."""
     target = path or default_manifest_path()
     try:
-        data = json.loads(
-            target.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys
-        )
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        content = target.read_bytes()
+    except OSError as exc:
         raise ClaimError(f"Cannot read claims manifest {target}: {exc}") from exc
+    return parse_manifest(content, target)
+
+
+def parse_manifest(content: bytes, source: Path) -> dict[str, tuple[Claim, ...]]:
+    """Read a manifest from bytes. ``source`` is named in errors."""
+    try:
+        data = json.loads(content.decode("utf-8"), object_pairs_hook=_no_duplicate_keys)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ClaimError(f"Cannot read claims manifest {source}: {exc}") from exc
     if not isinstance(data, dict) or set(data) != {"format_version", "components"}:
         raise ClaimError(
             "Malformed claims manifest: expected only 'format_version' and 'components'"
@@ -247,7 +260,11 @@ def load_manifest(path: Path | None = None) -> dict[str, tuple[Claim, ...]]:
 
 
 def write_manifest(manifest: Manifest, path: Path | None = None) -> Path:
-    """Write a manifest, replacing the old file only once the new one is complete."""
+    """Write a manifest, replacing the old file only once the new one is complete.
+
+    A signature covers the old bytes, so it is removed if they change. The manifest is
+    then unsigned, rather than appearing to have been tampered with.
+    """
     target = path or default_manifest_path()
     text = json.dumps(
         manifest_to_dict(manifest),
@@ -256,11 +273,15 @@ def write_manifest(manifest: Manifest, path: Path | None = None) -> Path:
         ensure_ascii=False,
         allow_nan=False,
     )
+    content = (text + "\n").encode("utf-8")
+    if target.is_file() and target.read_bytes() == content:
+        return target
     handle, temporary = tempfile.mkstemp(dir=target.parent, prefix=".manifest-")
     try:
-        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
-            stream.write(text + "\n")
+        with os.fdopen(handle, "wb") as stream:
+            stream.write(content)
         os.chmod(temporary, 0o644)
+        signature_path(target).unlink(missing_ok=True)
         os.replace(temporary, target)
     except BaseException:
         Path(temporary).unlink(missing_ok=True)

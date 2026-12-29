@@ -92,7 +92,36 @@ def _add_claims_parser(sub: Any) -> None:
         "installed (repeatable). Only for components that do not use it.",
     )
 
-    for command in (report, renew, check):
+    sign = claims_sub.add_parser(
+        "sign",
+        help="Sign a manifest with an SSH key.",
+        description=(
+            "Sign a manifest with an SSH key. You are vouching for every claim in it, so "
+            "read them first with 'vongole claims report'. ssh-keygen asks for the "
+            "passphrase if there is one: vongole never sees it."
+        ),
+    )
+    sign.add_argument(
+        "--key",
+        type=Path,
+        required=True,
+        help="Private key file, or the public key of one held in ssh-agent.",
+    )
+
+    verify = claims_sub.add_parser(
+        "verify",
+        help="Check who signed a manifest.",
+        epilog="Exit status: 0 if trusted, 1 if not, 2 if it could not be checked.",
+    )
+    verify.add_argument("--allowed-signers", type=Path, required=True, metavar="FILE")
+    verify.add_argument(
+        "--signer",
+        required=True,
+        metavar="NAME",
+        help="Who must have signed it, as named in FILE.",
+    )
+
+    for command in (report, renew, check, sign, verify):
         command.add_argument(
             "--manifest", type=Path, help="Manifest file (default: vongole's own)."
         )
@@ -155,11 +184,66 @@ def _claims_report(manifest: Any) -> None:
     print(", ".join(f"{count} {state}" for state, count in counts.items()))
 
 
+def _write_claims(manifest: Any, path: Path | None) -> None:
+    from vongole.claims import signature_path, write_manifest
+
+    was_signed = signature_path(path).exists()
+    write_manifest(manifest, path)
+    if was_signed and not signature_path(path).exists():
+        print("The signature was removed, because the claims have changed. Sign again.")
+
+
+def _verify_claims(args: argparse.Namespace) -> int:
+    from vongole.claims import ClaimError
+    from vongole.claims.signing import (
+        check_signature,
+        load_allowed_signers,
+        read_manifest_file,
+    )
+
+    allowed = load_allowed_signers(args.allowed_signers)
+    if args.signer not in allowed.identities:
+        raise ClaimError(f"{args.signer!r} is not listed in {args.allowed_signers}")
+    manifest = read_manifest_file(args.manifest)
+    result = check_signature(manifest.data, manifest.signature, allowed)
+    trusted = args.signer in result.signers
+    print(f"{manifest.path}: {result.message}")
+    if result.signers and not trusted:
+        print(f"It was not signed by {args.signer}.")
+    return int(not trusted)
+
+
+def _sign_claims(args: argparse.Namespace) -> int:
+    from collections import Counter
+
+    from vongole.claims import ClaimError, manifest_status, signature_path
+    from vongole.claims.signing import read_manifest_file, sign_manifest
+
+    manifest = read_manifest_file(args.manifest)
+    counts = Counter(status.state for status in manifest_status(manifest.claims))
+    print(
+        f"{sum(counts.values())} claims: {counts['current']} current, "
+        f"{counts['stale']} stale, {counts['refused']} refused",
+        flush=True,
+    )
+    if not counts:
+        raise ClaimError("there are no claims to sign")
+    if counts["stale"] or counts["refused"]:
+        raise ClaimError("not signed: renew or remove the claims that are not current")
+    fingerprint = sign_manifest(args.key, manifest)
+    print(f"Signed with key {fingerprint}: {signature_path(args.manifest)}")
+    return 0
+
+
 def _run_claims(args: argparse.Namespace) -> int:
     from vongole import claims
     from vongole.seeds import load_seeds
 
+    if args.claims_command == "verify":
+        return _verify_claims(args)
     load_seeds()
+    if args.claims_command == "sign":
+        return _sign_claims(args)
     manifest: Any = claims.load_manifest(args.manifest)
     if args.claims_command == "report":
         _claims_report(manifest)
@@ -168,7 +252,7 @@ def _run_claims(args: argparse.Namespace) -> int:
         manifest, renewed = claims.reaffirm(
             manifest, args.names, author=args.by, reviewer=args.reviewer
         )
-        claims.write_manifest(manifest, args.manifest)
+        _write_claims(manifest, args.manifest)
         for name, claim in renewed:
             print(f"{name}: renewed {claim.name} ({claim.basis})")
         return 0
@@ -196,15 +280,16 @@ def _run_claims(args: argparse.Namespace) -> int:
                 result, author=args.record_by, allow_missing=allowed
             )
             manifest = claims.with_claim(manifest, result.component, claim)
-        claims.write_manifest(manifest, args.manifest)
+        _write_claims(manifest, args.manifest)
         print(f"Recorded {len(passed)} claims")
     return int(any(result.outcome in {"differed", "failed"} for result in results))
 
 
 def _run_policy_check(args: argparse.Namespace) -> int:
-    from vongole.claims import ClaimError, load_manifest
+    from vongole.claims import ClaimError
     from vongole.claims.policy import load_policy
     from vongole.claims.policy_check import check_components
+    from vongole.claims.signing import read_manifest_file
     from vongole.registry import get_registry
     from vongole.seeds import load_seeds
 
@@ -213,13 +298,14 @@ def _run_policy_check(args: argparse.Namespace) -> int:
     policy = load_policy(args.policy)
     sources = args.manifests or ["vongole"]
     manifests = [
-        load_manifest(None if source == "vongole" else Path(source))
+        read_manifest_file(None if source == "vongole" else Path(source))
         for source in sources
     ]
     load_seeds()
     names = sorted(get_registry()) if args.all else args.names
     results = check_components(names, policy, manifests)
     failed = sum(not result.passed for result in results)
+    signed = policy.allowed_signers is not None
 
     if args.json:
         output = {
@@ -230,13 +316,14 @@ def _run_policy_check(args: argparse.Namespace) -> int:
                 "sha256": policy.digest(),
             },
             "manifests": sources,
-            "claims_signed": False,
+            "claims_signed": signed,
             "passed": failed == 0,
             "components": [
                 {
                     "name": result.component,
                     "passed": result.passed,
                     "claims": [claim.to_dict() for claim in result.relied_on],
+                    "signed_by": {k: list(v) for k, v in result.signed_by.items()},
                     "failures": [
                         {"kind": f.kind, "claim": f.claim, "message": f.message}
                         for f in result.failures
@@ -251,6 +338,11 @@ def _run_policy_check(args: argparse.Namespace) -> int:
             if result.passed:
                 relied_on = ", ".join(
                     f"{claim.name} {claim.basis} by {claim.author}"
+                    + (
+                        f", signed by {' and '.join(result.signed_by[claim.name])}"
+                        if signed
+                        else ""
+                    )
                     for claim in result.relied_on
                 )
                 print(f"{result.component}: passes ({relied_on})")
@@ -261,7 +353,10 @@ def _run_policy_check(args: argparse.Namespace) -> int:
             f"{len(results) - failed} pass, {failed} fail: policy {policy.name!r} "
             f"version {policy.version!r}, {policy.mode} mode"
         )
-        print("The claims are not signed, so nothing confirms who made them.")
+        if signed:
+            print("Only claims signed by someone the policy trusts were counted.")
+        else:
+            print("Signatures were not checked, so nothing confirms who made the claims.")
     return int(failed > 0 and policy.mode == "enforce")
 
 
@@ -286,7 +381,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_claims(args)
         except (AdmissionError, ClaimError) as exc:
             print(f"vongole claims: {exc}", file=sys.stderr)
-            return 1
+            return 2 if args.claims_command == "verify" else 1
 
     if args.command == "policy":
         from vongole.claims import ClaimError
