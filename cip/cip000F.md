@@ -8,7 +8,7 @@ branch: "cip000F-signed-claims"
 compressed: false
 related_requirements: ["0006", "0001", "0002"]
 related_cips: ["0004", "000A"]
-github_prs: [55, 56, 57, 59]
+github_prs: [55, 56, 57, 59, 60]
 tags:
 - cip
 - registry
@@ -177,6 +177,15 @@ made for another purpose, such as a git commit, cannot be reused.
 Before a signature counts, the signer must be trusted for that particular claim. A good
 signature from an unlisted signer is reported as untrusted, not as invalid.
 
+The signature covers the exact bytes of the file and is kept beside it, as
+`<manifest>.sig`, so anyone can check it with `ssh-keygen`. It means that the signer stands
+behind the whole manifest. It does not prove that the authors and reviewers named there
+made their claims. People who vouch for different claims keep separate manifests. Changing
+a manifest's claims removes its signature.
+
+`allowed_signers` must list plain identities. Wildcards are refused, because a line for `*`
+would let one key sign as anyone.
+
 ### Policy
 
 A policy is a TOML file chosen by the operator:
@@ -282,14 +291,15 @@ never confuses it with a claim about inspected code. A remote function can never
 3. **Policy** (done): policy file, `check_components`, `report` and `enforce`, and a command
    that prints the result. It checks the names it is given. Nothing stops a pipeline until
    phase 5.
-4. **Signatures**: sign and verify manifests, with trusted signers for each claim.
+4. **Signatures**: sign and verify manifests, with trusted signers for each claim (done).
+   Sign vongole's own manifest.
 5. **Enforcement**: resolution hook and pipeline listing, through a lynguine CIP; operator
    flag in referia.
 6. **Organisation packages**: `admit_from` and the `organisation` profile.
 7. **Run record**.
 
-Until phase 4 is done, a policy that names signers must refuse to load. Otherwise it would
-appear to check signatures when it does not.
+A policy that names signers must do so for every claim it requires. Otherwise it would
+appear to check signatures when, for some claims, it does not.
 
 ## Backward Compatibility
 
