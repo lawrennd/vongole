@@ -1,10 +1,10 @@
 ---
 id: "2026-12-28_llm-usage-discarded"
 title: "LLM calls discard the token usage and model version the provider reports"
-status: "Proposed"
+status: "In Progress"
 priority: "High"
 created: "2026-12-28"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 category: "bugs"
 related_cips: []
 owner: "Neil Lawrence"
@@ -45,16 +45,16 @@ reply details. The function that fills in referia's row records then gives:
 
 ## Acceptance Criteria
 
-- [ ] A caller can collect one record for each provider request made while a function runs
-- [ ] Each record has the kind of call (completion or embedding), the model asked for, the model reported, and input and output tokens
-- [ ] Anything the provider does not report is `None`, never zero or an estimate
-- [ ] Every function that uses the default client is covered, including `llm_extract_phrases`, `llm_embed` and `llm_embed_extraction_phrases`
-- [ ] A function that makes several requests gives one record for each
-- [ ] Usage is still recorded when the request succeeds but the function then fails, for example because the reply cannot be parsed
-- [ ] Calls on different threads do not get each other's records
-- [ ] Records hold no prompt, reply text or key
-- [ ] Return values, signatures and declared effects do not change, and nothing is collected unless a caller asks
-- [ ] Tests use a fake client, with no network calls
+- [x] A caller can collect one record for each provider request made while a function runs
+- [x] Each record has the kind of call (completion or embedding), the model asked for, the model reported, and input and output tokens
+- [x] Anything the provider does not report is `None`, never zero or an estimate
+- [x] Every function that uses the default client is covered, including `llm_extract_phrases`, `llm_embed` and `llm_embed_extraction_phrases`
+- [x] A function that makes several requests gives one record for each
+- [x] Usage is still recorded when the request succeeds but the function then fails, for example because the reply cannot be parsed
+- [x] Calls on different threads do not get each other's records
+- [x] Records hold no prompt, reply text or key
+- [x] Return values, signatures and declared effects do not change, and nothing is collected unless a caller asks
+- [x] Tests use a fake client, with no network calls
 
 ## Implementation Notes
 
@@ -83,3 +83,19 @@ reply details. The function that fills in referia's row records then gives:
 ### 2026-12-28
 
 Found while revising referia CIP-0038.
+
+### 2026-12-29
+
+Implemented on the branch `llm-usage-records`, awaiting review. `vongole/usage.py` has
+`collect_llm_usage`, `record_llm_usage` and `LLMUsage`.
+
+- `llm_embed_extraction_phrases` prefetches on its own threads, which a `ContextVar` does not
+  reach by default. Each batch now runs in a copy of the caller's context. A test covers this.
+- Usage from a prefetch is recorded against the first row, which makes the requests for the
+  whole column. Totals are right, but usage by row is not.
+- Retries made inside the provider's client for completions are not visible, so only the
+  request that succeeded is recorded.
+- Stored evidence was regenerated for the 11 components that depend on `llm.py`. Only their
+  code digests changed.
+- Seven claims (CIP-000F) are now stale, because the code they describe changed. A person must
+  read the change and renew them with `vongole claims reaffirm`.
