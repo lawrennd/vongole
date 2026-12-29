@@ -7,6 +7,7 @@ created: "2026-12-29"
 last_updated: "2026-12-29"
 category: "features"
 related_cips: ["000F"]
+github_prs: [59]
 owner: "lawrennd"
 dependencies: ["2026-12-29_cip000f-policy-check"]
 tags:
