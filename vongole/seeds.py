@@ -25,6 +25,7 @@ from vongole.functions import (
     verify,
     viz,
 )
+from vongole.functions.grain import naming
 from vongole.registry import (
     AdmissionError,
     Evidence,
@@ -38,11 +39,8 @@ _SEEDS_LOADED = False
 
 # CIP-0003 Close disposition: not admitted to vongole; remain lynguine (or UX).
 _DROPPED_WAVE_E_UX: dict[str, str] = {
-    # CIP-0005: propose is a state-passing transition (admitted). Bucket-C
-    # drop narrows to interaction-only UX (buttons / naming) in referia.
-    "subject_grain_name_focus_topic": (
-        "CIP-0003 Wave E drop: CIP-001E bucket C interactive grain UX"
-    ),
+    # CIP-0005 admitted propose and CIP-0010 naming. What stays out runs when a
+    # page opens, which should not make a paid call.
     "subject_grain_ensure_seed_names": (
         "CIP-0003 Wave E drop: CIP-001E bucket C on-load side effect"
     ),
@@ -1455,6 +1453,81 @@ def load_seeds() -> None:
         ],
         effect=_grain_effect,
         version="2",
+    )
+    _named_topics = ["T0", "T1"]
+    _name_example = {
+        "phrases": _grain_phrases,
+        "responsibilities": [
+            [1.0, 0.0],
+            [1.0, 0.0],
+            [0.0, 1.0],
+            [0.0, 1.0],
+            [0.5, 0.5],
+            [0.5, 0.5],
+        ],
+        "focus_topic": "T0",
+        "topic_labels": {"T0": "Topic 0", "T1": "Topic 1"},
+        "topic_parent": {"T0": None, "T1": None},
+        "topic_keys": _named_topics,
+        "label_prompt": "Name these:\n<<PHRASES>>",
+        "label_model": "stub",
+        "pending_proposal": None,
+        "uq_spec": None,
+        "uq_by_topic": None,
+        "n_exemplars": 3,
+        "temperature": 0.2,
+    }
+
+    def _names_all_topics(out, topic_labels, **_: Any) -> bool:
+        labels, parent, tree = out[:3]
+        return (
+            len(out) == 6
+            and set(labels) == set(parent) == set(topic_labels)
+            and all(labels[key] != topic_labels[key] for key in topic_labels)
+            and all(labels[key] in tree for key in labels)
+        )
+
+    _admit(
+        "subject_grain_name_focus_topic",
+        fn=naming.subject_grain_name_focus_topic,
+        inputs={
+            "phrases": "sequence",
+            "responsibilities": "matrix",
+            "focus_topic": "str",
+            "topic_labels": "mapping",
+            "topic_parent": "mapping",
+            "topic_keys": "sequence",
+            "label_prompt": "str",
+            "label_model": "str",
+            "pending_proposal": "mapping",
+            "uq_spec": "mapping",
+            "uq_by_topic": "mapping",
+            "n_exemplars": "int",
+            "temperature": "float",
+        },
+        outputs="tuple",
+        examples=[
+            _name_example,
+            {
+                **_name_example,
+                "label_model": "recorded",
+                "pending_proposal": {
+                    "parent": "T0",
+                    "parent_label": "Topic 0",
+                    "children": _named_topics,
+                },
+                "uq_spec": {"data": [], "layout": {"title": {"text": "Split"}}},
+                "uq_by_topic": {},
+            },
+        ],
+        properties=[Property("names_all_topics", _names_all_topics)],
+        effect="external",
+        l1_call_kwargs=_llm_l1,
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0010",
+        },
     )
     _admit(
         "subject_grain_confirm_split",
