@@ -32,14 +32,14 @@ the wrong figure is easy to miss.
 
 ## Acceptance Criteria
 
-- [ ] `quotes` and `unit_texts` can be passed, aligned with `phrases`, and the text is
+- [x] `quotes` and `unit_texts` can be passed, aligned with `phrases`, and the text is
       built from `text_source` with `siding_row_text`
-- [ ] Without them, results are the same as before
-- [ ] Columns of different lengths are refused
-- [ ] If one column is given and `text_source` needs the other, the call is refused
-- [ ] The inputs are declared in the Spec, its version is increased, and `seeds.json` is
+- [x] Without them, results are the same as before
+- [x] Columns of different lengths are refused
+- [x] If one column is given and `text_source` needs the other, the call is refused
+- [x] The inputs are declared in the Spec, its version is increased, and `seeds.json` is
       regenerated
-- [ ] Ruff, ty and the full test suite pass
+- [x] Ruff, ty and the full test suite pass
 
 ## Implementation Notes
 
@@ -61,3 +61,14 @@ the wrong figure is easy to miss.
 ### 2026-12-29
 
 Task created.
+
+### 2026-12-29 (implementation)
+
+Implemented on branch `basis-reconstruction-text`. All 517 tests pass on Python 3.12, with
+Ruff and ty clean. Python 3.13 is left to CI.
+
+- A referia page that passes the columns gives the same figures as joining the text first.
+- `seeds.json` was regenerated in full. Records in which only the date differed were put
+  back, so four change: the three reconstructions and `ppca_coverage_walk`, which imports
+  from `verify.py`.
+- The 12 claims for those four functions are now stale and have not been renewed.
