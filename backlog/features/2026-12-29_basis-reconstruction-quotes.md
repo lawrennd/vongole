@@ -1,12 +1,13 @@
 ---
 id: "2026-12-29_basis-reconstruction-quotes"
 title: "Let run_basis_reconstruction build its text from quotes and unit texts"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-29"
 last_updated: "2026-12-29"
 category: "features"
 related_cips: ["0006"]
+github_prs: [61]
 owner: "lawrennd"
 dependencies: []
 tags:
@@ -72,3 +73,8 @@ Ruff and ty clean. Python 3.13 is left to CI.
   back, so four change: the three reconstructions and `ppca_coverage_walk`, which imports
   from `verify.py`.
 - The 12 claims for those four functions are now stale and have not been renewed.
+
+### 2026-12-29 (merged)
+
+PR 61 is merged. CI passes on Python 3.12 and 3.13. The 12 stale claims are still to be
+renewed by their author.
