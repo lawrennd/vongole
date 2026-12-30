@@ -1,12 +1,13 @@
 ---
 id: "2026-12-30_cip0011-topic-charts"
 title: "CIP-0011: Draw the topic charts in vongole"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-30"
 last_updated: "2026-12-30"
 category: "features"
 related_cips: ["0011"]
+github_prs: [63]
 owner: "lawrennd"
 dependencies: []
 tags:
@@ -47,3 +48,9 @@ four chart builders into vongole, and check that every chart has data.
 
 - CIP-0011
 - `2026-12-30_grain-reset-field-name`, fixed on the same branch
+
+## Progress Updates
+
+### 2026-12-30 (completed)
+
+Merged in PR 63, with CI passing on Python 3.12 and 3.13.

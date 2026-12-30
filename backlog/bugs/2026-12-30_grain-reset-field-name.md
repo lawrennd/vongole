@@ -1,12 +1,13 @@
 ---
 id: "2026-12-30_grain-reset-field-name"
 title: "subject_grain_reset returns selected, but pages store selected_phrase"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-30"
 last_updated: "2026-12-30"
 category: "bugs"
 related_cips: ["0011", "0003"]
+github_prs: [63]
 owner: "lawrennd"
 dependencies: []
 tags:
@@ -67,3 +68,7 @@ Task created. Cause found and a fix tried on a copy. No code changed.
 Fixed on branch `cip0011-topic-charts`, together with the charts. On a copy of a study page,
 Reset runs after a split is proposed, saves, and draws its chart. The clicked phrase is cleared
 in a test that asks for the same fields as the page.
+
+### 2026-12-30 (completed)
+
+Merged in PR 63.
