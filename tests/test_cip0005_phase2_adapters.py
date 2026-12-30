@@ -42,13 +42,14 @@ def _emb(n=12, d=4, seed=0):
     return (X / np.linalg.norm(X, axis=1, keepdims=True)).tolist()
 
 
-def test_propose_admitted_and_naming_still_dropped():
+def test_propose_admitted_and_seed_naming_still_dropped():
     load_seeds()
     names = set(get_registry())
     assert "subject_grain_propose_split" in names
     assert "subject_grain_propose_split" in WAVE_E_GRAIN_SEEDS
     assert "subject_grain_propose_split" not in _DROPPED_WAVE_E_UX
-    assert "subject_grain_name_focus_topic" in _DROPPED_WAVE_E_UX
+    # CIP-0010 admitted naming on request.
+    assert "subject_grain_name_focus_topic" not in _DROPPED_WAVE_E_UX
     assert "subject_grain_ensure_seed_names" in _DROPPED_WAVE_E_UX
     assert get_registry()["subject_grain_propose_split"].spec.effect == "state-passing"
     assert get_registry()["subject_grain_seed_fit"].spec.effect == "state-passing"
