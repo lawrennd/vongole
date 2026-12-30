@@ -1027,7 +1027,7 @@ def load_seeds() -> None:
         provenance=_wave_d_prov,
     )
 
-    # --- CIP-0003 Wave E: grain / VQ (plotly stubs; sklearn optional) ---
+    # --- CIP-0003 Wave E: grain / VQ (sklearn optional) ---
     _grain_emb = [
         [1.0, 0.0],
         [0.9, 0.1],
@@ -1040,6 +1040,13 @@ def load_seeds() -> None:
 
     def _has_keys(out, keys) -> bool:
         return isinstance(out, Mapping) and all(k in out for k in keys)
+
+    def _charts_drawn(out, **_: Any) -> bool:
+        """Every topic has a chart, and no chart is empty (CIP-0011)."""
+        charts = out["uq_by_topic"] or {}
+        return set(out.get("topic_keys", ())) <= set(charts) and all(
+            chart and chart.get("data") for chart in (out["uq_spec"], *charts.values())
+        )
 
     _catalogue_out = {
         "responsibilities": "matrix",
@@ -1082,10 +1089,11 @@ def load_seeds() -> None:
         **_catalogue_out,
         "pending_proposal": "mapping",
         "split_undo": "mapping",
-        "selected": "str",
+        "selected_phrase": "str",
     }
 
     _grain_effect = "state-passing"
+    _chart = {"data": [{"type": "scatter", "x": [0.0], "y": [0.0]}], "layout": {}}
     _admit(
         "subject_vq_fit",
         fn=grain.subject_vq_fit,
@@ -1333,10 +1341,11 @@ def load_seeds() -> None:
             Property(
                 "catalogue_record",
                 lambda out, **_: _has_keys(out, _catalogue_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
     _admit(
         "subject_grain_fit",
@@ -1366,16 +1375,29 @@ def load_seeds() -> None:
                 "em_accept": 10,
                 "kmeans_n_init": 3,
                 "kmeans_max_iter": 50,
-            }
+            },
+            {
+                "embeddings": _grain_emb,
+                "phrases": _grain_phrases,
+                "cluster_method": "agglomerative",
+                "n_clusters": 2,
+                "force_refit": True,
+                "seed": 0,
+                "sigma2": 0.05,
+                "em_accept": 10,
+                "kmeans_n_init": 3,
+                "kmeans_max_iter": 50,
+            },
         ],
         properties=[
             Property(
                 "catalogue_record",
                 lambda out, **_: _has_keys(out, _catalogue_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
     _admit(
         "subject_grain_reset",
@@ -1409,10 +1431,11 @@ def load_seeds() -> None:
             Property(
                 "reset_record",
                 lambda out, **_: _has_keys(out, _reset_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
     _admit(
         "subject_grain_propose_split",
@@ -1449,10 +1472,11 @@ def load_seeds() -> None:
             Property(
                 "propose_record",
                 lambda out, **_: _has_keys(out, _propose_undo_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
     _named_topics = ["T0", "T1"]
     _name_example = {
@@ -1534,20 +1558,37 @@ def load_seeds() -> None:
         fn=grain.subject_grain_confirm_split,
         inputs={"pending_proposal": "mapping"},
         outputs=_confirm_out,
-        examples=[{"pending_proposal": {}}],
+        examples=[
+            {"pending_proposal": {}},
+            {
+                "pending_proposal": {
+                    "focus": "T1",
+                    "planes_after_accept": {"T0": _chart, "T1": _chart},
+                }
+            },
+        ],
         properties=[
             Property(
                 "confirm_record",
                 lambda pending_proposal, out: _has_keys(out, _confirm_out),
-            )
+            ),
+            Property(
+                "charts_drawn",
+                lambda pending_proposal, out: (
+                    not pending_proposal or _charts_drawn(out)
+                ),
+            ),
         ],
         effect=_grain_effect,
+        version="2",
     )
     _admit(
         "subject_grain_undo_split",
         fn=grain.subject_grain_undo_split,
         inputs={
             "split_undo": "mapping",
+            "embeddings": "matrix",
+            "phrases": "sequence",
             "sigma2": "float",
         },
         outputs=_propose_undo_out,
@@ -1559,20 +1600,38 @@ def load_seeds() -> None:
                     "focus_topic": "T0",
                     "topic_labels": {"T0": "Topic 0"},
                     "topic_parent": {"T0": None},
+                    "uq_by_topic": {"T0": _chart},
+                    "uq_spec": _chart,
+                },
+                "embeddings": None,
+                "phrases": None,
+                "sigma2": None,
+            },
+            {
+                # Charts saved empty before CIP-0011 are drawn again.
+                "split_undo": {
+                    "topic_keys": ["T0"],
+                    "responsibilities": [[1.0]] * len(_grain_emb),
+                    "focus_topic": "T0",
+                    "topic_labels": {"T0": "Topic 0"},
+                    "topic_parent": {"T0": None},
                     "uq_by_topic": {"T0": {}},
                     "uq_spec": {},
                 },
-                "sigma2": None,
-            }
+                "embeddings": _grain_emb,
+                "phrases": _grain_phrases,
+                "sigma2": 0.05,
+            },
         ],
         properties=[
             Property(
                 "undo_record",
                 lambda out, **_: _has_keys(out, _propose_undo_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
 
     # CIP-0006 Wave 1 — reconstruction + speaker turns.

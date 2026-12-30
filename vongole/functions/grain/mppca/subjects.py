@@ -344,7 +344,7 @@ def subject_grain_propose_split(
     focus_new = after.focus
     proposed = None
     if parent_cf is not None and child_cfs:
-        from ..figures import proposed_split_plotly_spec
+        from ..topic_figures import proposed_split_plotly_spec
 
         # Soft parent mass from before.
         parent_mass = before.responsibilities[:, focus_idx]
