@@ -1100,6 +1100,31 @@
       "qualname": "run_rebuild_speaker_turns",
       "spec_version": "2"
     },
+    "run_stories_follow_stories": {
+      "example_count": 1,
+      "examples_sha256": "b0220f81f318a723d65359aba6e7f74ef5e4a210760a73d07e81a27279d06926",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2026-12-30"
+        },
+        {
+          "artefact": "1 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2026-12-30"
+        }
+      ],
+      "implementation_sha256": "4ceb2d34759b91b9b3d1ad6524257112e045be9fa34be26ac41b57e16cd40af9",
+      "module": "vongole.functions.stories",
+      "name": "run_stories_follow_stories",
+      "qualname": "run_stories_follow_stories",
+      "spec_version": "1"
+    },
     "run_wordlist_floor": {
       "example_count": 1,
       "examples_sha256": "f0a50104c27af3f995f88bbcf45e12e7a69bda49b7b126dc5d6bbd6a54b3dd3a",
