@@ -69,3 +69,6 @@ Built on the branch `cip000F-signed-claims`, as `register_access_function` in `v
   Naming the file in `data_files` covers its contents.
 - Tried on lynguine's ten functions: all but `today` have a digest, which covers between 4 and 21
   modules. `today` is not yet a function defined in lynguine.
+- lynguine has since decided to retire `today` and register the other nine (its CIP-0044). This
+  needs no change here. When lynguine removes it, take `today` out of
+  `_DEFAULT_ACCESS_NAMESPACE`.

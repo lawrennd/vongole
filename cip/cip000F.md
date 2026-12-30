@@ -246,11 +246,15 @@ to 4 below do not depend on it.
 
 ### lynguine's own functions
 
-lynguine has ten functions of its own, such as `today`, `render_liquid` and
+lynguine has nine functions of its own to register, such as `render_liquid` and
 `document_segment`. They stay there because most need its file readers and its limits on which
 folders may be read (lynguine CIP-0007 and CIP-0044 give the reasons for each).
 
-Where a function lives should not decide what is asked of it. Today it does. These ten have no
+It has a tenth, `today`, which is being retired and will not be registered. lynguine CIP-0044 now
+says that its compute functions depend only on their input, and `today` reads the clock. The
+application gives each run a date instead. Until `today` is removed, it fails every policy.
+
+Where a function lives should not decide what is asked of it. Today it does. These functions have no
 spec, effect or evidence, because vongole only accepts functions from its own package. They are
 available under `restricted` all the same, and a run cannot record the evidence behind them.
 
@@ -270,13 +274,13 @@ still does not import lynguine (REQ-0004).
   alone would miss them. A caller can also supply a strategy file, and as with a callable passed
   by the caller, a claim does not cover it.
 - **The other gates are unchanged.** A function that takes the engine, or is a bound method, is
-  still refused. `render_liquid` and `today` need small changes in lynguine to meet this.
+  still refused. `render_liquid` needs a small change in lynguine to meet this.
 - **Evidence for functions that read files** uses small example files. The evidence includes a
   digest of their contents, not only their names.
 - **Out-of-date evidence does not stop these functions running.** lynguine logs a warning, the
   function counts as having no L1 evidence, and it fails any policy. vongole refuses its own
   components in this case. Doing the same here would let an edit to lynguine stop every flow
-  that uses `today`, even with no policy. A lynguine test fails instead, so a release cannot go
+  that uses `render_liquid`, even with no policy. A lynguine test fails instead, so a release cannot go
   out with stale evidence.
 
 ### An organisation's own functions
@@ -331,7 +335,7 @@ never confuses it with a claim about inspected code. A remote function can never
 5. **Enforcement**:
    - in vongole, let lynguine register its own functions, with digests that cover lynguine's
      source and data files;
-   - in lynguine, through its CIP-0044, register the ten functions, list the functions in a
+   - in lynguine, through its CIP-0044, register its nine functions, list the functions in a
      pipeline, and check each name when it is resolved;
    - in referia, an operator flag.
 6. **Organisation packages**: `admit_from` and the `organisation` profile.
@@ -383,7 +387,8 @@ sixth were settled on 2026-12-29.
 6. **lynguine's own functions.** They stay in lynguine, but are registered with
    vongole to the same standard as its own components. The alternatives were to move them into
    vongole, which would need lynguine's file readers, or to add claims only, which would leave
-   them without a spec or evidence.
+   them without a spec or evidence. `today` was left out on 2026-12-30, because lynguine is
+   retiring it.
 
 ## Related Requirements
 
