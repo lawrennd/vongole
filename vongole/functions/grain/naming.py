@@ -12,6 +12,7 @@ import re
 from typing import Any, Mapping, Optional, Sequence
 
 from ..llm import CompleteFn, llm_complete
+from .topic_figures import _clip_label
 from .topic_naming import (
     _short_parent_for_placeholder,
     subject_grain_apply_focus_label,
@@ -35,20 +36,6 @@ SYSTEM_PROMPT = (
 
 # What the reply parser returns when it finds no label and has no phrases.
 _NO_LABEL = subject_grain_stub_label([], "topic")
-
-
-def _clip_label(text: str, n: int = 28) -> str:
-    """Shorten a label, keeping any ``→ (unnamed N)`` ending so siblings differ."""
-    s = " ".join(str(text).split())
-    if len(s) <= n:
-        return s
-    m = re.search(r"(→\s*\(unnamed\s+\d+\))\s*$", s, flags=re.IGNORECASE)
-    if m:
-        suffix = m.group(1)
-        keep = n - len(suffix) - 1  # room for the ellipsis
-        if keep >= 6:
-            return s[:keep].rstrip() + "…" + suffix
-    return s[: max(1, n - 1)] + "…"
 
 
 def relabel_proposed_split_plotly_spec(
