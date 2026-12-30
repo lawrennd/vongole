@@ -38,6 +38,7 @@ FLAGGED = {
     "llm_extract",
     "llm_extract_phrases",
     "llm_summarise",
+    "subject_grain_name_focus_topic",
     "merge_phrase_lists",
     "segment_dialogue_units",
 }
@@ -210,6 +211,7 @@ def test_components_that_generate_text_do_not_claim_otherwise():
         "llm_extract",
         "llm_extract_phrases",
         "llm_summarise",
+        "subject_grain_name_focus_topic",
     }
     manifest = load_manifest()
     assert manifest
