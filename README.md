@@ -81,6 +81,7 @@ For referia development once it inherits vongole, install editable vongole into 
 |------|------|
 | `vongole/registry.py` | Admission API (`register_component`, Spec, Evidence, L0/L1) |
 | `vongole/evidence/` | Stored L1 artefact (`seeds.json`) + load/write helpers |
+| `vongole/access.py` | Lets lynguine register its own functions, such as `today` (CIP-000F) |
 | `vongole/claims/` | Claims about components, their manifest, and the checks behind them (CIP-000F) |
 | `vongole/seeds.py` | Seed catalogue + deferred/out-of-scope inventory |
 | `vongole/functions/` | Seed implementations (numeric, text, grain, …) |

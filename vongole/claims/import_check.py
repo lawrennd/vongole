@@ -61,7 +61,7 @@ LLM_CLIENTS = (
 
 
 class ExternalImport(NamedTuple):
-    """One import of a package outside vongole and the standard library."""
+    """One import from outside vongole, the module's package and the standard library."""
 
     module: str
     imported: str
@@ -71,6 +71,7 @@ class ExternalImport(NamedTuple):
 @lru_cache(maxsize=None)
 def _external_imports(module: str, _digest: str) -> tuple[ExternalImport, ...]:
     found: set[ExternalImport] = set()
+    own = {"vongole", module.partition(".")[0]}
     for name, (_, source) in digest._covered_sources(module).items():
         for node in ast.walk(ast.parse(source)):
             if isinstance(node, ast.Import):
@@ -83,13 +84,13 @@ def _external_imports(module: str, _digest: str) -> tuple[ExternalImport, ...]:
                 continue
             for target in targets:
                 top = target.partition(".")[0]
-                if top != "vongole" and top not in sys.stdlib_module_names:
+                if top not in own and top not in sys.stdlib_module_names:
                     found.add(ExternalImport(name, target, node.lineno))
     return tuple(sorted(found))
 
 
 def external_imports(module: str) -> tuple[ExternalImport, ...]:
-    """Third-party imports in ``module`` and the vongole modules it depends on."""
+    """Third-party imports in ``module`` and the covered modules it depends on."""
     # The digest is part of the cache key, so edited source is read again.
     return _external_imports(module, digest.module_digest(module))
 

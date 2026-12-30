@@ -397,7 +397,7 @@ sixth were settled on 2026-12-29.
 - [x] Claims and manifest
 - [x] Policy and check
 - [ ] Signatures
-- [ ] Registration of lynguine's own functions
+- [x] A way for lynguine to register its own functions (`vongole/access.py`)
 - [ ] Enforcement in lynguine and referia
 - [ ] Organisation packages and profile
 - [ ] Run record

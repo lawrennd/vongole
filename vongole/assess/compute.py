@@ -166,7 +166,8 @@ class Compute(lynguine.assess.compute.Compute):
     def resolve_arg_types(self, fname: str) -> Mapping[str, str] | None:
         """Expose admitted (and under development, candidate) ``Spec.inputs`` for CIP-001F coercion."""
         entry = get_registry().get(fname)
-        if entry is not None:
+        # Registering one of lynguine's own functions must not change its arguments.
+        if entry is not None and not entry.access:
             return dict(entry.spec.inputs)
         if self._compute_profile == PROFILE_DEVELOPMENT:
             cand = get_candidates().get(fname)

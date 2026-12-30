@@ -1,7 +1,7 @@
 ---
 id: "2026-12-30_cip000f-register-lynguine-functions"
 title: "Let lynguine register its own functions"
-status: "Proposed"
+status: "In Progress"
 priority: "High"
 created: "2026-12-30"
 last_updated: "2026-12-30"
@@ -25,18 +25,18 @@ policy.
 
 ## Acceptance Criteria
 
-- [ ] A function defined in the `lynguine` package can be registered under a name in the access namespace
-- [ ] A function from any other package is refused, and so is a lynguine function under a name that is not reserved
-- [ ] vongole's own import allowlist does not change, and nothing else can be admitted under a reserved name
-- [ ] Functions that take the engine, and bound methods, are still refused
-- [ ] The digest covers the lynguine modules that the function's module imports, directly or indirectly, and any data files named when it is registered
-- [ ] Changing one of those modules or files makes the function's claims stale
-- [ ] The caller can supply its own stored evidence and claims manifest
-- [ ] With out-of-date evidence, the function has no L1 evidence and fails a policy, but registering it does not raise
-- [ ] `check_components` checks a registered lynguine function like any other. One that is not registered still fails as `lynguine`
-- [ ] `admitted_compute_entries` does not return lynguine functions, so that lynguine does not list them twice
-- [ ] Existing digests, stored evidence and claims do not change
-- [ ] vongole still installs and imports without lynguine
+- [x] A function defined in the `lynguine` package can be registered under a name in the access namespace
+- [x] A function from any other package is refused, and so is a lynguine function under a name that is not reserved
+- [x] vongole's own import allowlist does not change, and nothing else can be admitted under a reserved name
+- [x] Functions that take the engine, and bound methods, are still refused
+- [x] The digest covers the lynguine modules that the function's module imports, directly or indirectly, and any data files named when it is registered
+- [x] Changing one of those modules or files makes the function's claims stale
+- [x] The caller can supply its own stored evidence and claims manifest
+- [x] With out-of-date evidence, the function has no L1 evidence and fails a policy, but registering it does not raise
+- [x] `check_components` checks a registered lynguine function like any other. One that is not registered still fails as `lynguine`
+- [x] `admitted_compute_entries` does not return lynguine functions, so that lynguine does not list them twice
+- [x] Existing digests, stored evidence and claims do not change
+- [x] vongole still installs and imports without lynguine
 
 ## Implementation Notes
 
@@ -55,3 +55,17 @@ policy.
 ### 2026-12-30
 
 Task created with Proposed status.
+
+Built on the branch `cip000F-signed-claims`, as `register_access_function` in `vongole/access.py`.
+
+- A function that needs an argument its spec leaves out is refused. This catches one that takes
+  the engine even if lynguine's list does not say so.
+- Missing or malformed evidence is treated like out-of-date evidence. The reason is kept in
+  `evidence_problem`, and lynguine decides whether to warn.
+- vongole's engine uses specs to convert argument types. It leaves these functions out, so that
+  registering them does not change how flows call them. lynguine's own `resolve_arg_types` needs
+  the same change before it registers them.
+- For an example that reads a file, the evidence holds the file's path but not its contents.
+  Naming the file in `data_files` covers its contents.
+- Tried on lynguine's ten functions: all but `today` have a digest, which covers between 4 and 21
+  modules. `today` is not yet a function defined in lynguine.
