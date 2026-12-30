@@ -15,6 +15,9 @@ Not covered:
 - Third-party packages.
 - Imports built at run time, for example with ``importlib``.
 - The ``__init__`` of a parent package, unless a name is imported from it.
+
+``vongole.evidence.study`` follows imports in the same way through a study's own
+code, for candidates.
 """
 
 from __future__ import annotations
@@ -24,7 +27,7 @@ import hashlib
 import inspect
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from vongole.registry import AdmissionError
 
@@ -51,29 +54,45 @@ def _read_source(path: Path) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
-def _imported_modules(module: str, path: Path, source: str) -> set[str]:
-    """Names of ``vongole.functions`` modules that ``source`` imports."""
+# Import statements as written: (level, module, name). ``import a.b`` has no name.
+Imports = tuple[tuple[int, str, str | None], ...]
+Locate = Callable[[str], Path | None]
+
+
+def _import_statements(tree: ast.AST) -> Imports:
+    found: dict[tuple[int, str, str | None], None] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                found[0, alias.name, None] = None
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                found[node.level, node.module or "", alias.name] = None
+    return tuple(found)
+
+
+def _imported_modules(
+    module: str, path: Path, imports: Imports, locate: Locate
+) -> set[str]:
+    """Names of the modules ``imports`` leads to, of those ``locate`` can find."""
     package = module if path.name == "__init__.py" else module.rpartition(".")[0]
     found: set[str] = set()
-    for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Import):
-            found.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom):
-            base = node.module or ""
-            if node.level:
-                parents = package.split(".")
-                parents = parents[: len(parents) - node.level + 1]
-                base = ".".join([*parents, base] if base else parents)
-            for alias in node.names:
-                # ``from pkg import name``: a submodule, or an attribute of pkg.
-                submodule = f"{base}.{alias.name}"
-                found.add(submodule if _module_path(submodule) else base)
-    return {
-        name
-        for name in found
-        if name == FUNCTIONS_PACKAGE or name.startswith(FUNCTIONS_PACKAGE + ".")
-        if _module_path(name) is not None
-    }
+    for level, base, name in imports:
+        if level:
+            parents = package.split(".")
+            parents = parents[: len(parents) - level + 1]
+            base = ".".join([*parents, base] if base else parents)
+        # ``from pkg import name``: a submodule, or an attribute of pkg.
+        submodule = f"{base}.{name}"
+        found.add(submodule if name is not None and locate(submodule) else base)
+    return {name for name in found if locate(name) is not None}
+
+
+def _functions_path(module: str) -> Path | None:
+    """Source file of a ``vongole.functions`` module, or None for any other."""
+    if module == FUNCTIONS_PACKAGE or module.startswith(FUNCTIONS_PACKAGE + "."):
+        return _module_path(module)
+    return None
 
 
 def _covered_sources(module: str) -> dict[str, tuple[Path, str]]:
@@ -89,8 +108,17 @@ def _covered_sources(module: str) -> dict[str, tuple[Path, str]]:
             raise AdmissionError(f"Cannot find the source of module {name!r}")
         source = _read_source(path)
         covered[name] = (path, source)
-        pending.extend(_imported_modules(name, path, source))
+        imports = _import_statements(ast.parse(source))
+        pending.extend(_imported_modules(name, path, imports, _functions_path))
     return covered
+
+
+def combined_digest(digests: Mapping[str, str]) -> str:
+    """One SHA-256 for several named ones, whatever their order."""
+    digest = hashlib.sha256()
+    for name in sorted(digests):
+        digest.update(f"{name}\0{digests[name]}\n".encode("utf-8"))
+    return digest.hexdigest()
 
 
 @lru_cache(maxsize=None)
@@ -101,11 +129,13 @@ def _module_digest(module: str) -> tuple[str, frozenset[Path]]:
     use, and several components share each module.
     """
     covered = _covered_sources(module)
-    digest = hashlib.sha256()
-    for name in sorted(covered):
-        source_hash = hashlib.sha256(covered[name][1].encode("utf-8")).hexdigest()
-        digest.update(f"{name}\0{source_hash}\n".encode("utf-8"))
-    return digest.hexdigest(), frozenset(path for path, _ in covered.values())
+    digest = combined_digest(
+        {
+            name: hashlib.sha256(source.encode("utf-8")).hexdigest()
+            for name, (_, source) in covered.items()
+        }
+    )
+    return digest, frozenset(path for path, _ in covered.values())
 
 
 def module_digest(module: str) -> str:
