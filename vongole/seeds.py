@@ -19,6 +19,7 @@ from vongole.functions import (
     phrases,
     pipeline,
     sequence,
+    stories,
     share_compare,
     stores,
     text,
@@ -1874,6 +1875,88 @@ def load_seeds() -> None:
             "design": "lawrennd",
             "body": "ported-referia",
             "seed": "cip0006-wave1",
+        },
+    )
+
+    # CIP-0010 — two speakers alternate, and stories come in runs of four.
+    _story_turns = ["x" if (i // 4) % 3 == 0 else "." for i in range(24)]
+    _story_quotes = [f"made-up point number {i}" for i in range(24)]
+    _story_example = {
+        "turn_doc_ids": ["t1.docx"] * 24,
+        "turn_indices": list(range(24)),
+        "turn_speakers": [f"s{i % 2 + 2}" for i in range(24)],
+        "turn_texts": [f"Well, {quote}, I think." for quote in _story_quotes],
+        "turn_facilitators": [False] * 24,
+        "turn_rounds": ["r1"] * 24,
+        "point_doc_ids": ["t1.docx"] * 24,
+        "point_quotes": _story_quotes,
+        "point_bases": [
+            "personal_experience" if s == "x" else "principle" for s in _story_turns
+        ],
+        "point_unit_ids": [f"u{i}" for i in range(24)],
+        "point_topics": ["A"] * 24,
+        "point_rounds": ["r1"] * 24,
+        "point_groups": ["workshop"] * 24,
+        "labelled_round": "r1",
+        "point_group": "workshop",
+        "story_bases": ["personal_experience"],
+        "lookbacks": [1, 2],
+        "n_shuffles": 50,
+        "seed": 0,
+        "cross_unit_only": False,
+        "missing_hint": "",
+    }
+
+    _admit(
+        "run_stories_follow_stories",
+        fn=stories.run_stories_follow_stories,
+        inputs={
+            "turn_doc_ids": "sequence",
+            "turn_indices": "sequence",
+            "turn_speakers": "sequence",
+            "turn_texts": "sequence",
+            "turn_facilitators": "sequence",
+            "turn_rounds": "sequence",
+            "point_doc_ids": "sequence",
+            "point_quotes": "sequence",
+            "point_bases": "sequence",
+            "point_unit_ids": "sequence",
+            "point_topics": "sequence",
+            "point_rounds": "sequence",
+            "point_groups": "sequence",
+            "labelled_round": "str",
+            "point_group": "str",
+            "story_bases": "sequence",
+            "lookbacks": "sequence",
+            "n_shuffles": "int",
+            "seed": "int",
+            "cross_unit_only": "bool",
+            "missing_hint": "str",
+        },
+        outputs="tuple",
+        examples=[_story_example],
+        properties=[
+            Property(
+                "row_per_lookback",
+                lambda out, lookbacks, turn_texts, **_: (
+                    [row["lookback"] for row in out[0]] == list(lookbacks)
+                    and out[2] == len(turn_texts)
+                ),
+            ),
+            Property(
+                "finds_planted_effect",
+                lambda out, **_: all(row["gap"] > 0.1 for row in out[0]),
+            ),
+            Property(
+                "report_has_no_quotes",
+                lambda out, point_quotes, **_: not any(q in out[1] for q in point_quotes),
+            ),
+        ],
+        effect="pure-seeded",
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0010",
         },
     )
 
