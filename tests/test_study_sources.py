@@ -31,17 +31,22 @@ def {name}(x=""):
 """
 
 
+def _forget_study_modules() -> None:
+    """Other tests load a ``_compute`` too, and a package with no file is easily missed."""
+    for name in list(sys.modules):
+        if name.split(".")[0] in ("_compute", "extra") or name.startswith(("study_", "_vongole_candidate_")):
+            del sys.modules[name]
+
+
 @pytest.fixture
 def root(tmp_path, monkeypatch):
-    """A study root whose modules are forgotten afterwards."""
-    before = set(sys.modules)
+    """A study root, with no study module loaded before or after."""
     monkeypatch.setattr(sys, "path", list(sys.path))
     clear_candidates()
+    _forget_study_modules()
     yield tmp_path.resolve()
     clear_candidates()
-    for name in set(sys.modules) - before:
-        if str(tmp_path) in str(getattr(sys.modules[name], "__file__", "")):
-            del sys.modules[name]
+    _forget_study_modules()
 
 
 def _write(root: Path, **files: str) -> None:
