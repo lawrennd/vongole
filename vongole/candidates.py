@@ -25,8 +25,10 @@ import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType
 from typing import Any, Callable, Generator, Iterable, Mapping, MutableMapping, Sequence
 
+from vongole.evidence.study import read_study_source, study_module_path
 from vongole.registry import (
     AdmissionError,
     Spec,
@@ -40,6 +42,8 @@ from vongole.registry import (
 from vongole.seeds import load_seeds
 
 PROFILE_DEVELOPMENT = "development"
+
+_LOOSE_MODULE_PREFIX = "_vongole_candidate_"
 
 
 @dataclass(frozen=True)
@@ -303,6 +307,7 @@ def _import_file_under_root(py_file: Path, root: Path) -> None:
 
     if mod_parts and all(part.isidentifier() for part in mod_parts):
         mod_name = ".".join(mod_parts)
+        _LOADED_SOURCES.pop(mod_name, None)
         if mod_name in sys.modules:
             importlib.reload(sys.modules[mod_name])
         else:
@@ -312,13 +317,106 @@ def _import_file_under_root(py_file: Path, root: Path) -> None:
     slug = "_".join(
         "".join(ch if ch.isalnum() else "_" for ch in part) for part in parts
     )
-    mod_name = f"_vongole_candidate_{slug}"
+    mod_name = f"{_LOOSE_MODULE_PREFIX}{slug}"
     spec = importlib.util.spec_from_file_location(mod_name, py_file)
     if spec is None or spec.loader is None:
         raise ImportError(f"Cannot load candidate module from {str(py_file)!r}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[mod_name] = module
     spec.loader.exec_module(module)
+
+
+def candidate_files(
+    candidate_paths: Iterable[str | os.PathLike[str]],
+    *,
+    project_root: str | os.PathLike[str],
+) -> list[Path]:
+    """The files :func:`load_candidate_paths` imports, in order, without importing them.
+
+    Raises the same :class:`ValueError` for a path that is missing or outside
+    ``project_root``.
+    """
+    root = Path(project_root).resolve()
+    targets: list[Path] = []
+    for raw_item in candidate_paths:
+        raw_str = os.fspath(raw_item)
+        candidate_path = Path(raw_str)
+        if not candidate_path.is_absolute():
+            candidate_path = root / candidate_path
+        target = _ensure_confined(candidate_path, root, raw=raw_str)
+        if not target.exists():
+            raise ValueError(
+                f"Candidate path {raw_str!r} does not exist under {str(root)!r}"
+            )
+        targets.append(target)
+
+    files: list[Path] = []
+    for target in targets:
+        if target.is_file():
+            if target.suffix != ".py":
+                raise ValueError(
+                    f"Candidate file {str(target)!r} must be a .py module"
+                )
+            files.append(target)
+            continue
+
+        if not target.is_dir():
+            raise ValueError(
+                f"Candidate path {str(target)!r} is neither a directory nor a .py file"
+            )
+
+        pkg_init = target / "__init__.py"
+        found = [pkg_init] if pkg_init.exists() else []
+        for py_file in sorted(target.rglob("*.py")):
+            if "__pycache__" in py_file.parts or py_file == pkg_init:
+                continue
+            if py_file.stem.startswith("_") and py_file.name != "__init__.py":
+                continue
+            found.append(py_file)
+        files += [_ensure_confined(path, root, raw=str(path)) for path in found]
+    return files
+
+
+# Study modules by name: the module, and the digest of its file when it was loaded.
+_LOADED_SOURCES: dict[str, tuple[ModuleType, Path, str]] = {}
+
+
+def loaded_study_sources(project_root: str | os.PathLike[str]) -> dict[str, str]:
+    """SHA-256 of the study files this process has loaded, as they were then.
+
+    A process keeps the helpers it has imported even if their files change, so
+    this can differ from what is on disk. Files are named by their path from
+    ``project_root``.
+
+    A module is first noted when candidates are loaded, or on the first call
+    after it was imported. A change between its import and that call is missed.
+    """
+    root = Path(project_root).resolve()
+    for name, module in list(sys.modules.items()):
+        noted = _LOADED_SOURCES.get(name)
+        if noted is not None and noted[0] is module:
+            continue
+        file = getattr(module, "__file__", None)
+        if not isinstance(file, str):
+            continue
+        if name.startswith(_LOOSE_MODULE_PREFIX):
+            path = Path(file)
+        else:
+            # A module of an environment kept inside the study is not the study's.
+            found = study_module_path(name, root)
+            if found is None or found.resolve() != Path(file).resolve():
+                continue
+            path = found
+        try:
+            sha256 = read_study_source(path).sha256
+        except OSError:
+            continue
+        _LOADED_SOURCES[name] = (module, path, sha256)
+    return {
+        path.relative_to(root).as_posix(): sha256
+        for name, (module, path, sha256) in _LOADED_SOURCES.items()
+        if sys.modules.get(name) is module and path.is_relative_to(root)
+    }
 
 
 def load_candidate_paths(
@@ -337,58 +435,17 @@ def load_candidate_paths(
             f"Candidate project_root {str(root)!r} does not exist or is not a directory"
         )
 
-    paths = list(candidate_paths)
-    if not paths:
+    files = candidate_files(candidate_paths, project_root=root)
+    if not files:
         return list_candidates()
-
-    resolved_targets: list[Path] = []
-    for raw_item in paths:
-        raw_str = os.fspath(raw_item)
-        candidate_path = Path(raw_str)
-        if not candidate_path.is_absolute():
-            candidate_path = root / candidate_path
-        target = _ensure_confined(candidate_path, root, raw=raw_str)
-        if not target.exists():
-            raise ValueError(
-                f"Candidate path {raw_str!r} does not exist under {str(root)!r}"
-            )
-        resolved_targets.append(target)
 
     root_str = str(root)
     if root_str not in sys.path:
         sys.path.insert(0, root_str)
 
-    for target in resolved_targets:
-        if target.is_file():
-            if target.suffix != ".py":
-                raise ValueError(
-                    f"Candidate file {str(target)!r} must be a .py module"
-                )
-            _import_file_under_root(target, root)
-            continue
-
-        if not target.is_dir():
-            raise ValueError(
-                f"Candidate path {str(target)!r} is neither a directory nor a .py file"
-            )
-
-        pkg_init = target / "__init__.py"
-        if pkg_init.exists():
-            checked_init = _ensure_confined(pkg_init, root, raw=str(pkg_init))
-            _import_file_under_root(checked_init, root)
-
-        for py_file in sorted(target.rglob("*.py")):
-            if "__pycache__" in py_file.parts:
-                continue
-            if py_file.name == "__init__.py":
-                if py_file != pkg_init:
-                    checked = _ensure_confined(py_file, root, raw=str(py_file))
-                    _import_file_under_root(checked, root)
-                continue
-            if py_file.stem.startswith("_"):
-                continue
-            checked = _ensure_confined(py_file, root, raw=str(py_file))
-            _import_file_under_root(checked, root)
+    for py_file in files:
+        _import_file_under_root(py_file, root)
+    loaded_study_sources(root)  # note what was loaded, before a file can change
 
     # Normalise origins relative to root when possible for clear error/report text.
     for name, entry in list(_CANDIDATES.items()):
@@ -460,6 +517,7 @@ __all__ = [
     "Spec",
     "candidate",
     "candidate_compute_entries",
+    "candidate_files",
     "candidate_not_admitted_error",
     "clear_candidates",
     "development_resolution_scope",
@@ -467,6 +525,7 @@ __all__ = [
     "get_candidates",
     "list_candidates",
     "load_candidate_paths",
+    "loaded_study_sources",
     "resolve_internal_candidate",
     "wrap_for_development_scope",
 ]
