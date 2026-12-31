@@ -1,8 +1,8 @@
 """Document-level EMD, MDS, and permutation tests (CIP-0002 Wave 2).
 
 Ported from referia ``assess.compute.distance`` as free functions. EMD needs
-``vongole[distance]`` (POT); without it the façade returns zero distances and
-a note. Plotly figure specs are plain dicts (no plotly import).
+``vongole[distance]`` (POT); without it the façade raises ``ImportError``.
+Plotly figure specs are plain dicts (no plotly import).
 """
 
 from __future__ import annotations
@@ -706,11 +706,8 @@ def run_document_distance_analysis(
     means = topic_means_from_responsibilities(X, R)
     cost = cosine_ground_cost(means)
     note = ""
-    try:
-        D = emd_distance_matrix(P, cost) if len(docs) else np.zeros((0, 0))
-    except ImportError as exc:
-        note = str(exc)
-        D = np.zeros((len(docs), len(docs)))
+    # A missing POT raises here: zeros would look like a result and be saved.
+    D = emd_distance_matrix(P, cost) if len(docs) else np.zeros((0, 0))
     mds = classical_mds(D, n_components=int(n_components))
     group_labels = _groups_for_docs(
         docs,
@@ -732,16 +729,16 @@ def run_document_distance_analysis(
         "filename",
     }
     if chapter_color and group_labels and n_groups >= len(docs):
-        note = (note + "\n" if note else "") + (
+        note = (
             "Colour is by chapter (one document per group). PERMANOVA is "
             "not identified; read the chapter × lens heatmap and radar."
         )
-    elif group_labels and len(docs) and not note:
+    elif group_labels and len(docs):
         perm_res = permanova(D, group_labels, n_perm=n_perm, seed=seed)
         disp_res = permdisp(D, group_labels, n_perm=n_perm, seed=seed)
         correlates = axis_correlates(mds["coords"], P, topic_labels=topic_labels)
     elif group_labels is None:
-        note = (note + "\n" if note else "") + (
+        note = (
             "No group labels: pack a `groups` array or join `doc_group`. "
             f"group_field={group_field!r}."
         )
