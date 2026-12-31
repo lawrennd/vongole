@@ -80,8 +80,9 @@ For referia development once it inherits vongole, install editable vongole into 
 | Path | Role |
 |------|------|
 | `vongole/registry.py` | Admission API (`register_component`, Spec, Evidence, L0/L1) |
+| `vongole/usage.py` | What each LLM request used, for a caller that asks |
 | `vongole/evidence/` | Stored L1 artefact (`seeds.json`) + load/write helpers |
-| `vongole/access.py` | Lets lynguine register its own functions, such as `today` (CIP-000F) |
+| `vongole/access.py` | Lets lynguine register its own functions, such as `render_liquid` (CIP-000F) |
 | `vongole/claims/` | Claims about components, their manifest, and the checks behind them (CIP-000F) |
 | `vongole/seeds.py` | Seed catalogue + deferred/out-of-scope inventory |
 | `vongole/functions/` | Seed implementations (numeric, text, grain, …) |
@@ -92,6 +93,27 @@ For referia development once it inherits vongole, install editable vongole into 
 | `requirements/` | Requirements (WHAT) — REQ-0001–0003 |
 | `cip/` | CIP-0001–0005 (HOW) |
 | `backlog/infrastructure/` | Implementation tasks |
+
+### LLM usage
+
+The `llm_*` functions return only text or vectors. To see the tokens each request used and
+the model that answered, open a block around the call:
+
+```python
+from vongole import collect_llm_usage
+
+with collect_llm_usage() as usage:
+    reply = llm_complete("Hello")
+usage[0].input_tokens
+```
+
+- There is one record for each successful request. A value that the provider does not report
+  is `None`, not zero.
+- Open the block on the thread that calls the function.
+- An injected `complete=` or `embed=` is not measured. It can report its own usage with
+  `record_llm_usage`.
+- When `llm_embed_extraction_phrases` prefetches whole columns, the first row to run makes
+  the requests for all of them, so their usage is recorded against that row.
 
 ### Evidence reverify
 

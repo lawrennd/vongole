@@ -9,6 +9,7 @@ because that packing is assessment-adjacent, not a pure access stamp.
 
 from __future__ import annotations
 
+import contextvars
 import difflib
 import json
 import re
@@ -652,8 +653,11 @@ def _prefetch_embeddings(
             for batch in batches:
                 run(batch)
         else:
+            # A copy of the context for each batch, so that ``collect_llm_usage`` also
+            # sees requests made on these threads.
+            contexts = [contextvars.copy_context() for _ in batches]
             with ThreadPoolExecutor(max_workers=int(workers)) as pool:
-                list(pool.map(run, batches))
+                list(pool.map(lambda ctx, batch: ctx.run(run, batch), contexts, batches))
         with _EMBED_CACHE_LOCK:
             _PREFETCHED.add(signature)
         return len(todo)

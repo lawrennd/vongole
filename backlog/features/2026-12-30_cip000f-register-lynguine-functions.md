@@ -1,10 +1,10 @@
 ---
 id: "2026-12-30_cip000f-register-lynguine-functions"
 title: "Let lynguine register its own functions"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-30"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 category: "features"
 related_cips: ["000F"]
 owner: "Neil Lawrence"
@@ -72,3 +72,9 @@ Built on the branch `cip000F-signed-claims`, as `register_access_function` in `v
 - lynguine has since decided to retire `today` and register the other nine (its CIP-0044). This
   needs no change here. When lynguine removes it, take `today` out of
   `_DEFAULT_ACCESS_NAMESPACE`.
+
+### 2026-12-31
+
+Merged `main`, whose digests can now cover a study's own code. The two changes to
+`vongole/evidence/digest.py` are combined, and no stored evidence changed. lynguine has merged
+the run date (its PR 197), and its `render_liquid` registers through this route.

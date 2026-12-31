@@ -21,8 +21,8 @@ from vongole.candidates import (
     format_candidates_report,
     get_candidates,
     load_candidate_paths,
+    resolve_internal_candidate,
 )
-from vongole.functions.grain import figures as grain_figures
 from vongole.harness import available_names, make_development_compute, make_restricted_compute
 from vongole.registry import (
     AdmissionError,
@@ -184,24 +184,28 @@ def test_development_resolves_candidates_coerces_types_and_tracks_usage(tmp_path
     assert dev.candidates_used() == ["scale_offset"]
 
 
-def test_internal_figure_stubs_consult_candidates_only_under_development(tmp_path: Path):
+def test_internal_lookup_consults_candidates_only_under_development(tmp_path: Path):
     cand_dir = tmp_path / "_compute"
     cand_dir.mkdir()
     (cand_dir / "grain_figs.py").write_text(
         "from vongole.candidates import candidate, Spec\n"
         "@candidate(\n"
-        "    'local_uq_plotly_spec',\n"
+        "    'trial_figure_spec',\n"
         "    Spec(inputs={'focus': 'int'}, outputs='mapping', effect='pure'),\n"
         ")\n"
-        "def local_uq_plotly_spec(focus: int = 0, **_kwargs):\n"
+        "def trial_figure_spec(focus: int = 0, **_kwargs):\n"
         "    return {'data': [{'focus': focus}], 'layout': {'title': 'candidate'}}\n",
         encoding="utf-8",
     )
 
-    # Register an admitted vongole component that internally calls the figure stub,
-    # mirroring rebuild_uq_by_topic -> figures.local_uq_plotly_spec.
+    # A placeholder for a builder that is not in vongole, and an admitted component
+    # that calls it internally.
+    def placeholder(**kwargs) -> dict[str, object]:
+        cand = resolve_internal_candidate("trial_figure_spec")
+        return cand(**kwargs) if cand is not None else {}
+
     def admitted_caller(focus: int = 0) -> dict[str, object]:
-        return {"uq_spec": grain_figures.local_uq_plotly_spec(focus=focus)}
+        return {"uq_spec": placeholder(focus=focus)}
 
     admitted_caller.__module__ = "vongole.functions.grain"
     register_component(
@@ -222,7 +226,7 @@ def test_internal_figure_stubs_consult_candidates_only_under_development(tmp_pat
         project_root=tmp_path,
     )
     # Direct call outside a development compute execution stays stubbed ({}).
-    assert grain_figures.local_uq_plotly_spec(focus=2) == {}
+    assert placeholder(focus=2) == {}
 
     # Inside a development compute invocation of an ADMITTED component,
     # the internal stub delegates to the candidate and records usage.
@@ -231,7 +235,7 @@ def test_internal_figure_stubs_consult_candidates_only_under_development(tmp_pat
     assert result == {
         "uq_spec": {"data": [{"focus": 2}], "layout": {"title": "candidate"}}
     }
-    assert dev.candidates_used() == ["local_uq_plotly_spec"]
+    assert dev.candidates_used() == ["trial_figure_spec"]
 
     # Under restricted, even with the candidate still in _CANDIDATES, stub returns {}.
     restricted = make_restricted_compute()

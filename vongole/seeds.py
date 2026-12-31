@@ -19,6 +19,7 @@ from vongole.functions import (
     phrases,
     pipeline,
     sequence,
+    stories,
     share_compare,
     stores,
     text,
@@ -1027,7 +1028,7 @@ def load_seeds() -> None:
         provenance=_wave_d_prov,
     )
 
-    # --- CIP-0003 Wave E: grain / VQ (plotly stubs; sklearn optional) ---
+    # --- CIP-0003 Wave E: grain / VQ (sklearn optional) ---
     _grain_emb = [
         [1.0, 0.0],
         [0.9, 0.1],
@@ -1040,6 +1041,13 @@ def load_seeds() -> None:
 
     def _has_keys(out, keys) -> bool:
         return isinstance(out, Mapping) and all(k in out for k in keys)
+
+    def _charts_drawn(out, **_: Any) -> bool:
+        """Every topic has a chart, and no chart is empty (CIP-0011)."""
+        charts = out["uq_by_topic"] or {}
+        return set(out.get("topic_keys", ())) <= set(charts) and all(
+            chart and chart.get("data") for chart in (out["uq_spec"], *charts.values())
+        )
 
     _catalogue_out = {
         "responsibilities": "matrix",
@@ -1082,10 +1090,11 @@ def load_seeds() -> None:
         **_catalogue_out,
         "pending_proposal": "mapping",
         "split_undo": "mapping",
-        "selected": "str",
+        "selected_phrase": "str",
     }
 
     _grain_effect = "state-passing"
+    _chart = {"data": [{"type": "scatter", "x": [0.0], "y": [0.0]}], "layout": {}}
     _admit(
         "subject_vq_fit",
         fn=grain.subject_vq_fit,
@@ -1333,10 +1342,11 @@ def load_seeds() -> None:
             Property(
                 "catalogue_record",
                 lambda out, **_: _has_keys(out, _catalogue_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
     _admit(
         "subject_grain_fit",
@@ -1366,16 +1376,29 @@ def load_seeds() -> None:
                 "em_accept": 10,
                 "kmeans_n_init": 3,
                 "kmeans_max_iter": 50,
-            }
+            },
+            {
+                "embeddings": _grain_emb,
+                "phrases": _grain_phrases,
+                "cluster_method": "agglomerative",
+                "n_clusters": 2,
+                "force_refit": True,
+                "seed": 0,
+                "sigma2": 0.05,
+                "em_accept": 10,
+                "kmeans_n_init": 3,
+                "kmeans_max_iter": 50,
+            },
         ],
         properties=[
             Property(
                 "catalogue_record",
                 lambda out, **_: _has_keys(out, _catalogue_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
     _admit(
         "subject_grain_reset",
@@ -1409,10 +1432,11 @@ def load_seeds() -> None:
             Property(
                 "reset_record",
                 lambda out, **_: _has_keys(out, _reset_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
     _admit(
         "subject_grain_propose_split",
@@ -1449,10 +1473,11 @@ def load_seeds() -> None:
             Property(
                 "propose_record",
                 lambda out, **_: _has_keys(out, _propose_undo_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
     _named_topics = ["T0", "T1"]
     _name_example = {
@@ -1534,20 +1559,37 @@ def load_seeds() -> None:
         fn=grain.subject_grain_confirm_split,
         inputs={"pending_proposal": "mapping"},
         outputs=_confirm_out,
-        examples=[{"pending_proposal": {}}],
+        examples=[
+            {"pending_proposal": {}},
+            {
+                "pending_proposal": {
+                    "focus": "T1",
+                    "planes_after_accept": {"T0": _chart, "T1": _chart},
+                }
+            },
+        ],
         properties=[
             Property(
                 "confirm_record",
                 lambda pending_proposal, out: _has_keys(out, _confirm_out),
-            )
+            ),
+            Property(
+                "charts_drawn",
+                lambda pending_proposal, out: (
+                    not pending_proposal or _charts_drawn(out)
+                ),
+            ),
         ],
         effect=_grain_effect,
+        version="2",
     )
     _admit(
         "subject_grain_undo_split",
         fn=grain.subject_grain_undo_split,
         inputs={
             "split_undo": "mapping",
+            "embeddings": "matrix",
+            "phrases": "sequence",
             "sigma2": "float",
         },
         outputs=_propose_undo_out,
@@ -1559,20 +1601,38 @@ def load_seeds() -> None:
                     "focus_topic": "T0",
                     "topic_labels": {"T0": "Topic 0"},
                     "topic_parent": {"T0": None},
+                    "uq_by_topic": {"T0": _chart},
+                    "uq_spec": _chart,
+                },
+                "embeddings": None,
+                "phrases": None,
+                "sigma2": None,
+            },
+            {
+                # Charts saved empty before CIP-0011 are drawn again.
+                "split_undo": {
+                    "topic_keys": ["T0"],
+                    "responsibilities": [[1.0]] * len(_grain_emb),
+                    "focus_topic": "T0",
+                    "topic_labels": {"T0": "Topic 0"},
+                    "topic_parent": {"T0": None},
                     "uq_by_topic": {"T0": {}},
                     "uq_spec": {},
                 },
-                "sigma2": None,
-            }
+                "embeddings": _grain_emb,
+                "phrases": _grain_phrases,
+                "sigma2": 0.05,
+            },
         ],
         properties=[
             Property(
                 "undo_record",
                 lambda out, **_: _has_keys(out, _propose_undo_out),
-            )
+            ),
+            Property("charts_drawn", _charts_drawn),
         ],
         effect=_grain_effect,
-        version="2",
+        version="3",
     )
 
     # CIP-0006 Wave 1 — reconstruction + speaker turns.
@@ -1815,6 +1875,88 @@ def load_seeds() -> None:
             "design": "lawrennd",
             "body": "ported-referia",
             "seed": "cip0006-wave1",
+        },
+    )
+
+    # CIP-0010 — two speakers alternate, and stories come in runs of four.
+    _story_turns = ["x" if (i // 4) % 3 == 0 else "." for i in range(24)]
+    _story_quotes = [f"made-up point number {i}" for i in range(24)]
+    _story_example = {
+        "turn_doc_ids": ["t1.docx"] * 24,
+        "turn_indices": list(range(24)),
+        "turn_speakers": [f"s{i % 2 + 2}" for i in range(24)],
+        "turn_texts": [f"Well, {quote}, I think." for quote in _story_quotes],
+        "turn_facilitators": [False] * 24,
+        "turn_rounds": ["r1"] * 24,
+        "point_doc_ids": ["t1.docx"] * 24,
+        "point_quotes": _story_quotes,
+        "point_bases": [
+            "personal_experience" if s == "x" else "principle" for s in _story_turns
+        ],
+        "point_unit_ids": [f"u{i}" for i in range(24)],
+        "point_topics": ["A"] * 24,
+        "point_rounds": ["r1"] * 24,
+        "point_groups": ["workshop"] * 24,
+        "labelled_round": "r1",
+        "point_group": "workshop",
+        "story_bases": ["personal_experience"],
+        "lookbacks": [1, 2],
+        "n_shuffles": 50,
+        "seed": 0,
+        "cross_unit_only": False,
+        "missing_hint": "",
+    }
+
+    _admit(
+        "run_stories_follow_stories",
+        fn=stories.run_stories_follow_stories,
+        inputs={
+            "turn_doc_ids": "sequence",
+            "turn_indices": "sequence",
+            "turn_speakers": "sequence",
+            "turn_texts": "sequence",
+            "turn_facilitators": "sequence",
+            "turn_rounds": "sequence",
+            "point_doc_ids": "sequence",
+            "point_quotes": "sequence",
+            "point_bases": "sequence",
+            "point_unit_ids": "sequence",
+            "point_topics": "sequence",
+            "point_rounds": "sequence",
+            "point_groups": "sequence",
+            "labelled_round": "str",
+            "point_group": "str",
+            "story_bases": "sequence",
+            "lookbacks": "sequence",
+            "n_shuffles": "int",
+            "seed": "int",
+            "cross_unit_only": "bool",
+            "missing_hint": "str",
+        },
+        outputs="tuple",
+        examples=[_story_example],
+        properties=[
+            Property(
+                "row_per_lookback",
+                lambda out, lookbacks, turn_texts, **_: (
+                    [row["lookback"] for row in out[0]] == list(lookbacks)
+                    and out[2] == len(turn_texts)
+                ),
+            ),
+            Property(
+                "finds_planted_effect",
+                lambda out, **_: all(row["gap"] > 0.1 for row in out[0]),
+            ),
+            Property(
+                "report_has_no_quotes",
+                lambda out, point_quotes, **_: not any(q in out[1] for q in point_quotes),
+            ),
+        ],
+        effect="pure-seeded",
+        provenance={
+            "design": "lawrennd",
+            "body": "ported-referia",
+            "seed": "cip0010",
         },
     )
 

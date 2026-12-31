@@ -1,6 +1,6 @@
 """Register lynguine's own compute functions (CIP-000F, phase 5).
 
-lynguine has a few functions of its own, such as ``today``. They stay in lynguine, with
+lynguine has a few functions of its own, such as ``render_liquid``. They stay in lynguine, with
 their specs, examples, stored evidence and claims, but are held to the same standard as
 vongole's components.
 

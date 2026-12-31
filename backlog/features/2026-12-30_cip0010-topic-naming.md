@@ -1,12 +1,13 @@
 ---
 id: "2026-12-30_cip0010-topic-naming"
 title: "CIP-0010: Admit subject_grain_name_focus_topic"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-30"
 last_updated: "2026-12-30"
 category: "features"
 related_cips: ["0010"]
+github_prs: [62]
 owner: "lawrennd"
 dependencies: []
 tags:
@@ -62,3 +63,7 @@ Implemented in `vongole/functions/grain/naming.py`, on branch `cip0010-naming-an
 - On copies of three studies, Propose then Name works from the page, with a stand-in LLM. No
   live call has been made.
 - Python 3.13 is left to CI.
+
+### 2026-12-30 (completed)
+
+Merged in PR 62, with CI passing on Python 3.12 and 3.13.

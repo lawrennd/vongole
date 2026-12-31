@@ -115,7 +115,7 @@ def _hard_figure_map(
     distances: np.ndarray | None = None,
     title: str = "cluster PCA",
 ) -> dict[str, dict[str, Any]]:
-    from .figures import (
+    from .topic_figures import (
         cluster_dendrogram_plotly_spec,
         cluster_pca_plotly_spec,
     )
@@ -282,5 +282,5 @@ def subject_grain_reset(
     pending, undo = _empty_pending()
     out["pending_proposal"] = pending
     out["split_undo"] = undo
-    out["selected"] = ""
+    out["selected_phrase"] = ""
     return out

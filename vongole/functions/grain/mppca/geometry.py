@@ -117,7 +117,7 @@ def rebuild_uq_by_topic(
     topic_prefix: str = "T",
 ) -> dict[str, dict[str, Any]]:
     """Build ``{Tj: local_uq_plotly_spec(...)}`` for every component."""
-    from ..figures import local_uq_plotly_spec
+    from ..topic_figures import local_uq_plotly_spec
 
     R = np.asarray(responsibilities, float)
     keys = topic_keys(R.shape[1], prefix=topic_prefix)

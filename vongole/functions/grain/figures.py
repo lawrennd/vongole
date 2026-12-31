@@ -1,13 +1,9 @@
 """Plotly figure specs for grain/VQ (no plotly or sklearn dependency).
 
-Assess stores figure specs as plain JSON-compatible dicts. MPPCA and cluster
-figure specs stay in referia unless promoted by their own CIP (CIP-0005 Layer
-4). ``vq_projection_walk_plotly_spec`` was ported here in CIP-0009 using a
-centred numpy SVD in place of scikit-learn PCA.
-
-Under ``compute_profile="development"`` (CIP-000A), the remaining stubs
-delegate to registered candidates of the same name and record usage. Under
-``restricted`` and ``unrestricted``, stubs never consult candidates.
+Assess stores figure specs as plain JSON-compatible dicts.
+``vq_projection_walk_plotly_spec`` was ported here in CIP-0009 using a centred
+numpy SVD in place of scikit-learn PCA. The topic and cluster charts are in
+``topic_figures.py`` (CIP-0011).
 """
 
 from __future__ import annotations
@@ -16,46 +12,12 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from vongole.candidates import resolve_internal_candidate
-
 __all__ = [
-    "cluster_dendrogram_plotly_spec",
-    "cluster_pca_plotly_spec",
-    "local_uq_plotly_spec",
-    "proposed_split_plotly_spec",
     "stiefel_step_scale",
     "vq_projection_walk_plotly_spec",
 ]
 
 _UQ_PALETTE = ("#2a78d6", "#eb6834", "#3d9b8f", "#8b5cf6", "#c45c26", "#5a6a7a")
-
-
-def local_uq_plotly_spec(*args: Any, **kwargs: Any) -> dict[str, Any]:
-    cand = resolve_internal_candidate("local_uq_plotly_spec")
-    if cand is not None:
-        return cand(*args, **kwargs)
-    return {}
-
-
-def proposed_split_plotly_spec(*args: Any, **kwargs: Any) -> dict[str, Any]:
-    cand = resolve_internal_candidate("proposed_split_plotly_spec")
-    if cand is not None:
-        return cand(*args, **kwargs)
-    return {}
-
-
-def cluster_pca_plotly_spec(*args: Any, **kwargs: Any) -> dict[str, Any]:
-    cand = resolve_internal_candidate("cluster_pca_plotly_spec")
-    if cand is not None:
-        return cand(*args, **kwargs)
-    return {}
-
-
-def cluster_dendrogram_plotly_spec(*args: Any, **kwargs: Any) -> dict[str, Any]:
-    cand = resolve_internal_candidate("cluster_dendrogram_plotly_spec")
-    if cand is not None:
-        return cand(*args, **kwargs)
-    return {}
 
 
 def _ellipse_polyline(
