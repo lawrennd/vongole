@@ -344,7 +344,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.llm",
       "name": "llm_chat",
       "qualname": "llm_chat",
@@ -369,7 +369,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.llm",
       "name": "llm_classify",
       "qualname": "llm_classify",
@@ -394,7 +394,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.llm",
       "name": "llm_classify_grounds",
       "qualname": "llm_classify_grounds",
@@ -419,7 +419,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.llm",
       "name": "llm_complete",
       "qualname": "llm_complete",
@@ -444,7 +444,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.llm",
       "name": "llm_embed",
       "qualname": "llm_embed",
@@ -469,7 +469,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.phrases",
       "name": "llm_embed_extraction_phrases",
       "qualname": "llm_embed_extraction_phrases",
@@ -494,7 +494,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.llm",
       "name": "llm_extract",
       "qualname": "llm_extract",
@@ -519,7 +519,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.phrases",
       "name": "llm_extract_phrases",
       "qualname": "llm_extract_phrases",
@@ -544,7 +544,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.llm",
       "name": "llm_summarise",
       "qualname": "llm_summarise",
@@ -644,7 +644,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.phrases",
       "name": "merge_phrase_lists",
       "qualname": "merge_phrase_lists",
@@ -1169,7 +1169,7 @@
           "recorded": "2026-12-28"
         }
       ],
-      "implementation_sha256": "8f5418410d93efeb39aa9156f522b5e6598462f0fa295131880c79bd059198bf",
+      "implementation_sha256": "8fe738d2ba9848a74665fbe62247ae7638cdd0f5b9477410f4bee625936e51f3",
       "module": "vongole.functions.phrases",
       "name": "segment_dialogue_units",
       "qualname": "segment_dialogue_units",

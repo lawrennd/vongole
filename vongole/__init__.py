@@ -32,12 +32,14 @@ from vongole.registry import (
     set_access_namespace,
 )
 from vongole.seeds import deferred_seed_names, load_seeds
+from vongole.usage import LLMUsage, collect_llm_usage, record_llm_usage
 
 __all__ = [
     "AdmissionError",
     "CandidateEntry",
     "Compute",
     "Evidence",
+    "LLMUsage",
     "PROFILE_DEVELOPMENT",
     "Property",
     "Spec",
@@ -45,6 +47,7 @@ __all__ = [
     "attach_implementation",
     "candidate",
     "clear_candidates",
+    "collect_llm_usage",
     "deferred_seed_names",
     "format_candidates_report",
     "get_candidates",
@@ -53,6 +56,7 @@ __all__ = [
     "list_candidates",
     "load_candidate_paths",
     "load_seeds",
+    "record_llm_usage",
     "register_component",
     "set_access_namespace",
 ]

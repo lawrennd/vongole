@@ -3,6 +3,9 @@
 Bodies take an injectable ``complete`` callable so tests can use recorded
 responses without a live network. Default ``complete`` uses the optional
 ``openai`` client when ``vongole[llm]`` is installed.
+
+Requests made with the default client report what they used to
+:func:`vongole.usage.collect_llm_usage`.
 """
 
 from __future__ import annotations
@@ -12,7 +15,9 @@ import os
 import re
 import threading
 import time
-from typing import Any, Callable, Optional, Sequence
+from typing import Any, Callable, Literal, Optional, Sequence
+
+from vongole.usage import LLMUsage, record_llm_usage
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +95,28 @@ def _openai_client(caller: str, injectable: str) -> Any:
         return client
 
 
+def _record_usage(
+    kind: Literal["completion", "embedding"], model: str, response: Any
+) -> None:
+    """Report what ``response`` says it used. Anything it does not say is ``None``."""
+    usage = getattr(response, "usage", None)
+
+    def tokens(name: str) -> int | None:
+        value = getattr(usage, name, None)
+        return value if type(value) is int else None
+
+    version = getattr(response, "model", None)
+    record_llm_usage(
+        LLMUsage(
+            kind=kind,
+            model=model,
+            model_version=version if isinstance(version, str) and version else None,
+            input_tokens=tokens("prompt_tokens"),
+            output_tokens=tokens("completion_tokens"),
+        )
+    )
+
+
 def _default_complete(
     prompt: str,
     *,
@@ -111,6 +138,8 @@ def _default_complete(
         max_tokens=max_tokens,
         **kwargs,
     )
+    # Before reading the reply, which may fail after the request has been paid for.
+    _record_usage("completion", model, resp)
     return resp.choices[0].message.content or ""
 
 
@@ -319,6 +348,7 @@ def llm_embed(
         return embed(payload, model=model, **kwargs)
     client = _openai_client("llm_embed", "embed=")
     resp = _embeddings_create_with_retry(client, model, payload, **kwargs)
+    _record_usage("embedding", model, resp)
     return [item.embedding for item in resp.data]
 
 
