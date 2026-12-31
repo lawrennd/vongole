@@ -233,16 +233,55 @@ names in a pipeline is lynguine's job, since it owns the interface. The list mus
 
 - compute entries in every phase;
 - functions passed as `function_args`;
-- lynguine's own access functions, which declare no effect today and would fail as unknown
-  until someone makes claims about them; and
+- lynguine's own access functions, which fail every policy until they are registered (see
+  below); and
 - functions called from Liquid templates, if any.
 
 Checking the whole pipeline first gives an early, complete answer. The same check when each
 name is resolved catches anything the first pass missed.
 
-The lynguine work needs its own CIP there. Its compute code is under review, so that review
-should leave room for a check at the point where a function name is resolved. Phases 1 to 4
-below do not depend on it.
+The lynguine work has its own CIP there, CIP-0044. Its compute code is under review, so that
+review should leave room for a check at the point where a function name is resolved. Phases 1
+to 4 below do not depend on it.
+
+### lynguine's own functions
+
+lynguine has nine functions of its own to register, such as `render_liquid` and
+`document_segment`. They stay there because most need its file readers and its limits on which
+folders may be read (lynguine CIP-0007 and CIP-0044 give the reasons for each).
+
+It has a tenth, `today`, which is being retired and will not be registered. lynguine CIP-0044 now
+says that its compute functions depend only on their input, and `today` reads the clock. The
+application gives each run a date instead. Until `today` is removed, it fails every policy.
+
+Where a function lives should not decide what is asked of it. Today it does. These functions have no
+spec, effect or evidence, because vongole only accepts functions from its own package. They are
+available under `restricted` all the same, and a run cannot record the evidence behind them.
+
+lynguine will register them with vongole, to the same standard as any other component: a spec
+with an effect, L0 and L1 evidence, and claims. lynguine already depends on vongole, and vongole
+still does not import lynguine (REQ-0004).
+
+- **A separate way in.** Only functions defined in the `lynguine` package, under a name in the
+  access namespace, can use it. vongole's own import allowlist does not change. No signature or
+  operator setting is needed, because lynguine is already the engine that runs everything.
+  Other packages wait for `admit_from`.
+- **lynguine keeps its own records.** Its specs, stored evidence and claims manifest are in
+  lynguine, next to the code. The manifest has its own signature.
+- **The names stay reserved.** Nothing else can be admitted under them.
+- **The digest follows imports within lynguine.** It must also cover data files that change what
+  a function does, such as the YAML files that say how to split a document. Finding imports
+  alone would miss them. A caller can also supply a strategy file, and as with a callable passed
+  by the caller, a claim does not cover it.
+- **The other gates are unchanged.** A function that takes the engine, or is a bound method, is
+  still refused. `render_liquid` needs a small change in lynguine to meet this.
+- **Evidence for functions that read files** uses small example files. The evidence includes a
+  digest of their contents, not only their names.
+- **Out-of-date evidence does not stop these functions running.** lynguine logs a warning, the
+  function counts as having no L1 evidence, and it fails any policy. vongole refuses its own
+  components in this case. Doing the same here would let an edit to lynguine stop every flow
+  that uses `render_liquid`, even with no policy. A lynguine test fails instead, so a release cannot go
+  out with stale evidence.
 
 ### An organisation's own functions
 
@@ -293,8 +332,12 @@ never confuses it with a claim about inspected code. A remote function can never
    phase 5.
 4. **Signatures**: sign and verify manifests, with trusted signers for each claim (done).
    Sign vongole's own manifest.
-5. **Enforcement**: resolution hook and pipeline listing, through a lynguine CIP; operator
-   flag in referia.
+5. **Enforcement**:
+   - in vongole, let lynguine register its own functions, with digests that cover lynguine's
+     source and data files;
+   - in lynguine, through its CIP-0044, register its nine functions, list the functions in a
+     pipeline, and check each name when it is resolved;
+   - in referia, an operator flag.
 6. **Organisation packages**: `admit_from` and the `organisation` profile.
 7. **Run record**.
 
@@ -314,6 +357,11 @@ be refused when the code has changed, and must then be regenerated.
 - A signature made under another namespace is refused.
 - A page cannot select or relax a policy.
 - A policy never makes a candidate resolvable under `restricted`.
+- lynguine can register a function of its own under a reserved name. A function from any other
+  package is refused, and so is a lynguine function under a name that is not reserved.
+- Changing a lynguine module, or a data file that a function uses, makes its claims stale.
+- A lynguine function with stale evidence still runs, but fails a policy.
+- vongole still installs and imports without lynguine.
 - An organisation's own functions resolve under `organisation` and not under `restricted`.
 - `independent_review` refuses a claim whose author is its reviewer, and `max_age_days`
   refuses one that is too old.
@@ -323,8 +371,8 @@ be refused when the code has changed, and must then be regenerated.
 
 ## Decisions
 
-The first four were settled on 2026-12-28, with reasons in the sections above. The fifth was
-settled on 2026-12-29.
+The first four were settled on 2026-12-28, with reasons in the sections above. The fifth and
+sixth were settled on 2026-12-29.
 
 1. **Who reviews?** An author may review their own function. Both names are recorded, and a
    policy can require two different people.
@@ -336,6 +384,11 @@ settled on 2026-12-29.
 5. **Policy file format.** TOML. Python reads it without a new dependency, and it refuses
    repeated settings. YAML would match lynguine's files, but would add PyYAML to a package
    that requires only numpy, and its usual reader accepts repeated settings silently.
+6. **lynguine's own functions.** They stay in lynguine, but are registered with
+   vongole to the same standard as its own components. The alternatives were to move them into
+   vongole, which would need lynguine's file readers, or to add claims only, which would leave
+   them without a spec or evidence. `today` was left out on 2026-12-30, because lynguine is
+   retiring it.
 
 ## Related Requirements
 
@@ -349,6 +402,7 @@ settled on 2026-12-29.
 - [x] Claims and manifest
 - [x] Policy and check
 - [ ] Signatures
+- [x] A way for lynguine to register its own functions (`vongole/access.py`)
 - [ ] Enforcement in lynguine and referia
 - [ ] Organisation packages and profile
 - [ ] Run record
@@ -360,6 +414,8 @@ settled on 2026-12-29.
 - `vongole/evidence/mppca_core.py`: the checks behind the L2 gate
 - `vongole/functions/llm.py`: `llm_embed`, `llm_classify`
 - `vongole/registry.py`: `Spec`, `_IMPORT_ALLOWLIST_PREFIXES`
+- [lynguine CIP-0044](https://github.com/lawrennd/lynguine/blob/main/cip/cip0044.md): the
+  lynguine part of phase 5
 - CIP-0004 (stored evidence), CIP-000A (candidates and operator-only settings)
 - [lynguine CIP-0007 verification note](https://github.com/lawrennd/lynguine/blob/main/cip/cip0007/verification.md):
   specifies a content hash for each implementation, and leaves signed artefacts for later

@@ -139,13 +139,14 @@ def component_evidence_record(
     spec: Spec,
     examples: Sequence[Mapping[str, Any]],
     gates: Sequence[Mapping[str, Any]],
+    data_files: Sequence[str] = (),
 ) -> dict[str, Any]:
     ident = implementation_identity(implementation)
     return {
         "name": name,
         "module": ident["module"],
         "qualname": ident["qualname"],
-        "implementation_sha256": implementation_digest(implementation),
+        "implementation_sha256": implementation_digest(implementation, data_files),
         "spec_version": spec.version,
         "examples_sha256": examples_digest(examples),
         "example_count": len(examples),
@@ -218,6 +219,8 @@ def attach_stored_l1(
     spec: Spec,
     examples: Sequence[Mapping[str, Any]],
     stored: Mapping[str, Any],
+    data_files: Sequence[str] = (),
+    remedy: str = "re-run with VONGOLE_REVERIFY_L1=1",
 ) -> Evidence:
     """Validate a stored L1 record against the live implementation + examples."""
     ident = implementation_identity(implementation)
@@ -227,11 +230,10 @@ def attach_stored_l1(
         raise AdmissionError(
             f"Stored evidence for {name!r} does not match implementation "
             f"{ident['module']}.{ident['qualname']} "
-            f"(stored {stored.get('module')}.{stored.get('qualname')}); "
-            "re-run with VONGOLE_REVERIFY_L1=1"
+            f"(stored {stored.get('module')}.{stored.get('qualname')}); {remedy}"
         )
     try:
-        live_digest = implementation_digest(implementation)
+        live_digest = implementation_digest(implementation, data_files)
     except AdmissionError as exc:
         raise AdmissionError(
             f"Stored evidence for {name!r} cannot be checked: {exc}"
@@ -239,20 +241,17 @@ def attach_stored_l1(
     if stored.get("implementation_sha256") != live_digest:
         raise AdmissionError(
             f"Stored evidence for {name!r} does not match the current code of "
-            f"{ident['module']} or a vongole.functions module it imports; "
-            "re-run with VONGOLE_REVERIFY_L1=1"
+            f"{ident['module']} or what it depends on; {remedy}"
         )
     if stored.get("spec_version") != spec.version:
         raise AdmissionError(
             f"Stored evidence for {name!r} spec_version "
-            f"{stored.get('spec_version')!r} != live {spec.version!r}; "
-            "re-run with VONGOLE_REVERIFY_L1=1"
+            f"{stored.get('spec_version')!r} != live {spec.version!r}; {remedy}"
         )
     digest = examples_digest(examples)
     if stored.get("examples_sha256") != digest:
         raise AdmissionError(
-            f"Stored evidence for {name!r} examples hash mismatch; "
-            "re-run with VONGOLE_REVERIFY_L1=1"
+            f"Stored evidence for {name!r} examples hash mismatch; {remedy}"
         )
     gates = stored.get("gates") or []
     l1_gates = [g for g in gates if g.get("level") == "L1"]
