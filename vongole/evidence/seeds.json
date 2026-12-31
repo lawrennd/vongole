@@ -1266,17 +1266,17 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2026-12-30"
+          "recorded": "2026-12-31"
         },
         {
           "artefact": "2 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2026-12-30"
+          "recorded": "2026-12-31"
         }
       ],
-      "implementation_sha256": "4ffe874b80bb09bee547c8ba3dc86643fbe0582921210c60d3ae1ceb9259fc09",
+      "implementation_sha256": "6ff76d9bea3c29395d18ab999c6877a05fd4fa60b0bd5aa32ebd730ed4ab7654",
       "module": "vongole.functions.grain.naming",
       "name": "subject_grain_name_focus_topic",
       "qualname": "subject_grain_name_focus_topic",
@@ -1548,5 +1548,5 @@
     }
   },
   "format_version": 2,
-  "recorded": "2026-12-30"
+  "recorded": "2026-12-31"
 }
