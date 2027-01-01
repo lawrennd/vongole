@@ -6,6 +6,7 @@ values — not whole DataFrames — for boundary-typed admission.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date, datetime
 from typing import Any
 
@@ -41,7 +42,7 @@ def _as_date(value: Any) -> date | None:
     return None
 
 
-def _map_values(values: Any, fn) -> Any:
+def _map_values(values: Any, fn: Callable[[Any], object]) -> Any:
     if isinstance(values, (list, tuple)):
         return [fn(v) for v in values]
     return fn(values)

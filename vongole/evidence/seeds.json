@@ -44,7 +44,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+      "implementation_sha256": "0fdc4f1525dd25d12a342cce95d573ce5e0e90deb7a2a4b71ea30f02a77ccc7a",
       "module": "vongole.functions.datetime_series",
       "name": "addmonth",
       "qualname": "addmonth",
@@ -69,7 +69,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+      "implementation_sha256": "0fdc4f1525dd25d12a342cce95d573ce5e0e90deb7a2a4b71ea30f02a77ccc7a",
       "module": "vongole.functions.datetime_series",
       "name": "addyear",
       "qualname": "addyear",
@@ -94,7 +94,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+      "implementation_sha256": "0fdc4f1525dd25d12a342cce95d573ce5e0e90deb7a2a4b71ea30f02a77ccc7a",
       "module": "vongole.functions.datetime_series",
       "name": "augmentcurrency",
       "qualname": "augmentcurrency",
@@ -119,7 +119,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+      "implementation_sha256": "0fdc4f1525dd25d12a342cce95d573ce5e0e90deb7a2a4b71ea30f02a77ccc7a",
       "module": "vongole.functions.datetime_series",
       "name": "augmentmonth",
       "qualname": "augmentmonth",
@@ -144,7 +144,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "d2024f418d720821242bbd4dae294f666e204cb6a57c6a103dd5c912003cd4ec",
+      "implementation_sha256": "0fdc4f1525dd25d12a342cce95d573ce5e0e90deb7a2a4b71ea30f02a77ccc7a",
       "module": "vongole.functions.datetime_series",
       "name": "augmentyear",
       "qualname": "augmentyear",
@@ -344,7 +344,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.llm",
       "name": "llm_chat",
       "qualname": "llm_chat",
@@ -369,7 +369,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.llm",
       "name": "llm_classify",
       "qualname": "llm_classify",
@@ -394,7 +394,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.llm",
       "name": "llm_classify_grounds",
       "qualname": "llm_classify_grounds",
@@ -419,7 +419,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.llm",
       "name": "llm_complete",
       "qualname": "llm_complete",
@@ -444,7 +444,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.llm",
       "name": "llm_embed",
       "qualname": "llm_embed",
@@ -469,7 +469,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.phrases",
       "name": "llm_embed_extraction_phrases",
       "qualname": "llm_embed_extraction_phrases",
@@ -494,7 +494,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.llm",
       "name": "llm_extract",
       "qualname": "llm_extract",
@@ -519,7 +519,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.phrases",
       "name": "llm_extract_phrases",
       "qualname": "llm_extract_phrases",
@@ -544,7 +544,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.llm",
       "name": "llm_summarise",
       "qualname": "llm_summarise",
@@ -644,7 +644,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.phrases",
       "name": "merge_phrase_lists",
       "qualname": "merge_phrase_lists",
@@ -694,7 +694,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "85d269b0c148afef0d9e9a6a992751ed35b4b979d5ac872e56ff57c1fbdb4456",
+      "implementation_sha256": "0fc854bd108ce5a31ccbdcea5d519d1cc9e2863065cc73a994e888d490ece4fc",
       "module": "vongole.functions.nlp",
       "name": "named_entities",
       "qualname": "named_entities",
@@ -719,7 +719,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "12940ecb31179dab5c95918da985cf9713c39d746dcaa06075c5216c8d68edf0",
+      "implementation_sha256": "46ed8d87647b4859f0a9814a59ec07a79b5ec7b77efbb414916c0c767f2a67c4",
       "module": "vongole.functions.stores",
       "name": "named_store_status",
       "qualname": "named_store_status",
@@ -844,7 +844,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "d3e7b32daa3bdfb9cb5435d570b3a4c2ded4a86e85df5e559e11808b8d8a9076",
+      "implementation_sha256": "1c8bea7456ebd66758783f654268f23046c40b2d2abbf3fc9b8f83170a8a7b3f",
       "module": "vongole.functions.grain.ppca_walk",
       "name": "ppca_coverage_walk",
       "qualname": "ppca_coverage_walk",
@@ -919,7 +919,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "8cd89280ea22b16aac7e9d9a59e4f845cd1e6ce7c45f65e987f30a5303068be7",
+      "implementation_sha256": "49dc63cb8c596bc154a7c63a64c5a55356035d289424aaa1aea60b2ce7256b39",
       "module": "vongole.functions.verify",
       "name": "run_basis_reconstruction",
       "qualname": "run_basis_reconstruction",
@@ -944,7 +944,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "52759e60524ff7057ed5790c3cd10c76e78925b50a12846d66d43dfdebb4592c",
+      "implementation_sha256": "ec4cfec486360b0584b29d5da6e35104fb776b52a11f3117233b35dd3feb27c4",
       "module": "vongole.functions.share_compare",
       "name": "run_basis_share_compare",
       "qualname": "run_basis_share_compare",
@@ -969,7 +969,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "63e9daa40770b66450713b0e1baf8d198bec436594bd80886da5680799a736b3",
+      "implementation_sha256": "6a26217e6d57e2a672f05b54a91adde5a3253e9b0723ab444fecf3b855f05cf0",
       "module": "vongole.functions.distance",
       "name": "run_document_distance_analysis",
       "qualname": "run_document_distance_analysis",
@@ -994,7 +994,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "52759e60524ff7057ed5790c3cd10c76e78925b50a12846d66d43dfdebb4592c",
+      "implementation_sha256": "ec4cfec486360b0584b29d5da6e35104fb776b52a11f3117233b35dd3feb27c4",
       "module": "vongole.functions.share_compare",
       "name": "run_format_share_compare",
       "qualname": "run_format_share_compare",
@@ -1019,7 +1019,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "8cd89280ea22b16aac7e9d9a59e4f845cd1e6ce7c45f65e987f30a5303068be7",
+      "implementation_sha256": "49dc63cb8c596bc154a7c63a64c5a55356035d289424aaa1aea60b2ce7256b39",
       "module": "vongole.functions.verify",
       "name": "run_kind_reconstruction",
       "qualname": "run_kind_reconstruction",
@@ -1044,7 +1044,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "8cd89280ea22b16aac7e9d9a59e4f845cd1e6ce7c45f65e987f30a5303068be7",
+      "implementation_sha256": "49dc63cb8c596bc154a7c63a64c5a55356035d289424aaa1aea60b2ce7256b39",
       "module": "vongole.functions.verify",
       "name": "run_lens_reconstruction",
       "qualname": "run_lens_reconstruction",
@@ -1069,7 +1069,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "8e76db0fb0ed10d8b29cbea183faa4d4ade64d94f8f2adb52f324add8eba0202",
+      "implementation_sha256": "50e6484f34543b7457887c16851969aaf1027d6f2541f13c43f2602f37806ea8",
       "module": "vongole.functions.compare",
       "name": "run_question_type_stress",
       "qualname": "run_question_type_stress",
@@ -1094,7 +1094,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "1117ff5443e51133dbcdc67178c9f28943c0f6818a011261c440ace496ec95f4",
+      "implementation_sha256": "a2fcb9bfe0938e99b4e1a751c2728b41cef6124ddc6b2f6f7535ebcd6931d20d",
       "module": "vongole.functions.sequence",
       "name": "run_rebuild_speaker_turns",
       "qualname": "run_rebuild_speaker_turns",
@@ -1119,7 +1119,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "7d0bd5361a6c1f2a4c7552556beba9b05ed29e9c77a1aa434f2dea1912a7fc4a",
+      "implementation_sha256": "a8dc7d8a7125d2ee5e425130da8d3af45ff76e3422acbf962a7a367e9d27ff3e",
       "module": "vongole.functions.stories",
       "name": "run_stories_follow_stories",
       "qualname": "run_stories_follow_stories",
@@ -1144,7 +1144,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "8e76db0fb0ed10d8b29cbea183faa4d4ade64d94f8f2adb52f324add8eba0202",
+      "implementation_sha256": "50e6484f34543b7457887c16851969aaf1027d6f2541f13c43f2602f37806ea8",
       "module": "vongole.functions.compare",
       "name": "run_wordlist_floor",
       "qualname": "run_wordlist_floor",
@@ -1169,7 +1169,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "6fcd01f2273fa38c8c77e24c3f162b7f46a84493bf118a1a8a5e6b0b6ccd3faf",
+      "implementation_sha256": "f099d4efd6b610f031bf9333bb9ef3188706bb569c2a3ef8997e9fec9643ab03",
       "module": "vongole.functions.phrases",
       "name": "segment_dialogue_units",
       "qualname": "segment_dialogue_units",
@@ -1194,7 +1194,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "85d269b0c148afef0d9e9a6a992751ed35b4b979d5ac872e56ff57c1fbdb4456",
+      "implementation_sha256": "0fc854bd108ce5a31ccbdcea5d519d1cc9e2863065cc73a994e888d490ece4fc",
       "module": "vongole.functions.nlp",
       "name": "sentence_split",
       "qualname": "sentence_split",
@@ -1219,7 +1219,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "2c26b7908948de78bd986b01516c901e7c014b61e1b2abf395c2b2257d3defcc",
+      "implementation_sha256": "e1fd2690c3fcf30b984c81971eceef7fc9890d147f68bb29df31e760c4e3bec5",
       "module": "vongole.functions.grain.mppca",
       "name": "subject_grain_confirm_split",
       "qualname": "subject_grain_confirm_split",
@@ -1244,14 +1244,14 @@
           "recorded": "2027-01-01"
         },
         {
-          "artefact": "vongole.evidence.mppca_core@sha256:be7bb36228f669b473f5454d45f9039520041d8a2397cf3e44b68b98bde26d4e",
+          "artefact": "vongole.evidence.mppca_core@sha256:f9feb2f33aa0f821843c9a8312959a396bcf92e45032c237271d6d10346ddde8",
           "gate_id": "mppca-core-properties",
           "gate_version": "2",
           "level": "L2",
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "2c26b7908948de78bd986b01516c901e7c014b61e1b2abf395c2b2257d3defcc",
+      "implementation_sha256": "e1fd2690c3fcf30b984c81971eceef7fc9890d147f68bb29df31e760c4e3bec5",
       "module": "vongole.functions.grain.fit",
       "name": "subject_grain_fit",
       "qualname": "subject_grain_fit",
@@ -1276,7 +1276,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "69187308cd4578acd88610c830a29db89b6ea1940795bcc7d900dbc2dc419b13",
+      "implementation_sha256": "49e27aacfbd3a204594b7f5df795030889b76e34840982c8804b539f237aa9c1",
       "module": "vongole.functions.grain.naming",
       "name": "subject_grain_name_focus_topic",
       "qualname": "subject_grain_name_focus_topic",
@@ -1301,14 +1301,14 @@
           "recorded": "2027-01-01"
         },
         {
-          "artefact": "vongole.evidence.mppca_core@sha256:be7bb36228f669b473f5454d45f9039520041d8a2397cf3e44b68b98bde26d4e",
+          "artefact": "vongole.evidence.mppca_core@sha256:f9feb2f33aa0f821843c9a8312959a396bcf92e45032c237271d6d10346ddde8",
           "gate_id": "mppca-core-properties",
           "gate_version": "2",
           "level": "L2",
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "2c26b7908948de78bd986b01516c901e7c014b61e1b2abf395c2b2257d3defcc",
+      "implementation_sha256": "e1fd2690c3fcf30b984c81971eceef7fc9890d147f68bb29df31e760c4e3bec5",
       "module": "vongole.functions.grain.mppca",
       "name": "subject_grain_propose_split",
       "qualname": "subject_grain_propose_split",
@@ -1333,7 +1333,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "2c26b7908948de78bd986b01516c901e7c014b61e1b2abf395c2b2257d3defcc",
+      "implementation_sha256": "e1fd2690c3fcf30b984c81971eceef7fc9890d147f68bb29df31e760c4e3bec5",
       "module": "vongole.functions.grain.fit",
       "name": "subject_grain_reset",
       "qualname": "subject_grain_reset",
@@ -1358,14 +1358,14 @@
           "recorded": "2027-01-01"
         },
         {
-          "artefact": "vongole.evidence.mppca_core@sha256:be7bb36228f669b473f5454d45f9039520041d8a2397cf3e44b68b98bde26d4e",
+          "artefact": "vongole.evidence.mppca_core@sha256:f9feb2f33aa0f821843c9a8312959a396bcf92e45032c237271d6d10346ddde8",
           "gate_id": "mppca-core-properties",
           "gate_version": "2",
           "level": "L2",
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "2c26b7908948de78bd986b01516c901e7c014b61e1b2abf395c2b2257d3defcc",
+      "implementation_sha256": "e1fd2690c3fcf30b984c81971eceef7fc9890d147f68bb29df31e760c4e3bec5",
       "module": "vongole.functions.grain.mppca",
       "name": "subject_grain_seed_fit",
       "qualname": "subject_grain_seed_fit",
@@ -1390,7 +1390,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "2c26b7908948de78bd986b01516c901e7c014b61e1b2abf395c2b2257d3defcc",
+      "implementation_sha256": "e1fd2690c3fcf30b984c81971eceef7fc9890d147f68bb29df31e760c4e3bec5",
       "module": "vongole.functions.grain.mppca",
       "name": "subject_grain_undo_split",
       "qualname": "subject_grain_undo_split",
@@ -1415,7 +1415,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "1e0c1e3b9af00f4a7fb8f2847aca80b7f28ed98377449e61b364084635b0fd21",
+      "implementation_sha256": "16e265f095d8d1f053d410d0915e58da8a298f15163f1343c733fbfe64d248ca",
       "module": "vongole.functions.grain.vq",
       "name": "subject_vq_fit",
       "qualname": "subject_vq_fit",
@@ -1490,7 +1490,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "85d269b0c148afef0d9e9a6a992751ed35b4b979d5ac872e56ff57c1fbdb4456",
+      "implementation_sha256": "0fc854bd108ce5a31ccbdcea5d519d1cc9e2863065cc73a994e888d490ece4fc",
       "module": "vongole.functions.nlp",
       "name": "text_summarizer",
       "qualname": "text_summarizer",
@@ -1515,7 +1515,7 @@
           "recorded": "2027-01-01"
         }
       ],
-      "implementation_sha256": "1e0c1e3b9af00f4a7fb8f2847aca80b7f28ed98377449e61b364084635b0fd21",
+      "implementation_sha256": "16e265f095d8d1f053d410d0915e58da8a298f15163f1343c733fbfe64d248ca",
       "module": "vongole.functions.grain.vq",
       "name": "vq_walk_figure",
       "qualname": "vq_walk_figure",

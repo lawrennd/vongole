@@ -11,12 +11,22 @@ Mapping Spec.outputs document the tuple slots (CIP-0006 / CIP-001F).
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Sequence
-from typing import Any
+from collections.abc import Iterable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .distance import _jsonable
+
+if TYPE_CHECKING:
+    from scipy.sparse import csr_matrix
+    from sklearn.feature_extraction.text import CountVectorizer
+    from sklearn.multiclass import OneVsRestClassifier
+    from sklearn.naive_bayes import MultinomialNB
+    from sklearn.svm import LinearSVC
+
+    Classifier = OneVsRestClassifier | MultinomialNB | LinearSVC
 
 __all__ = [
     "EXPERIENCE_BASES",
@@ -38,7 +48,9 @@ TEXT_SOURCE_LABELS = {
 }
 
 
-def collapse_basis_labels(kinds, mode: str = "seven") -> list[str]:
+def collapse_basis_labels(
+    kinds: Sequence[object] | None, mode: str = "seven"
+) -> list[str]:
     """Map Part B bases to the paper's experience-vs-rest coding.
 
     ``seven`` keeps the seven-way labels. ``experience`` (alias ``binary``)
@@ -108,7 +120,9 @@ def _as_bool(value: Any, default: bool) -> bool:
     return bool(value)
 
 
-def _md_table(rows: list[dict], columns: list[tuple[str, str]], *, ndigits=3) -> str:
+def _md_table(
+    rows: list[dict], columns: list[tuple[str, str]], *, ndigits: int = 3
+) -> str:
     head = "| " + " | ".join(title for title, _ in columns) + " |"
     sep = "| " + " | ".join("---" for _ in columns) + " |"
     body = []
@@ -124,7 +138,9 @@ def _md_table(rows: list[dict], columns: list[tuple[str, str]], *, ndigits=3) ->
     return "\n".join([head, sep, *body])
 
 
-def _vectorizer(model: str, *, ngram_min, ngram_max, min_df, max_features):
+def _vectorizer(
+    model: str, *, ngram_min: int, ngram_max: int, min_df: int, max_features: int
+) -> CountVectorizer:
     from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 
     ngram = (ngram_min, ngram_max)
@@ -139,7 +155,7 @@ def _vectorizer(model: str, *, ngram_min, ngram_max, min_df, max_features):
     return TfidfVectorizer(**kwargs)
 
 
-def _classifier(model: str, *, C: float, seed: int):
+def _classifier(model: str, *, C: float, seed: int) -> Classifier:
     from sklearn.linear_model import LogisticRegression
     from sklearn.naive_bayes import MultinomialNB
     from sklearn.svm import LinearSVC
@@ -166,7 +182,12 @@ def _classifier(model: str, *, C: float, seed: int):
     )
 
 
-def _oof(clf, X, y, splits):
+def _oof(
+    clf: Classifier,
+    X: csr_matrix,
+    y: np.ndarray,
+    splits: Iterable[tuple[np.ndarray, np.ndarray]],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     from sklearn.base import clone
     from sklearn.metrics import accuracy_score, balanced_accuracy_score
 
@@ -183,7 +204,9 @@ def _oof(clf, X, y, splits):
     return y_hat, np.asarray(accs, float), np.asarray(bals, float)
 
 
-def _logreg_coef_by_class(clf, class_names: Sequence[str]):
+def _logreg_coef_by_class(
+    clf: OneVsRestClassifier, class_names: Sequence[str]
+) -> tuple[np.ndarray | None, list[str]]:
     """Return ``(coef, labels)`` with one coefficient row per class.
 
     Binary One-vs-Rest and binary ``LogisticRegression`` store a single
@@ -212,7 +235,12 @@ def _logreg_coef_by_class(clf, class_names: Sequence[str]):
     return coef, labels
 
 
-def _top_logreg_ngrams(clf, vec, class_names: Sequence[str], k: int = 8) -> list[dict]:
+def _top_logreg_ngrams(
+    clf: OneVsRestClassifier | None,
+    vec: CountVectorizer | None,
+    class_names: Sequence[str],
+    k: int = 8,
+) -> list[dict]:
     if clf is None or vec is None:
         return []
     names = np.asarray(vec.get_feature_names_out())
@@ -236,13 +264,13 @@ def _top_logreg_ngrams(clf, vec, class_names: Sequence[str], k: int = 8) -> list
 
 
 def run_kind_reconstruction(
-    phrases,
-    kinds,
+    phrases: Sequence[object] | None,
+    kinds: Sequence[object] | None,
     *,
-    groups=None,
-    doc_ids=None,
-    verified=None,
-    phrase_ids=None,
+    groups: Iterable[object] | None = None,
+    doc_ids: Sequence[object] | None = None,
+    verified: Iterable[object] | None = None,
+    phrase_ids: Iterable[object] | None = None,
     n_folds: int = 5,
     seed: int = 0,
     model: str = "logreg",
@@ -254,7 +282,7 @@ def run_kind_reconstruction(
     verified_only: bool = True,
     label_name: str = "kind",
     missing_hint: str = "Run 02_embed first.",
-    **_kwargs,
+    **_kwargs: object,
 ) -> tuple:
     """Recover a discrete label from phrase text with bag-of-words CV.
 
@@ -433,7 +461,10 @@ def run_kind_reconstruction(
     full = _classifier(model, C=C, seed=seed)
     full.fit(X_mat, y)
     coefs = (
-        _top_logreg_ngrams(full, vec, class_names) if model == "logreg" else []
+        # ty: a logreg model is always a OneVsRestClassifier.
+        _top_logreg_ngrams(full, vec, class_names)  # ty: ignore[invalid-argument-type]
+        if model == "logreg"
+        else []
     )
 
     acc_mean = float(acc_folds.mean())
@@ -702,7 +733,11 @@ def run_kind_reconstruction(
     )
 
 
-def hard_lens_labels(responsibilities, cluster_ids, topic_labels=None) -> list[str]:
+def hard_lens_labels(
+    responsibilities: ArrayLike,
+    cluster_ids: ArrayLike | None,
+    topic_labels: Mapping | None = None,
+) -> list[str]:
     """Hard lens name per phrase: argmax of phrase-level ``QR``."""
     from .share_compare import _phrase_r, _topic_names
 
@@ -712,7 +747,12 @@ def hard_lens_labels(responsibilities, cluster_ids, topic_labels=None) -> list[s
     return [names[int(i)] for i in idx]
 
 
-def _basis_texts(phrases, quotes, unit_texts, text_source) -> list[str]:
+def _basis_texts(
+    phrases: Iterable[object] | None,
+    quotes: Iterable[object] | None,
+    unit_texts: Iterable[object] | None,
+    text_source: str,
+) -> list[str]:
     """Join aligned columns into the text that ``text_source`` names."""
     source = str(text_source or "phrase").strip().lower()
     if quotes is None and source in {
@@ -741,14 +781,14 @@ def _basis_texts(phrases, quotes, unit_texts, text_source) -> list[str]:
 
 
 def run_basis_reconstruction(
-    phrases,
-    kinds,
+    phrases: Sequence[object] | np.ndarray | None,
+    kinds: Sequence[object] | None,
     *,
-    quotes=None,
-    unit_texts=None,
+    quotes: Iterable[object] | None = None,
+    unit_texts: Iterable[object] | None = None,
     label_mode: str = "experience",
     text_source: str = "quote_and_phrase",
-    **kwargs,
+    **kwargs: Any,
 ) -> tuple:
     """BoW reconstruction of Part B basis / experience labels (CIP-0006).
 
@@ -773,17 +813,23 @@ def run_basis_reconstruction(
     collapsed = collapse_basis_labels(kinds, mode)
     if mode in {"experience", "binary"}:
         kwargs["label_name"] = "experience"
-    return run_kind_reconstruction(phrases, collapsed, **kwargs)
+    # ty: an array works with quotes or unit_texts, and fails here without them. See
+    # backlog 2027-01-01_reconstruction-refuses-arrays.
+    return run_kind_reconstruction(
+        phrases,  # ty: ignore[invalid-argument-type]
+        collapsed,
+        **kwargs,
+    )
 
 
 def run_lens_reconstruction(
-    phrases,
-    kinds=None,
+    phrases: Sequence[object] | None,
+    kinds: Sequence[object] | None = None,
     *,
-    responsibilities=None,
-    cluster_ids=None,
-    topic_labels=None,
-    **kwargs,
+    responsibilities: ArrayLike | None = None,
+    cluster_ids: ArrayLike | None = None,
+    topic_labels: Mapping | None = None,
+    **kwargs: Any,
 ) -> tuple:
     """BoW reconstruction of hard grain lens labels (CIP-0006).
 
@@ -794,7 +840,12 @@ def run_lens_reconstruction(
     kwargs.setdefault("missing_hint", "Run 03_vq and 04_grain first.")
     if kinds is None:
         try:
-            kinds = hard_lens_labels(responsibilities, cluster_ids, topic_labels)
+            # ty: without responsibilities this raises, which is reported below.
+            kinds = hard_lens_labels(
+                responsibilities,  # ty: ignore[invalid-argument-type]
+                cluster_ids,
+                topic_labels,
+            )
         except Exception as exc:
             md = (
                 "Could not build hard lens labels from scores / codebook "

@@ -6,10 +6,11 @@ Ported from referia ``assess.compute.compare`` as free functions. Requires numpy
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from vongole.functions.compare import EXPERIENCE_BASES, _jsonable, _md_table
 
@@ -34,7 +35,7 @@ DEFAULT_BASIS_VALUES = [
 PROFESSIONAL_BASIS = "professional_knowledge"
 
 
-def jsd(p, q) -> float:
+def jsd(p: ArrayLike, q: ArrayLike) -> float:
     """Jensen–Shannon divergence (base 2, 0–1) between two distributions."""
     p = np.asarray(p, float).ravel()
     q = np.asarray(q, float).ravel()
@@ -42,7 +43,7 @@ def jsd(p, q) -> float:
     q = q / q.sum()
     m = (p + q) / 2
 
-    def kl(a, b):
+    def kl(a: np.ndarray, b: np.ndarray) -> float:
         mask = a > 0
         return float(np.sum(a[mask] * np.log2(a[mask] / b[mask])))
 
@@ -100,7 +101,9 @@ def _cluster_ids_missing(value: Any) -> bool:
         return True
 
 
-def _expand_vq_responsibilities(cluster_ids, codebook_responsibilities) -> np.ndarray:
+def _expand_vq_responsibilities(
+    cluster_ids: ArrayLike, codebook_responsibilities: ArrayLike
+) -> np.ndarray:
     ids = np.asarray(cluster_ids, dtype=int).ravel()
     R = np.asarray(codebook_responsibilities, dtype=float)
     if R.ndim != 2:
@@ -115,7 +118,7 @@ def _expand_vq_responsibilities(cluster_ids, codebook_responsibilities) -> np.nd
     return R[ids]
 
 
-def _phrase_r(responsibilities, cluster_ids):
+def _phrase_r(responsibilities: ArrayLike, cluster_ids: ArrayLike | None) -> np.ndarray:
     R = np.asarray(responsibilities, dtype=float)
     if R.ndim != 2:
         raise ValueError(f"responsibilities must be 2-D, got {R.shape}")
@@ -125,12 +128,13 @@ def _phrase_r(responsibilities, cluster_ids):
         import json
 
         cluster_ids = json.loads(cluster_ids)
-    return _expand_vq_responsibilities(cluster_ids, R)
+    # ty: _cluster_ids_missing has ruled out None.
+    return _expand_vq_responsibilities(cluster_ids, R)  # ty: ignore[invalid-argument-type]
 
 
 def _document_soft_topic_distributions(
     doc_ids: Sequence,
-    responsibilities,
+    responsibilities: ArrayLike,
     *,
     min_mass: float = 50.0,
 ) -> tuple[np.ndarray, list[str], list[float]]:
@@ -268,19 +272,19 @@ def _type_rows(
 
 
 def run_format_share_compare(
-    doc_ids,
-    responsibilities,
+    doc_ids: Iterable[object],
+    responsibilities: ArrayLike,
     *,
-    groups=None,
-    cluster_ids=None,
-    kinds=None,
+    groups: Sequence[object] | None = None,
+    cluster_ids: ArrayLike | None = None,
+    kinds: Sequence[object] | None = None,
     topic_labels: Mapping | None = None,
     min_mass: float = 1.0,
     n_boot: int = 2000,
     seed: int = 42,
     min_gap: float = 3.0,
     type_values: Sequence[str] | None = None,
-    **_kwargs,
+    **_kwargs: object,
 ) -> tuple:
     """Document-weighted type mix, lens mix, and JSD."""
     R = _phrase_r(responsibilities, cluster_ids)
@@ -420,18 +424,18 @@ def run_format_share_compare(
 
 
 def run_basis_share_compare(
-    bases=None,
-    formats=None,
-    doc_ids=None,
+    bases: Sequence[object] | None = None,
+    formats: Sequence[object] | None = None,
+    doc_ids: Sequence[object] | None = None,
     *,
-    groups=None,
+    groups: Iterable[object] | None = None,
     experience_bases: Sequence[str] | None = None,
     professional_basis: str = PROFESSIONAL_BASIS,
     basis_values: Sequence[str] | None = None,
     n_boot: int = 2000,
     seed: int = 42,
     min_gap: float = 3.0,
-    **_kwargs,
+    **_kwargs: object,
 ) -> tuple:
     """Document-weighted Part B basis shares by format."""
     bases = list(bases or [])

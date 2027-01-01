@@ -12,10 +12,11 @@ the grain store.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from ..verify import _as_bool, _as_float, _as_int
 from .mppca import fit_weighted_ppca
@@ -332,18 +333,18 @@ def _variance_explained(C: np.ndarray, w: np.ndarray, fit: dict) -> float:
 
 
 def ppca_coverage_walk(
-    codebook_embeddings,
-    responsibilities,
-    codebook_phrases=None,
-    topic_keys=None,
-    topic_labels=None,
+    codebook_embeddings: ArrayLike | None,
+    responsibilities: ArrayLike | None,
+    codebook_phrases: Iterable[object] | None = None,
+    topic_keys: Iterable[str] | None = None,
+    topic_labels: dict[str, str] | None = None,
     sigma2: float = 0.001,
     vq_walk_speed: float = 0.08,
     vq_walk_frames: int = 48,
     vq_walk_subspace: int = 8,
     vq_walk_linger: Any = True,
     seed: int = 0,
-    **_kwargs,
+    **_kwargs: object,
 ) -> Mapping[str, Any]:
     """Coverage walk for the MPPCA lens components of the current grain.
 

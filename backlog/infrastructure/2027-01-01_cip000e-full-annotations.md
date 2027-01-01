@@ -36,13 +36,13 @@ annotation.
 
 ## Acceptance Criteria
 
-- [ ] `pyproject.toml` selects `ANN`, except `ANN401`, and exempts `tests`
-- [ ] `uv run ruff check vongole tests` and `uv run ty check` pass
-- [ ] Each type comes from how the value is used
-- [ ] Any new `Any` is for a value whose type is not known, not to silence a finding
-- [ ] Only annotations and the imports they need change
-- [ ] Stored evidence is regenerated, with only code digests and dates changed
-- [ ] The full test suite passes, with goldens, examples and specs unchanged
+- [x] `pyproject.toml` selects `ANN`, except `ANN401`, and exempts `tests`
+- [x] `uv run ruff check vongole tests` and `uv run ty check` pass
+- [x] Each type comes from how the value is used
+- [x] Any new `Any` is for a value whose type is not known, not to silence a finding
+- [x] Only annotations and the imports they need change
+- [x] Stored evidence is regenerated, with only code digests and dates changed
+- [x] The full test suite passes, with goldens, examples and specs unchanged
 
 ## Implementation Notes
 
@@ -63,3 +63,19 @@ annotation.
 ### 2027-01-01
 
 Task created.
+
+### 2027-01-01 (implementation)
+
+All 182 findings cleared and `ANN` turned on. With annotations and imports removed, the
+syntax trees of the 17 edited files match the originals.
+
+ty reported no live bug in `vongole`. Five calls carry a named `ty: ignore` with a reason.
+Four are safe or handled. The fifth marks a fault that was there before, recorded in
+`2027-01-01_reconstruction-refuses-arrays`. ty was also run once on `tests` and on
+referia's code, before and after, to compare the new types with real calls.
+
+`Any` is used for arguments passed on unchanged, and for values from objects that are
+themselves `Any`, such as an injected client.
+
+Evidence is regenerated: 40 of 61 components have a new code digest. 15 more claims are
+stale, which makes 113 of 146.

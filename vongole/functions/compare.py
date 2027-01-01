@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 __all__ = [
@@ -81,13 +81,13 @@ def _md_table(rows: list[dict], columns: list[tuple[str, str]]) -> str:
 
 
 def run_question_type_stress(
-    contexts,
-    formats=None,
-    bases=None,
-    unit_ids=None,
+    contexts: Sequence[object] | None,
+    formats: Iterable[object] | None = None,
+    bases: Iterable[object] | None = None,
+    unit_ids: Iterable[object] | None = None,
     *,
     patterns: Mapping[str, str] | None = None,
-    **_kwargs,
+    **_kwargs: object,
 ) -> tuple:
     """Share of chatbot questions matching each pattern; experience after it.
 
@@ -139,13 +139,13 @@ def run_question_type_stress(
 
 
 def run_wordlist_floor(
-    quotes,
-    bases=None,
-    groups=None,
-    doc_ids=None,
+    quotes: Sequence[object] | None,
+    bases: Iterable[object] | None = None,
+    groups: Iterable[object] | None = None,
+    doc_ids: Iterable[object] | None = None,
     *,
     pattern: str | None = None,
-    **_kwargs,
+    **_kwargs: object,
 ) -> tuple:
     """Word-list experience floor on each point's own quote (no model)."""
     pat = re.compile(pattern or EXPERIENCE_WORDS)

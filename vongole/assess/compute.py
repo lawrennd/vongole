@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import inspect
 import os
-from collections.abc import Iterable, Mapping
-from typing import Any, override
+from collections.abc import Callable, Iterable, Mapping
+from typing import TYPE_CHECKING, Any, override
 
 import lynguine.assess.compute
 
@@ -22,6 +22,9 @@ from vongole.candidates import (
 )
 from vongole.registry import admitted_compute_entries, get_registry
 from vongole.seeds import load_seeds
+
+if TYPE_CHECKING:
+    from lynguine.assess.data import CustomDataFrame
 
 PROFILE_RESTRICTED = "restricted"
 PROFILE_UNRESTRICTED = "unrestricted"
@@ -177,7 +180,9 @@ class Compute(lynguine.assess.compute.Compute):
         return None
 
     @override
-    def gcf_(self, function, data):
+    def gcf_(
+        self, function: str, data: CustomDataFrame | None
+    ) -> Callable[..., Any]:
         """Preserve lynguine's ``gcf_`` signature; annotate restricted and candidate lookups."""
         try:
             func = super().gcf_(function, data)
@@ -201,7 +206,7 @@ class Compute(lynguine.assess.compute.Compute):
         return func
 
     @override
-    def gca_(self, *args, **kwargs):
+    def gca_(self, *args: Any, **kwargs: Any) -> Any:
         """Forward to lynguine ``gca_``; annotate restricted and candidate lookups.
 
         Parameter list is bound to the installed lynguine engine via

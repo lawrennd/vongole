@@ -315,7 +315,9 @@ def _embed_retry_wait(exc: BaseException, fallback: float) -> float:
     return min(max(wait, 0.05), 60.0)
 
 
-def _embeddings_create_with_retry(client: Any, model: str, payload: list[str], **kwargs: Any):
+def _embeddings_create_with_retry(
+    client: Any, model: str, payload: list[str], **kwargs: Any
+) -> Any:
     # This loop does the retrying: the client's own retries would multiply it.
     client = client.with_options(max_retries=0)
     attempts = _EMBED_RETRY_ATTEMPTS

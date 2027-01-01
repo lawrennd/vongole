@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -174,7 +174,7 @@ def responsibilities_to_labels(
 
 
 def example_phrases_for_soft_topics(
-    phrases,
+    phrases: Iterable[object],
     responsibilities: np.ndarray,
     *,
     n_top: int = 12,
