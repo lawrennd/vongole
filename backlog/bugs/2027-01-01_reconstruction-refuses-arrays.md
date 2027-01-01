@@ -1,7 +1,7 @@
 ---
 id: "2027-01-01_reconstruction-refuses-arrays"
 title: "Reconstruction functions fail on array columns, except where quotes are given"
-status: "In Progress"
+status: "Completed"
 priority: "Low"
 created: "2027-01-01"
 last_updated: "2027-01-01"
@@ -62,3 +62,7 @@ The check of other modules found five more functions with the fault. They are in
 
 Evidence is regenerated for the four components that use `verify.py`. No more claims
 become stale.
+
+### 2027-01-01 (CI)
+
+PR 74 passes on Python 3.12 and 3.13, and is merged.
