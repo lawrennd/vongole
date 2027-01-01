@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from importlib.resources import files
+
 import pytest
 
 from vongole import (
@@ -15,6 +17,10 @@ from vongole import registry as registry_mod
 
 def test_version_exported():
     assert __version__
+
+
+def test_type_checkers_are_told_about_annotations():
+    assert files("vongole").joinpath("py.typed").is_file()
 
 
 def test_register_component_exported():

@@ -4,7 +4,7 @@ created: "2026-12-27"
 id: "000E"
 last_updated: "2027-01-01"
 status: "In Progress"
-branch: "cip000E-annotations"
+branch: "cip000E-py-typed"
 compressed: false
 related_requirements: []
 related_cips: ["0005", "0007", "000D"]
@@ -200,7 +200,7 @@ but this CIP does not change what admission requires.
 - [x] Phase 2: remaining lint rules (2027-01-01, PR 70)
 - [x] Phase 3: ty gate (2026-12-27, PR 53)
 - [x] Phase 4: full annotations (2027-01-01, PR 71)
-- [ ] Phase 5: `py.typed`
+- [x] Phase 5: `py.typed` (2027-01-01, PR 72)
 - [ ] Phase 6: format gate
 
 ## References
