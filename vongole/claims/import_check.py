@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import ast
 import sys
-from functools import lru_cache
+from functools import cache
 from typing import NamedTuple
 
 from vongole.evidence import digest
@@ -68,7 +68,7 @@ class ExternalImport(NamedTuple):
     line: int
 
 
-@lru_cache(maxsize=None)
+@cache
 def _external_imports(module: str, _digest: str) -> tuple[ExternalImport, ...]:
     found: set[ExternalImport] = set()
     own = {"vongole", module.partition(".")[0]}

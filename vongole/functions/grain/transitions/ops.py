@@ -7,16 +7,15 @@ these for the admitted tuple surface.
 
 from __future__ import annotations
 
-from typing import Mapping, Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 
-from .helpers import as_embedding_matrix, topic_keys
 from ..mppca.em import mppca_fit
 from ..mppca.ppca import DEFAULT_TOPIC_SIGMA2, fit_weighted_ppca
 from ..mppca.split import propose_split
 from ..mppca.types import as_fit_dict
-
+from .helpers import as_embedding_matrix, topic_keys
 from .types import SplitProposal, TopicCatalogue
 
 

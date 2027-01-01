@@ -35,9 +35,10 @@ def test_compute_requires_engine_or_lynguine():
 
         return
 
+    import lynguine.assess.compute as lynguine_compute
+
     from vongole import Compute
     from vongole.assess.compute import Compute as AssessCompute
-    import lynguine.assess.compute as lynguine_compute
 
     assert issubclass(Compute, lynguine_compute.Compute)
     assert AssessCompute is Compute

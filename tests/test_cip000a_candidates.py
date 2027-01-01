@@ -23,7 +23,11 @@ from vongole.candidates import (
     load_candidate_paths,
     resolve_internal_candidate,
 )
-from vongole.harness import available_names, make_development_compute, make_restricted_compute
+from vongole.harness import (
+    available_names,
+    make_development_compute,
+    make_restricted_compute,
+)
 from vongole.registry import (
     AdmissionError,
     Property,

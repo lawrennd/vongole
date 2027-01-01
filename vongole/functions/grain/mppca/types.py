@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Mapping
+from typing import Any
 
 import numpy as np
 
@@ -21,7 +22,7 @@ class PPCAComponent:
     extras: Mapping[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any]) -> "PPCAComponent":
+    def from_dict(cls, d: Mapping[str, Any]) -> PPCAComponent:
         known = {"mu", "U_q", "lambdas_q", "lambdas", "log_det", "weight_sum", "q"}
         lambdas = d.get("lambdas_q", d.get("lambdas"))
         extras = {k: v for k, v in d.items() if k not in known}
@@ -65,7 +66,7 @@ class MPPCAFit:
     ll_history: tuple[float, ...] = ()
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any]) -> "MPPCAFit":
+    def from_dict(cls, d: Mapping[str, Any]) -> MPPCAFit:
         cfs = d.get("component_fits") or []
         components = tuple(PPCAComponent.from_dict(cf) for cf in cfs)
         R = np.asarray(d["responsibilities"])

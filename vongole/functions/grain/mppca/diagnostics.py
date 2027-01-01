@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Mapping, Optional, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
-from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix, phrase_list as _phrase_list
-
 from .em import mppca_fit
 from .ppca import DEFAULT_TOPIC_SIGMA2, DEFAULT_TOPIC_SIGMA2_GRID
-from .types import MPPCAFit, as_fit_dict
+from .types import MPPCAFit
+
 
 def topic_fit_diagnostics(
     fit: MPPCAFit | Mapping[str, Any],
@@ -52,14 +52,14 @@ def profile_topic_sigma2(
     X: np.ndarray,
     k: int,
     *,
-    grid: Optional[Sequence[float]] = None,
+    grid: Sequence[float] | None = None,
     seed: int = 0,
     max_iter: int = 50,
     tol: float = 1e-5,
     n_init: int = 10,
     normalize_means: bool = True,
     min_map_fraction: float = 0.5,
-    row_weights: Optional[np.ndarray] = None,
+    row_weights: np.ndarray | None = None,
 ) -> dict[str, Any]:
     r"""Sweep topic σ² and pick the softest floor that does not collapse.
 
@@ -253,7 +253,7 @@ def mppca_topics(
     k: int,
     seed: int,
     *,
-    sigma2: Optional[float] = None,
+    sigma2: float | None = None,
     profile: bool = True,
 ) -> dict[str, Any]:
     """Fit soft MPPCA topics; return responsibilities, means, and MAP labels.

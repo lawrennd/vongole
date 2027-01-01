@@ -24,8 +24,11 @@ from vongole.claims import (
 )
 from vongole.claims.determinism import skip_reason
 from vongole.claims.policy import Policy, Requirement
-from vongole.claims.policy_check import PolicyRefusal, check_components
-from vongole.claims.policy_check import require_components
+from vongole.claims.policy_check import (
+    PolicyRefusal,
+    check_components,
+    require_components,
+)
 from vongole.evidence import (
     component_evidence_record,
     load_evidence_artefact,

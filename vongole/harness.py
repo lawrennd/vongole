@@ -8,8 +8,9 @@ later ``vongole[llm]`` work.
 from __future__ import annotations
 
 import os
+from collections.abc import Iterable, Mapping, MutableMapping
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable, Mapping, MutableMapping
+from typing import Any
 
 from vongole.assess.compute import (
     PROFILE_DEVELOPMENT,

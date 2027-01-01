@@ -15,7 +15,8 @@ import os
 import re
 import threading
 import time
-from typing import Any, Callable, Literal, Optional, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any, Literal
 
 from vongole.usage import LLMUsage, record_llm_usage
 
@@ -65,7 +66,7 @@ type CompleteFn = Callable[..., str]
 
 _CLIENT_ENV = ("OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_ORG_ID", "OPENAI_PROJECT_ID")
 _client_lock = threading.Lock()
-_client_cache: tuple[tuple[Optional[str], ...], Any] | None = None
+_client_cache: tuple[tuple[str | None, ...], Any] | None = None
 
 
 def _openai_client(caller: str, injectable: str) -> Any:
@@ -122,8 +123,8 @@ def _default_complete(
     *,
     model: str = "gpt-4o-mini",
     temperature: float = 0.7,
-    max_tokens: Optional[int] = None,
-    system_prompt: Optional[str] = None,
+    max_tokens: int | None = None,
+    system_prompt: str | None = None,
     **kwargs: Any,
 ) -> str:
     client = _openai_client("llm_* helpers", "complete=")
@@ -147,9 +148,9 @@ def llm_complete(
     text: str,
     model: str = "gpt-4o-mini",
     temperature: float = 0.7,
-    max_tokens: Optional[int] = None,
-    system_prompt: Optional[str] = None,
-    complete: Optional[CompleteFn] = None,
+    max_tokens: int | None = None,
+    system_prompt: str | None = None,
+    complete: CompleteFn | None = None,
     **kwargs: Any,
 ) -> str:
     """General-purpose LLM completion over ``text``."""
@@ -169,8 +170,8 @@ def llm_summarise(
     model: str = "gpt-4o-mini",
     temperature: float = 0.3,
     max_tokens: int = 150,
-    system_prompt: Optional[str] = None,
-    complete: Optional[CompleteFn] = None,
+    system_prompt: str | None = None,
+    complete: CompleteFn | None = None,
     **kwargs: Any,
 ) -> str:
     """Summarise ``text`` via LLM."""
@@ -196,8 +197,8 @@ def llm_extract(
     extraction_type: str,
     model: str = "gpt-4o-mini",
     temperature: float = 0.2,
-    system_prompt: Optional[str] = None,
-    complete: Optional[CompleteFn] = None,
+    system_prompt: str | None = None,
+    complete: CompleteFn | None = None,
     **kwargs: Any,
 ) -> str:
     """Extract ``extraction_type`` from ``text`` via LLM."""
@@ -222,8 +223,8 @@ def llm_classify(
     categories: Sequence[str],
     model: str = "gpt-4o-mini",
     temperature: float = 0.1,
-    system_prompt: Optional[str] = None,
-    complete: Optional[CompleteFn] = None,
+    system_prompt: str | None = None,
+    complete: CompleteFn | None = None,
     **kwargs: Any,
 ) -> str:
     """Classify ``text`` into one of ``categories``."""
@@ -248,7 +249,7 @@ def llm_chat(
     messages: Sequence[dict[str, str]],
     model: str = "gpt-4o-mini",
     temperature: float = 0.7,
-    complete: Optional[CompleteFn] = None,
+    complete: CompleteFn | None = None,
     **kwargs: Any,
 ) -> str:
     """Chat completion over an explicit message list.
@@ -339,7 +340,7 @@ def _embeddings_create_with_retry(client: Any, model: str, payload: list[str], *
 def llm_embed(
     texts: Sequence[str] | str,
     model: str = "text-embedding-3-small",
-    embed: Optional[EmbedFn] = None,
+    embed: EmbedFn | None = None,
     **kwargs: Any,
 ) -> list[list[float]]:
     """Embed text(s); requires ``vongole[llm]`` / openai unless ``embed=`` is set."""
@@ -366,7 +367,7 @@ def llm_classify_grounds(
     text: str,
     grounds: Sequence[str],
     model: str = "gpt-4o-mini",
-    complete: Optional[CompleteFn] = None,
+    complete: CompleteFn | None = None,
     **kwargs: Any,
 ) -> str:
     """Classify text against a list of grounds (free-function port)."""

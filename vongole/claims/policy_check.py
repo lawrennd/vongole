@@ -12,9 +12,9 @@ one of them. If signatures cannot be checked at all, the whole check raises.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
-from typing import Iterable, Mapping, Sequence
+from datetime import UTC, date, datetime
 
 from vongole.candidates import get_candidates
 from vongole.claims import (
@@ -282,7 +282,7 @@ def check_components(
     if manifests is None:
         manifests = [read_manifest_file()]
     sources = [_source(manifest, policy) for manifest in manifests]
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     return [_check_component(name, policy, sources, today) for name in names]
 
 

@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import inspect
 import os
-from typing import Any, Iterable, Mapping, override
+from collections.abc import Iterable, Mapping
+from typing import Any, override
 
 import lynguine.assess.compute
 

@@ -17,11 +17,12 @@ import os
 import platform
 import re
 import tempfile
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, fields
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 from vongole.claims.import_check import external_imports, llm_client_imports
 from vongole.evidence.digest import implementation_digest
@@ -377,7 +378,7 @@ def make_claim(
             name=name,
             basis=basis,
             author=author,
-            date=datetime.now(timezone.utc).date().isoformat(),
+            date=datetime.now(UTC).date().isoformat(),
             implementation_sha256=implementation_digest(
                 implementation, primary.data_files
             ),

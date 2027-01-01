@@ -8,7 +8,8 @@ numpy SVD in place of scikit-learn PCA. The topic and cluster charts are in
 
 from __future__ import annotations
 
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 

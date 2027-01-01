@@ -5,8 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 from vongole.candidates import format_candidates_report, load_candidate_paths
 from vongole.registry import AdmissionError

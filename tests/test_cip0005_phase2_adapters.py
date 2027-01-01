@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Mapping
+from collections.abc import Mapping
 
 import numpy as np
 import pytest
@@ -11,10 +11,9 @@ from vongole.functions.grain.mppca.subjects import (
     SEED_FIT_FIELDS,
     _catalogue_from_fields,
     _seed_fit_record,
-    subject_grain_propose_split,
     subject_grain_seed_fit,
 )
-from vongole.functions.grain.transitions import TopicCatalogue, grain_seed
+from vongole.functions.grain.transitions import grain_seed
 from vongole.harness import run_restricted
 from vongole.registry import clear_registry, get_registry
 from vongole.seeds import (

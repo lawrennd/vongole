@@ -13,7 +13,6 @@ from typing import Any
 import numpy as np
 import pytest
 
-from vongole.harness import make_restricted_compute
 from vongole.evidence.digest import _covered_sources
 from vongole.functions import grain
 from vongole.functions.grain import figures, topic_figures
@@ -25,6 +24,7 @@ from vongole.functions.grain.topic_figures import (
     local_uq_plotly_spec,
     proposed_split_plotly_spec,
 )
+from vongole.harness import make_restricted_compute
 from vongole.registry import get_registry
 from vongole.seeds import load_seeds
 

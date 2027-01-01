@@ -11,6 +11,8 @@ from vongole.evidence import MPPCA_CORE_L2_COMPONENTS
 from vongole.harness import run_restricted
 from vongole.registry import LEVEL_RANK, clear_registry, get_registry
 from vongole.seeds import (
+    _DROPPED_WAVE_E_UX,
+    _OUT_OF_SCOPE_LYNGUINE,
     DEFERRED_SEEDS,
     OUT_OF_SCOPE_SEEDS,
     WAVE_A_DATETIME_SEEDS,
@@ -18,8 +20,6 @@ from vongole.seeds import (
     WAVE_C_VIZ_SEEDS,
     WAVE_D_LLM_SEEDS,
     WAVE_E_GRAIN_SEEDS,
-    _DROPPED_WAVE_E_UX,
-    _OUT_OF_SCOPE_LYNGUINE,
     load_seeds,
 )
 

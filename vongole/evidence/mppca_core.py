@@ -9,8 +9,8 @@ removed by ``python -O``, and the checks would then always pass.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from functools import partial
-from typing import Callable, Mapping
 
 import numpy as np
 

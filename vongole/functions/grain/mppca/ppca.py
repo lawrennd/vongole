@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
-
 import numpy as np
 
 from .._sklearn_compat import randomized_svd
 from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix
+
 
 def log_likelihood_ppca(
     centroids: np.ndarray, lens_fit: dict, sigma2: float
@@ -82,7 +81,7 @@ def _logsumexp_rows(log_joint: np.ndarray) -> np.ndarray:
 
 
 def _ll_converged(
-    ll: float, prev: Optional[float], n: int, ll_tol: float
+    ll: float, prev: float | None, n: int, ll_tol: float
 ) -> bool:
     if prev is None or ll_tol <= 0 or n <= 0:
         return False
@@ -165,7 +164,7 @@ def weighted_leading_ppca(
     w_sum: float,
     sigma2: float,
     *,
-    max_q: Optional[int] = None,
+    max_q: int | None = None,
     q_min: int = 0,
     algorithm: str = "auto",
     seed: int = 0,
@@ -224,7 +223,7 @@ def fit_weighted_ppca(
     weights: np.ndarray,
     sigma2: float,
     *,
-    max_q: Optional[int] = None,
+    max_q: int | None = None,
     q_min: int = 0,
     algorithm: str = "auto",
     seed: int = 0,

@@ -12,9 +12,10 @@ from __future__ import annotations
 import hashlib
 import re
 import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass, fields
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from vongole.claims import BASES, ClaimError, canonical_json, check_claim_name
 from vongole.claims.signing import AllowedSigners, load_allowed_signers

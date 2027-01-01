@@ -6,7 +6,8 @@ Ported from referia ``assess.compute.compare`` as free functions. Requires numpy
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 

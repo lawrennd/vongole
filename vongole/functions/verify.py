@@ -11,7 +11,8 @@ Mapping Spec.outputs document the tuple slots (CIP-0006 / CIP-001F).
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 

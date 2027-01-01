@@ -85,15 +85,24 @@ markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
 ]
 
-# CIP-000E phase 1: correctness rules only. Later phases widen ``select``.
+# CIP-000E phases 1 and 2: lint. Phase 4 adds ``ANN``.
 [tool.ruff]
 target-version = "py312"
 line-length = 88
 src = ["vongole"]
 
 [tool.ruff.lint]
-# Syntax errors, undefined or unbound names, shadowed definitions, bare excepts.
-select = ["E9", "F811", "F821", "F822", "F823", "E722"]
+# Import placement and statement style, syntax errors, all Pyflakes rules, import order,
+# style that newer Python has replaced, defaults shared between calls, and errors raised
+# without their cause.
+select = ["E4", "E7", "E9", "F", "I", "UP", "B006", "B904"]
+
+[tool.ruff.lint.per-file-ignores]
+# Re-exports private names for existing callers.
+"vongole/functions/grain/catalogue.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["vongole"]
 
 [tool.ruff.format]
 quote-style = "double"

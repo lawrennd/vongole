@@ -10,8 +10,8 @@ from __future__ import annotations
 from typing import Any
 
 from vongole.candidates import (
-    CandidateEntry,
     PROFILE_DEVELOPMENT,
+    CandidateEntry,
     candidate,
     clear_candidates,
     format_candidates_report,

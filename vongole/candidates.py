@@ -23,10 +23,18 @@ import importlib.util
 import inspect
 import os
 import sys
+from collections.abc import (
+    Callable,
+    Generator,
+    Iterable,
+    Mapping,
+    MutableMapping,
+    Sequence,
+)
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Generator, Iterable, Mapping, MutableMapping, Sequence
+from typing import Any
 
 from vongole.evidence.study import read_study_source, study_module_path
 from vongole.registry import (

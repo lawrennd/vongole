@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import copy
 import re
-from typing import Any, Mapping, Optional, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from ..llm import CompleteFn, llm_complete
 from .topic_figures import _clip_label
@@ -107,7 +108,7 @@ def _name_one_topic(
     *,
     n_exemplars: int,
     temperature: float,
-    complete: Optional[CompleteFn],
+    complete: CompleteFn | None,
 ) -> tuple[str, str]:
     """Return ``(topic_key, label)`` for one topic."""
     prompt, exemplars, key = subject_grain_prepare_label(
@@ -196,7 +197,7 @@ def subject_grain_name_focus_topic(
     uq_by_topic: Any = None,
     n_exemplars: int = 8,
     temperature: float = 0.2,
-    complete: Optional[CompleteFn] = None,
+    complete: CompleteFn | None = None,
 ) -> tuple:
     """Name every unnamed topic, or the focus topic if all have names.
 
