@@ -201,7 +201,7 @@ but this CIP does not change what admission requires.
 - [x] Phase 3: ty gate (2026-12-27, PR 53)
 - [x] Phase 4: full annotations (2027-01-01, PR 71)
 - [x] Phase 5: `py.typed` (2027-01-01, PR 72)
-- [x] Phase 6: format gate (2027-01-01)
+- [x] Phase 6: format gate (2027-01-01, PR 73)
 
 ## References
 

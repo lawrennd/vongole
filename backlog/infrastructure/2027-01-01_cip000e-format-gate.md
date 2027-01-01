@@ -7,7 +7,7 @@ created: "2027-01-01"
 last_updated: "2027-01-01"
 category: "infrastructure"
 related_cips: ["000E"]
-github_prs: []
+github_prs: [73]
 owner: "lawrennd"
 dependencies:
 - "2027-01-01_cip000e-full-annotations"
