@@ -1,7 +1,7 @@
 ---
 id: "2027-01-01_cip000e-full-annotations"
 title: "CIP-000E: Annotate the remaining functions and turn on ANN"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2027-01-01"
 last_updated: "2027-01-01"
@@ -79,3 +79,7 @@ themselves `Any`, such as an injected client.
 
 Evidence is regenerated: 40 of 61 components have a new code digest. 15 more claims are
 stale, which makes 113 of 146.
+
+### 2027-01-01 (CI)
+
+PR 71 passes on Python 3.12 and 3.13, with `ANN` on, and is merged.
