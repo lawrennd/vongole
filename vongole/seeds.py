@@ -163,7 +163,7 @@ WAVE2_SHARE_SEEDS = frozenset(
     }
 )
 
-# CIP-0002 Wave 2 distance façade (EMD via vongole[distance] / POT optional).
+# CIP-0002 Wave 2 distance façade (EMD needs vongole[distance], POT).
 WAVE2_DISTANCE_SEEDS = frozenset(
     {
         "run_document_distance_analysis",
@@ -715,7 +715,7 @@ def load_seeds() -> None:
             ),
         ],
         effect="pure-seeded",
-        version="2",
+        version="3",
     )
 
     # --- CIP-0003 Wave A: value-level datetime / currency ---

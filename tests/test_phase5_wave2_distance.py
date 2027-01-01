@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import sys
+
 import pytest
 
+from vongole.functions.distance import run_document_distance_analysis
 from vongole.harness import available_names, make_restricted_compute, run_restricted
 from vongole.registry import clear_registry, get_registry
 from vongole.seeds import WAVE2_DISTANCE_SEEDS, deferred_seed_names, load_seeds
@@ -59,5 +62,24 @@ def test_run_document_distance_analysis_smoke():
     assert len(result.output) == 18
     docs = result.output[3]
     assert set(docs) == {"d1", "d2"}
+    distances = result.output[5]
+    assert distances[0][1] == pytest.approx(distances[1][0])
+    assert distances[0][1] > 0.1
     md = result.output[11]
     assert isinstance(md, str)
+
+
+@pytest.mark.parametrize("groups", [None, ["workshop", "chatbot"]])
+def test_missing_pot_raises_instead_of_returning_zeros(monkeypatch, groups):
+    # None makes ``import ot`` fail, whether or not POT is installed.
+    monkeypatch.setitem(sys.modules, "ot", None)
+    inputs = {
+        "embeddings": [[1.0, 0.0], [0.0, 1.0]],
+        "doc_ids": ["d1", "d2"],
+        "responsibilities": [[1.0, 0.0], [0.0, 1.0]],
+        "groups": groups,
+    }
+    with pytest.raises(ImportError, match=r"POT is required for EMD.*vongole\[distance\]"):
+        run_document_distance_analysis(**inputs)
+    with pytest.raises(ImportError, match="POT is required for EMD"):
+        run_restricted("run_document_distance_analysis", **inputs)
