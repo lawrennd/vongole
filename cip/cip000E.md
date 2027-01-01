@@ -199,7 +199,7 @@ but this CIP does not change what admission requires.
 - [x] Phase 1: correctness gate and import fixes (2026-12-27, PR 50)
 - [x] Phase 2: remaining lint rules (2027-01-01, PR 70)
 - [x] Phase 3: ty gate (2026-12-27, PR 53)
-- [x] Phase 4: full annotations (2027-01-01)
+- [x] Phase 4: full annotations (2027-01-01, PR 71)
 - [ ] Phase 5: `py.typed`
 - [ ] Phase 6: format gate
 
