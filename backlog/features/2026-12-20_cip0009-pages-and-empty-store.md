@@ -1,7 +1,7 @@
 ---
 id: "2026-12-20_cip0009-pages-and-empty-store"
 title: "CIP-0009: Update study pages and check the empty store"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-20"
 last_updated: "2027-01-01"
@@ -35,7 +35,7 @@ tags:
 - [x] `03_cluster` loads on an empty store without error
 - [x] After the fit, the walk figure is non-empty; save and reload preserve it
 - [x] `03_vq.md` works with the split functions
-- [ ] CIP-0009 marked Implemented, then Closed after validation
+- [x] CIP-0009 marked Implemented, then Closed after validation
 
 ## Related
 
@@ -94,3 +94,10 @@ changed size to `parameters.yml`. A codebook that already holds `n_vq` goes on
 hiding the parameter, so the change must deal with that too.
 
 Remaining: fix `03_vq` in dods-ai-dialogue, then close CIP-0009.
+
+### 2027-01-01 (completed)
+
+`03_vq` is fixed in mlatcl/dods-ai-dialogue#22: `n_vq` is now only a parameter,
+and the page ignores the column in codebooks saved earlier. Its tests cover a
+first fit, a blank size, a size typed on the page and an older codebook.
+CIP-0009 is Closed.
