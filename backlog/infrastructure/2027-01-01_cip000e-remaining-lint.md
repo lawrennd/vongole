@@ -1,7 +1,7 @@
 ---
 id: "2027-01-01_cip000e-remaining-lint"
 title: "CIP-000E: Clear the remaining lint findings and widen the Ruff gate"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2027-01-01"
 last_updated: "2027-01-01"
@@ -81,3 +81,7 @@ examples are unchanged.
 left for their author to renew. One policy test relied on a shipped claim that is now
 stale, so it makes its own. Another listed the imports that `figures.py` may use, and now
 allows `collections`.
+
+### 2027-01-01 (CI)
+
+PR 70 passes on Python 3.12 and 3.13, with the wider rules running, and is merged.
