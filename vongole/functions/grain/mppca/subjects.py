@@ -7,16 +7,11 @@ engine; ``force_refit`` remains an accepted unused argument for one alpha.
 
 from __future__ import annotations
 
-from typing import Any, Mapping, MutableMapping, Sequence
+from collections.abc import Mapping, MutableMapping, Sequence
+from typing import Any
 
 import numpy as np
 
-from ..transitions.helpers import (
-    as_embedding_matrix as _as_embedding_matrix,
-    phrase_list as _phrase_list,
-    topic_keys,
-    topic_parent_map as _topic_parent_map,
-)
 from ..fit import require_soft_method
 from ..topic_naming import (
     _is_provisional_label,
@@ -30,6 +25,10 @@ from ..transitions import (
     topic_local_planes,
     topic_tree_markdown,
 )
+from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix
+from ..transitions.helpers import phrase_list as _phrase_list
+from ..transitions.helpers import topic_keys
+from ..transitions.helpers import topic_parent_map as _topic_parent_map
 from .diagnostics import profile_topic_sigma2
 from .geometry import rebuild_uq_by_topic
 from .ppca import DEFAULT_EM_ACCEPT, DEFAULT_TOPIC_SIGMA2, fit_weighted_ppca

@@ -9,6 +9,7 @@ regenerates ``seeds.json``.
 from __future__ import annotations
 
 from ..transitions.helpers import format_topic_tree_markdown, topic_keys
+from . import subjects as _subjects
 from .diagnostics import (
     example_phrases_for_soft_topics,
     mppca_topics,
@@ -28,7 +29,6 @@ from .ppca import (
     weighted_leading_ppca,
 )
 from .split import propose_split
-from . import subjects as _subjects
 from .types import MPPCAFit, PPCAComponent
 
 # Preserve pre-split implementation identity for stored L1 evidence.

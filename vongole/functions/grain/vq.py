@@ -7,12 +7,13 @@ reads the centroids as its grain. Phrase-to-lens membership is QR.
 from __future__ import annotations
 
 import json
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 
-from .transitions.helpers import as_embedding_matrix, l2_normalize_rows, phrase_list
 from .kmeans import fit_kmeans
+from .transitions.helpers import as_embedding_matrix, l2_normalize_rows, phrase_list
 
 __all__ = [
     "VQ_FIT_FIELDS",

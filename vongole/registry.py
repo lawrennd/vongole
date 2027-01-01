@@ -11,9 +11,10 @@ import functools
 import inspect
 import math
 import types
+from collections.abc import Callable, Iterable, Mapping, MutableMapping, Sequence
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
-from typing import Any, Callable, Iterable, Mapping, MutableMapping, Sequence
+from datetime import UTC, date, datetime
+from typing import Any
 
 EFFECT_CLASSES = frozenset(
     {"pure", "pure-seeded", "state-passing", "read-io", "external"}
@@ -238,7 +239,7 @@ def _module_allowed(fn: Callable[..., Any]) -> bool:
 
 
 def _today() -> date:
-    return datetime.now(timezone.utc).date()
+    return datetime.now(UTC).date()
 
 
 def _should_run_l1() -> bool:

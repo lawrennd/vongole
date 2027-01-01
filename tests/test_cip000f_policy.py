@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -15,10 +15,10 @@ from vongole.claims import (
     ClaimError,
     default_manifest_path,
     make_claim,
+    policy_check,
     with_claim,
     write_manifest,
 )
-from vongole.claims import policy_check
 from vongole.claims.policy import (
     Policy,
     PolicyError,
@@ -195,9 +195,15 @@ def test_a_suitable_claim_passes_and_is_named():
 def test_every_name_gets_a_result_in_order():
     names = ["word_count", "nope", "add", "nope"]
     policy = _policy(Requirement(LOCAL, ("declared",)))
-    results = check_components(names, policy)
+    manifest = {name: (_declared(name),) for name in ("word_count", "add")}
+    results = check_components(names, policy, [manifest])
     assert [result.component for result in results] == names
     assert [result.passed for result in results] == [True, False, True, False]
+
+
+def test_vongoles_own_manifest_is_the_default():
+    policy = _policy(Requirement(LOCAL, ("declared",)))
+    assert check_components(["add"], policy)[0].passed
 
 
 def test_every_requirement_must_be_met():
@@ -252,7 +258,7 @@ def test_independent_review_needs_two_people(reviewer):
     ("days_ago", "kinds"), [(0, []), (30, []), (31, ["too-old"]), (-1, ["future"])]
 )
 def test_max_age(days_ago, kinds):
-    made = datetime.now(timezone.utc).date() - timedelta(days=days_ago)
+    made = datetime.now(UTC).date() - timedelta(days=days_ago)
     claim = replace(_declared(), date=made.isoformat())
     limited = Requirement(LOCAL, ("declared",), max_age_days=30)
     assert _kinds(_check(claim, limited)) == kinds

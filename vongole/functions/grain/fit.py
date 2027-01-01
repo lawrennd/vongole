@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 
 from .agglomerative import fit_agglomerative
+from .kmeans import fit_kmeans
 from .transitions.helpers import (
     as_embedding_matrix,
     format_topic_tree_markdown,
@@ -14,7 +16,6 @@ from .transitions.helpers import (
     topic_keys,
     topic_parent_map,
 )
-from .kmeans import fit_kmeans
 
 __all__ = [
     "SOFT_METHODS",

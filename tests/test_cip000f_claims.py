@@ -14,6 +14,7 @@ from vongole.claims import (
     ClaimStatus,
     claim_status,
     current_claims,
+    determinism,
     load_manifest,
     make_claim,
     reaffirm,
@@ -21,7 +22,6 @@ from vongole.claims import (
     with_claim,
     write_manifest,
 )
-from vongole.claims import determinism
 from vongole.claims.import_check import LLM_CLIENTS, llm_client_imports
 from vongole.evidence import digest as digest_mod
 from vongole.registry import Property, Spec, clear_registry, get_registry

@@ -197,7 +197,7 @@ but this CIP does not change what admission requires.
 ## Implementation Status
 
 - [x] Phase 1: correctness gate and import fixes (2026-12-27, PR 50)
-- [ ] Phase 2: remaining lint rules
+- [x] Phase 2: remaining lint rules (2027-01-01)
 - [x] Phase 3: ty gate (2026-12-27, PR 53)
 - [ ] Phase 4: full annotations
 - [ ] Phase 5: `py.typed`

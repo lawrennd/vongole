@@ -83,8 +83,8 @@ def test_recorded_response_store_stub():
 
 
 def test_no_referia_import_in_harness_modules():
-    import vongole.harness as harness
     import vongole.assess.compute as compute_mod
+    import vongole.harness as harness
     import vongole.registry as registry_mod
 
     for mod in (harness, compute_mod, registry_mod):

@@ -6,7 +6,8 @@ Pure free functions over an explicit manifest mapping — no referia import.
 from __future__ import annotations
 
 import json
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 __all__ = ["pipeline_dag_figure", "pipeline_stage_params_md"]
 

@@ -14,7 +14,7 @@ from vongole.functions import llm
 
 
 class _FakeOpenAI:
-    instances: list["_FakeOpenAI"] = []
+    instances: list[_FakeOpenAI] = []
 
     def __init__(self):
         time.sleep(0.01)  # widen the window for a construction race

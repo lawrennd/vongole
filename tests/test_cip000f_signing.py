@@ -17,10 +17,10 @@ from vongole.claims import (
     load_manifest,
     make_claim,
     signature_path,
+    signing,
     with_claim,
     write_manifest,
 )
-from vongole.claims import signing
 from vongole.claims.policy import PolicyError, load_policy
 from vongole.claims.policy_check import check_components, require_components
 from vongole.claims.signing import (

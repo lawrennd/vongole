@@ -11,7 +11,8 @@ LLM client, because the claims of the functions that draw charts cover it.
 from __future__ import annotations
 
 import re
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 

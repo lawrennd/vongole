@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 
-from ..transitions.helpers import (
-    as_embedding_matrix as _as_embedding_matrix,
-    topic_keys,
-)
-from .ppca import fit_weighted_ppca, weighted_leading_ppca
-from .types import as_fit_dict
+from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix
+from ..transitions.helpers import topic_keys
+from .ppca import weighted_leading_ppca
+
 
 def component_local_plane(
     X: np.ndarray,

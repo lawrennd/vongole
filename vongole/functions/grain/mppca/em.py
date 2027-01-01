@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
-
 import numpy as np
 
 from .._sklearn_compat import KMeans
 from ..transitions.helpers import as_embedding_matrix as _as_embedding_matrix
-
 from .ppca import (
     DEFAULT_LL_TOL,
     DEFAULT_TOPIC_SIGMA2,
@@ -19,8 +16,9 @@ from .ppca import (
 )
 from .types import MPPCAFit
 
+
 def _ll_converged(
-    ll: float, prev: Optional[float], n: int, ll_tol: float
+    ll: float, prev: float | None, n: int, ll_tol: float
 ) -> bool:
     if prev is None or ll_tol <= 0 or n <= 0:
         return False
@@ -45,10 +43,10 @@ def mppca_fit(
     tol: float = 1e-5,
     ll_tol: float = DEFAULT_LL_TOL,
     n_init: int = 1,
-    max_q: Optional[int] = None,
+    max_q: int | None = None,
     algorithm: str = "auto",
     normalize_means: bool = True,
-    row_weights: Optional[np.ndarray] = None,
+    row_weights: np.ndarray | None = None,
     collect_ll_history: bool = False,
 ) -> MPPCAFit:
     """Fit a mixture of PPCA components (k-means init, fixed shared σ²).
@@ -151,7 +149,7 @@ def mppca_fit(
     component_fits: list[dict] = []
     n_iter = 0
     collapsed = False
-    prev_ll: Optional[float] = None
+    prev_ll: float | None = None
     ll_history: list[float] = []
     if k == 1:
         # E-step cannot move; one M-step is the model.
@@ -228,7 +226,7 @@ def fit_from_responsibilities(
     max_iter: int = 30,
     tol: float = 1e-5,
     ll_tol: float = DEFAULT_LL_TOL,
-    max_q: Optional[int] = None,
+    max_q: int | None = None,
     algorithm: str = "auto",
     normalize_means: bool = True,
 ) -> MPPCAFit:
@@ -283,7 +281,7 @@ def fit_from_responsibilities(
                 ),
             }
         )
-    prev_ll: Optional[float] = None
+    prev_ll: float | None = None
     for n_iter in range(1, max_iter + 1):
         component_fits = _m_step(R)
         log_lik = np.column_stack(

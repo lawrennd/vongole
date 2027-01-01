@@ -11,7 +11,8 @@ It is a separate module so that evidence and claims for the turn rebuild in
 from __future__ import annotations
 
 import math
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 

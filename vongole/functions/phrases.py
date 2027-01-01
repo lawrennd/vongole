@@ -14,8 +14,9 @@ import difflib
 import json
 import re
 import threading
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any, Callable, Mapping, Optional, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -145,7 +146,7 @@ def stamp_dialogue_doc_ids(
 def segment_dialogue_units(
     path: str,
     *,
-    segment: Optional[Callable[..., Sequence[Mapping[str, Any]]]] = None,
+    segment: Callable[..., Sequence[Mapping[str, Any]]] | None = None,
     **kwargs: Any,
 ) -> list[dict[str, Any]]:
     """``document_segment`` then stamp conversation ``doc_id`` (chatbot vs workshop)."""
@@ -350,7 +351,7 @@ def parse_extraction_payload(
 
 
 def _resolve_complete(
-    complete: Optional[CompleteFn],
+    complete: CompleteFn | None,
     client: Any,
 ) -> CompleteFn:
     if complete is not None:
@@ -406,7 +407,7 @@ def llm_extract_phrases(
     temperature: float = 0.2,
     system_prompt: str | None = None,
     client: Any = None,
-    complete: Optional[CompleteFn] = None,
+    complete: CompleteFn | None = None,
     char_cap: int | None = 4000,
     tech_words: Sequence[str] | str | None = None,
     **kwargs: Any,
@@ -521,7 +522,7 @@ def _as_phrase_dict(item: Any) -> dict[str, Any]:
     return dict(item) if isinstance(item, Mapping) else {"phrase": item}
 
 
-def _coerce_pca_dim(pca_dim: Any) -> Optional[int]:
+def _coerce_pca_dim(pca_dim: Any) -> int | None:
     if _is_missing(pca_dim) or pca_dim == "null":
         return None
     try:
@@ -605,7 +606,7 @@ def clear_embed_cache() -> None:
         _PREFETCHED.clear()
 
 
-def _embed_key(embed: Optional[EmbedFn], forward: Mapping[str, Any]) -> Any:
+def _embed_key(embed: EmbedFn | None, forward: Mapping[str, Any]) -> Any:
     # Forwarded options (e.g. ``dimensions``) change the vectors, so they are
     # part of the key.
     return (None if embed is None else id(embed), tuple(sorted(forward.items())))
@@ -615,7 +616,7 @@ def _prefetch_embeddings(
     columns: Sequence[Any],
     *,
     model: str,
-    embed: Optional[EmbedFn],
+    embed: EmbedFn | None,
     batch_size: int,
     workers: int,
     forward: Mapping[str, Any],
@@ -667,9 +668,9 @@ def llm_embed_extraction_phrases(
     extraction_phrases: Any,
     *,
     model: str = "text-embedding-3-large",
-    pca_dim: Optional[int] = None,
+    pca_dim: int | None = None,
     l2_normalise: bool = True,
-    embed: Optional[EmbedFn] = None,
+    embed: EmbedFn | None = None,
     batch_size: int = 256,
     workers: int = 4,
     **kwargs: Any,

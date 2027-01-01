@@ -19,7 +19,8 @@ vongole does not import lynguine: lynguine calls this module.
 from __future__ import annotations
 
 import inspect
-from typing import Any, Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any
 
 from vongole.evidence import attach_stored_l1
 from vongole.evidence import digest as digest_mod

@@ -6,14 +6,14 @@ They are never stored as authoritative catalogue fields.
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 
-from .helpers import as_embedding_matrix, format_topic_tree_markdown
 from ..mppca.geometry import rebuild_uq_by_topic
 from ..mppca.ppca import DEFAULT_TOPIC_SIGMA2
-
+from .helpers import as_embedding_matrix, format_topic_tree_markdown
 from .types import TopicCatalogue
 
 # PlaneSpec is today's Plotly local-UQ dict until a narrower typed record lands.

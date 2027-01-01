@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 from typing import Any
 
-
 _SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
 

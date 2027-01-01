@@ -92,7 +92,7 @@ def test_figures_module_imports_only_stdlib_and_numpy(monkeypatch):
                 imported_roots.add(node.module.split(".")[0])
 
     # ``vongole`` covers the CIP-000A candidate delegation in the remaining stubs.
-    assert imported_roots <= {"__future__", "typing", "numpy", "vongole"}
+    assert imported_roots <= {"__future__", "collections", "typing", "numpy", "vongole"}
     assert "sklearn" not in imported_roots
     assert "plotly" not in imported_roots
     assert "referia" not in imported_roots
@@ -435,8 +435,6 @@ def test_subject_vq_fit_geometry_only_and_legacy_parquet_compat(
         pd = pytest.importorskip("pandas")
         from lynguine.assess.data import CustomDataFrame
 
-        from vongole import Compute
-
         # 1. Existing codebook frame (e.g. loaded from codebook.parquet) with a stored
         #    vq_spec column still loads into CustomDataFrame and survives refit without
         #    corrupting or colliding with the 7-field subject_vq_fit output.
@@ -521,9 +519,9 @@ def test_empty_store_compute_run_with_cip001f_mapping_unpack(monkeypatch):
     if not hasattr(lynguine_compute, "_unpack_multi_output"):
         pytest.skip("installed lynguine predates CIP-001F Mapping multi-output unpack")
     pd = pytest.importorskip("pandas")
-    import vongole.seeds as seeds_mod
     from lynguine.assess.data import CustomDataFrame
 
+    import vongole.seeds as seeds_mod
     from vongole import Compute
     from vongole.functions.grain.vq import VQ_FIT_FIELDS
     from vongole.registry import clear_registry

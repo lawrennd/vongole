@@ -29,9 +29,10 @@ import ast
 import hashlib
 import importlib.util
 import inspect
-from functools import lru_cache
+from collections.abc import Callable, Iterable, Mapping
+from functools import cache
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any
 
 from vongole.registry import AdmissionError
 
@@ -148,11 +149,11 @@ def combined_digest(digests: Mapping[str, str]) -> str:
     """One SHA-256 for several named ones, whatever their order."""
     digest = hashlib.sha256()
     for name in sorted(digests):
-        digest.update(f"{name}\0{digests[name]}\n".encode("utf-8"))
+        digest.update(f"{name}\0{digests[name]}\n".encode())
     return digest.hexdigest()
 
 
-@lru_cache(maxsize=None)
+@cache
 def _module_digest(module: str) -> tuple[str, frozenset[Path]]:
     """Digest of ``module`` with its dependencies, and the files it covers.
 
@@ -210,8 +211,8 @@ def implementation_digest(
     names = sorted(set(data_files))
     if not names:
         return digest
-    combined = hashlib.sha256(f"{digest}\n".encode("utf-8"))
+    combined = hashlib.sha256(f"{digest}\n".encode())
     package = module.partition(".")[0]
     for name in names:
-        combined.update(f"{name}\0{_data_file_digest(package, name)}\n".encode("utf-8"))
+        combined.update(f"{name}\0{_data_file_digest(package, name)}\n".encode())
     return combined.hexdigest()

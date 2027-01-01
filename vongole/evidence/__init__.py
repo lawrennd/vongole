@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import date, datetime, timezone
+from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 from vongole.evidence.digest import implementation_digest, module_digest
 from vongole.registry import AdmissionError, Evidence, Spec
@@ -119,7 +120,7 @@ def write_evidence_artefact(
     """Write the seeds evidence JSON (CI / reverify)."""
     target = path or default_evidence_path()
     target.parent.mkdir(parents=True, exist_ok=True)
-    when = recorded or datetime.now(timezone.utc).date()
+    when = recorded or datetime.now(UTC).date()
     doc = {
         "format_version": EVIDENCE_FORMAT_VERSION,
         "recorded": when.isoformat(),
@@ -183,7 +184,7 @@ def verify_mppca_core_properties(name: str) -> Evidence:
         level="L2",
         gate_id=MPPCA_CORE_PROPERTIES_GATE_ID,
         gate_version=MPPCA_CORE_PROPERTIES_GATE_VERSION,
-        recorded=datetime.now(timezone.utc).date(),
+        recorded=datetime.now(UTC).date(),
         artefact=mppca_core_properties_artefact(),
     )
 
@@ -199,7 +200,7 @@ def _evidence_from_gate(
     if isinstance(recorded_raw, str):
         recorded = date.fromisoformat(recorded_raw[:10])
     else:
-        recorded = datetime.now(timezone.utc).date()
+        recorded = datetime.now(UTC).date()
     return Evidence(
         level=str(gate.get("level") or default_level),
         gate_id=str(gate.get("gate_id") or default_gate_id),

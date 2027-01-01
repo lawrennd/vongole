@@ -7,7 +7,8 @@ falls back to local ``os.stat`` otherwise.
 from __future__ import annotations
 
 import os
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 __all__ = ["named_store_status", "size_human"]
 

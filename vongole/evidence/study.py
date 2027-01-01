@@ -14,9 +14,9 @@ from __future__ import annotations
 
 import ast
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 from vongole.evidence.digest import Imports, _import_statements, _imported_modules
 
