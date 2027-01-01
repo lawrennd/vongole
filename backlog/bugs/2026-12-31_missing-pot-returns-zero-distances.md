@@ -1,10 +1,10 @@
 ---
 id: "2026-12-31_missing-pot-returns-zero-distances"
 title: "run_document_distance_analysis returns zero distances when POT is missing"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-31"
-last_updated: "2026-12-31"
+last_updated: "2027-01-01"
 category: "bugs"
 related_cips: ["0002", "0003"]
 owner: "lawrennd"
@@ -76,3 +76,8 @@ Without it, the tests that need the calculation fail with the install message.
 Six other components use code from `distance.py`, so their evidence was regenerated too:
 `ppca_coverage_walk`, `run_basis_reconstruction`, `run_kind_reconstruction`,
 `run_lens_reconstruction`, `run_rebuild_speaker_turns` and `run_stories_follow_stories`.
+
+### 2027-01-01 (completed)
+
+Merged in PR 68, with CI passing on Python 3.12 and 3.13. The claims that went stale are still to be
+renewed by the author. referia has the same fix in its PR 226.

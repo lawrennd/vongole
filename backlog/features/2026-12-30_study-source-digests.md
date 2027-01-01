@@ -1,10 +1,10 @@
 ---
 id: "2026-12-30_study-source-digests"
 title: "Digests of the code behind a study's candidates"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-30"
-last_updated: "2026-12-30"
+last_updated: "2027-01-01"
 category: "features"
 related_cips: ["000A", "000F"]
 owner: "lawrennd"
@@ -54,3 +54,7 @@ logic. CIP-000F needs something similar for organisations' packages.
 ### 2026-12-30
 
 Added on branch `study-source-digests`.
+
+### 2027-01-01 (completed)
+
+Merged in PR 65, with CI passing on Python 3.12 and 3.13.

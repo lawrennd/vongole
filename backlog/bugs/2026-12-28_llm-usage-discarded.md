@@ -1,10 +1,10 @@
 ---
 id: "2026-12-28_llm-usage-discarded"
 title: "LLM calls discard the token usage and model version the provider reports"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-28"
-last_updated: "2026-12-29"
+last_updated: "2027-01-01"
 category: "bugs"
 related_cips: []
 owner: "Neil Lawrence"
@@ -99,3 +99,8 @@ Implemented on the branch `llm-usage-records`, awaiting review. `vongole/usage.p
   code digests changed.
 - Seven claims (CIP-000F) are now stale, because the code they describe changed. A person must
   read the change and renew them with `vongole claims reaffirm`.
+
+### 2027-01-01 (completed)
+
+Merged in PR 58, with CI passing on Python 3.12 and 3.13. The lynguine and referia work described
+above is for tasks in those repositories.
