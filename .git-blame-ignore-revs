@@ -1,0 +1,5 @@
+# Commits that only change layout. GitHub's blame view skips them. To skip them locally:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# CIP-000E: Format vongole and tests with Ruff
+c09d41b5d25e9af062f7f6a26bba22d2759a6536

@@ -46,6 +46,8 @@ jobs:
         run: uv sync --group dev --extra engine --extra grain --extra distance
       - name: Lint with Ruff
         run: uv run ruff check vongole tests
+      - name: Check formatting with Ruff
+        run: uv run ruff format --check vongole tests
       - name: Import smoke (registry without requiring engine APIs first)
         run: uv run python -c "from vongole import register_component, access_namespace; assert register_component and access_namespace()"
       - name: Import smoke (Compute via engine extra)
