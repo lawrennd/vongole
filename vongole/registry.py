@@ -109,6 +109,10 @@ class Implementation:
     provenance: Mapping[str, str] = field(default_factory=dict)
     evidence: list[Evidence] = field(default_factory=list)
     module: str = ""
+    # Files in the function's package that change what it does (vongole.access).
+    data_files: tuple[str, ...] = ()
+    # Why stored L1 evidence was not attached. Only vongole.access sets this.
+    evidence_problem: str = ""
 
     def highest_evidence_level(self) -> str | None:
         if not self.evidence:
@@ -123,6 +127,8 @@ class ComponentEntry:
     name: str
     spec: Spec
     implementations: list[Implementation] = field(default_factory=list)
+    # True for a lynguine access function, registered through vongole.access.
+    access: bool = False
 
     def primary(self) -> Implementation:
         if not self.implementations:
@@ -614,10 +620,15 @@ def admitted_compute_entries(
     *,
     minimum_level: str = "L0",
 ) -> list[dict[str, Any]]:
-    """Emit lynguine-compatible compute registry dicts for admitted components."""
+    """Emit lynguine-compatible compute registry dicts for admitted components.
+
+    lynguine's own functions are left out, because it already lists them.
+    """
     min_rank = LEVEL_RANK[minimum_level]
     entries: list[dict[str, Any]] = []
     for name, component in sorted(_REGISTRY.items()):
+        if component.access:
+            continue
         level = component.highest_evidence_level()
         if level is None or LEVEL_RANK[level] < min_rank:
             continue

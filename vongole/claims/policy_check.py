@@ -87,11 +87,13 @@ def _same_person(first: str, second: str | None) -> bool:
 
 
 def _package_changes(component: str, claim: Claim) -> list[str]:
-    # vongole's own code is covered by the digest, so its version is left out.
-    # Otherwise every release would fail claims about code that has not changed.
+    # The digest covers code in vongole and in the function's own package, so their
+    # versions are left out. Otherwise every release would fail claims about code that
+    # has not changed.
     module = get_registry()[component].primary().callable.__module__
-    then = {k: v for k, v in claim.packages.items() if k != "vongole"}
-    now = {k: v for k, v in package_versions(module).items() if k != "vongole"}
+    own = {"vongole", module.partition(".")[0]}
+    then = {k: v for k, v in claim.packages.items() if k not in own}
+    now = {k: v for k, v in package_versions(module).items() if k not in own}
     return [
         f"{name} {then.get(name, 'not recorded')} then, {now.get(name, 'not used')} now"
         for name in sorted(set(then) | set(now))
@@ -218,12 +220,17 @@ def _check_component(
     if component not in get_registry():
         if component in access_namespace():
             message = (
-                "it belongs to lynguine, and vongole holds no claims about lynguine's "
-                "own functions"
+                "it belongs to lynguine, and has not been registered with vongole, so "
+                "nothing is known about it"
             )
             return ComponentResult(component, failures=(Failure("lynguine", message),))
         message = "vongole has no component with this name. Check the spelling"
         return ComponentResult(component, failures=(Failure("unknown", message),))
+    entry = get_registry()[component]
+    if entry.access and entry.highest_evidence_level() in (None, "L0"):
+        problem = entry.primary().evidence_problem or "none was recorded"
+        message = f"it has no current L1 evidence: {problem}"
+        return ComponentResult(component, failures=(Failure("evidence", message),))
 
     claims = [
         (claim, source.signature)

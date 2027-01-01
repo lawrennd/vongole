@@ -132,6 +132,8 @@ def skip_reason(name: str) -> str | None:
     entry = get_registry().get(name)
     if entry is None:
         raise ClaimError(f"{name!r} is not an admitted component")
+    if entry.access:
+        return "it belongs to lynguine, and is not one of vongole's seeds"
     if reason := _UNTESTED_EFFECTS.get(entry.spec.effect):
         return reason
     examples, extra = seed_examples(name)

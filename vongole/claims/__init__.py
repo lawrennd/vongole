@@ -315,8 +315,9 @@ def _distributions() -> Mapping[str, list[str]]:
 def package_versions(module: str) -> dict[str, str]:
     """Versions of Python, vongole and the packages that ``module`` imports."""
     versions = {"python": platform.python_version()}
+    own = {"vongole", module.partition(".")[0]}
     tops = {item.imported.partition(".")[0] for item in external_imports(module)}
-    for top in sorted(tops | {"vongole"}):
+    for top in sorted(tops | own):
         distributions = _distributions().get(top)
         if not distributions:
             versions[top] = _NOT_INSTALLED
@@ -369,14 +370,17 @@ def make_claim(
 ) -> Claim:
     """Make a claim about the code installed now. This does not record it."""
     entry = _component(component)
-    implementation = entry.primary().callable
+    primary = entry.primary()
+    implementation = primary.callable
     try:
         claim = Claim(
             name=name,
             basis=basis,
             author=author,
             date=datetime.now(timezone.utc).date().isoformat(),
-            implementation_sha256=implementation_digest(implementation),
+            implementation_sha256=implementation_digest(
+                implementation, primary.data_files
+            ),
             spec_sha256=spec_digest(entry.spec),
             note=note,
             reviewer=reviewer,
@@ -406,7 +410,8 @@ def claim_status(component: str, claim: Claim) -> ClaimStatus:
     if entry is None:
         return ClaimStatus(component, claim, "stale", "component is not admitted")
     try:
-        live = implementation_digest(entry.primary().callable)
+        primary = entry.primary()
+        live = implementation_digest(primary.callable, primary.data_files)
     except AdmissionError as exc:
         return ClaimStatus(component, claim, "stale", str(exc))
     changed = []
