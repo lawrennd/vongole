@@ -7,7 +7,7 @@ created: "2027-01-01"
 last_updated: "2027-01-01"
 category: "infrastructure"
 related_cips: ["000E"]
-github_prs: []
+github_prs: [70]
 owner: "lawrennd"
 dependencies:
 - "2026-12-27_cip000e-ruff-correctness-gate"
