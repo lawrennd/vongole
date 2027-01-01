@@ -625,6 +625,31 @@
       "qualname": "max_values",
       "spec_version": "1"
     },
+    "mean_last_n": {
+      "example_count": 3,
+      "examples_sha256": "e3c3a52a4c795e1f86fc6d169b30b33812ecae95cfd258f23e945eb9d4b85b05",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-01"
+        },
+        {
+          "artefact": "3 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-01"
+        }
+      ],
+      "implementation_sha256": "a52289a29b4a8f13d194b951301a38cf2ca23b595068907ac5f98d5943cf1e1d",
+      "module": "vongole.functions.series",
+      "name": "mean_last_n",
+      "qualname": "mean_last_n",
+      "spec_version": "1"
+    },
     "merge_phrase_lists": {
       "example_count": 1,
       "examples_sha256": "b40e087075a55a36d0c25562b9175f3c72d64e89d749387eef0e5bc0b20fae05",
@@ -1150,6 +1175,31 @@
       "qualname": "run_wordlist_floor",
       "spec_version": "1"
     },
+    "scatter_figure": {
+      "example_count": 2,
+      "examples_sha256": "69e57cf54d56c1d56023ccee72e3aa1b9300e80f3fb528151a5e8a9971a8b6ca",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-01"
+        },
+        {
+          "artefact": "2 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-01"
+        }
+      ],
+      "implementation_sha256": "ba2b16b166e1ee36f9156303fff5de2708f889bd91d79f7068698de7bcce2cf4",
+      "module": "vongole.functions.charts",
+      "name": "scatter_figure",
+      "qualname": "scatter_figure",
+      "spec_version": "1"
+    },
     "segment_dialogue_units": {
       "example_count": 1,
       "examples_sha256": "49262d5a521dd9a790bd7da19cda167c59e7b3141b2186c2b45adc7ea31e4295",
@@ -1494,6 +1544,31 @@
       "module": "vongole.functions.nlp",
       "name": "text_summarizer",
       "qualname": "text_summarizer",
+      "spec_version": "1"
+    },
+    "trilaterate_points": {
+      "example_count": 2,
+      "examples_sha256": "6ff221bd10ca239ca6ac05410f84a163b57eb1ceb42ed189b0c4d7f2245c52e0",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-01"
+        },
+        {
+          "artefact": "2 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-01"
+        }
+      ],
+      "implementation_sha256": "33a9d4441654620cb141e01cb15ade85e5579143549af09681c6a991ec9f6081",
+      "module": "vongole.functions.geometry",
+      "name": "trilaterate_points",
+      "qualname": "trilaterate_points",
       "spec_version": "1"
     },
     "vq_walk_figure": {

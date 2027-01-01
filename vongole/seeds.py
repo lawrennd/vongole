@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from collections.abc import Iterable, Mapping
 from datetime import date
 from typing import Any
 
 from vongole.functions import (
+    charts,
     compare,
     datetime_series,
     distance,
+    geometry,
     grain,
     llm,
     misc_text,
@@ -20,6 +23,7 @@ from vongole.functions import (
     phrases,
     pipeline,
     sequence,
+    series,
     share_compare,
     stores,
     stories,
@@ -2090,6 +2094,160 @@ def load_seeds() -> None:
             "body": "human",
             "seed": "cip0008",
         },
+    )
+
+    # --- CIP-0013 wave 1: the cultural map study ---
+    _cip0013_prov = {
+        "design": "lawrennd",
+        "body": "ported-study",
+        "seed": "cip0013-wave1",
+    }
+
+    def _same(a: float, b: float) -> bool:
+        return (math.isnan(a) and math.isnan(b)) or math.isclose(a, b, abs_tol=1e-9)
+
+    def _reverses_to_same_position(
+        distances: list, reference_x: list, reference_y: list, out: dict
+    ) -> bool:
+        turned = geometry.trilaterate_points(
+            distances[::-1], reference_x[::-1], reference_y[::-1]
+        )
+        return all(_same(out[key], turned[key]) for key in out)
+
+    def _draws_each_point(
+        x: list, y: list, labels: list, out: dict | None, **_: Any
+    ) -> bool:
+        given = [
+            (float(a), float(b), label)
+            for a, b, label in zip(x, y, labels, strict=True)
+            if a is not None and b is not None
+        ]
+        drawn = [
+            point
+            for trace in (out or {"data": []})["data"]
+            for point in zip(trace["x"], trace["y"], trace["hovertext"], strict=True)
+        ]
+        return sorted(drawn) == sorted(given)
+
+    def _saves_as_json(out: dict | None, **_: Any) -> bool:
+        return json.loads(json.dumps(out, allow_nan=False)) == out
+
+    _admit(
+        "mean_last_n",
+        fn=series.mean_last_n,
+        inputs={"values": "sequence", "order": "sequence", "n": "int"},
+        outputs="float",
+        examples=[
+            {"values": [1.0, 2.0, 6.0], "order": [2001, 2002, 2003], "n": 2},
+            {"values": [6.0, None, 1.0, 2.0], "order": [4, 3, 1, 2], "n": 2},
+            {"values": [None], "order": [2001], "n": 3},
+        ],
+        properties=[
+            Property(
+                "input_order_does_not_matter",
+                lambda values, order, n, out: _same(
+                    out, series.mean_last_n(values[::-1], order[::-1], n)
+                ),
+            ),
+            Property(
+                "latest_values_that_are_present",
+                lambda values, order, n, out: _same(
+                    out,
+                    sum(last) / len(last)
+                    if (
+                        last := [
+                            value
+                            for _, value in sorted(zip(order, values, strict=True))
+                            if value is not None
+                        ][-n:]
+                    )
+                    else math.nan,
+                ),
+            ),
+        ],
+        provenance=_cip0013_prov,
+    )
+    _admit(
+        "trilaterate_points",
+        fn=geometry.trilaterate_points,
+        inputs={
+            "distances": "sequence",
+            "reference_x": "sequence",
+            "reference_y": "sequence",
+        },
+        outputs={"x": "float", "y": "float", "rmse": "float", "n_references": "int"},
+        examples=[
+            # Exact distances from (3, 4)
+            {
+                "distances": [5.0, 4.0, 3.0, None],
+                "reference_x": [0.0, 3.0, 0.0, 9.0],
+                "reference_y": [0.0, 0.0, 4.0, 9.0],
+            },
+            # Inexact distances, where the order of the references could matter
+            {
+                "distances": [5.3, 4.1, 2.8, 3.2],
+                "reference_x": [0.0, 3.0, 0.0, 6.0],
+                "reference_y": [0.0, 0.0, 4.0, 5.0],
+            },
+        ],
+        properties=[
+            Property(
+                "exact_fit_is_the_known_point",
+                lambda out, **_: (
+                    out["rmse"] > 0.01 or (_same(out["x"], 3.0) and _same(out["y"], 4))
+                ),
+            ),
+            Property("reference_order_does_not_matter", _reverses_to_same_position),
+        ],
+        provenance=_cip0013_prov,
+    )
+    _admit(
+        "scatter_figure",
+        fn=charts.scatter_figure,
+        inputs={
+            "x": "sequence",
+            "y": "sequence",
+            "labels": "sequence",
+            "groups": "sequence",
+            "colours": "mapping",
+            "symbols": "mapping",
+            "show_labels": "sequence",
+            "title": "str",
+            "x_title": "str",
+            "y_title": "str",
+        },
+        outputs="mapping",
+        examples=[
+            {
+                "x": [0.0, 1.0, 2.0, None],
+                "y": [1, 0, 2, 3],
+                "labels": ["a", "b", "c", "d"],
+                "groups": ["p", "q", "p", "q"],
+                "colours": {"q": "#1C7BB3"},
+                "symbols": {"q": "square"},
+                "show_labels": ["a"],
+                "title": "Points",
+                "x_title": "Across",
+                "y_title": "Up",
+            },
+            {
+                "x": [],
+                "y": [],
+                "labels": [],
+                "groups": [],
+                "colours": None,
+                "symbols": None,
+                "show_labels": None,
+                "title": "",
+                "x_title": "",
+                "y_title": "",
+            },
+        ],
+        properties=[
+            Property("draws_each_point_once", _draws_each_point),
+            Property("saves_as_json", _saves_as_json),
+        ],
+        provenance=_cip0013_prov,
     )
 
     if (
