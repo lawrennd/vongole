@@ -7,6 +7,7 @@ created: "2027-01-01"
 last_updated: "2027-01-01"
 category: "features"
 related_cips: ["0013"]
+github_prs: [75]
 owner: "lawrennd"
 dependencies: []
 tags:
@@ -59,4 +60,4 @@ moves a model by up to 0.96 from the best fit. Change it so that the order does 
 - No claims are recorded yet. `check-determinism` passes for all three, but a claim needs a
   person to make it.
 
-On the branch `cip0013-economic-functions`. Not yet merged.
+On the branch `cip0013-economic-functions`, PR 75.
