@@ -1,7 +1,7 @@
 ---
 id: "2027-01-01_cip0013-pilot-functions"
 title: "CIP-0013: Admit the pilot study's functions"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2027-01-01"
 last_updated: "2027-01-01"
@@ -34,13 +34,13 @@ moves a model by up to 0.96 from the best fit. Change it so that the order does 
 
 ## Acceptance Criteria
 
-- [ ] The three functions are admitted, with examples and the properties in the CIP
-- [ ] `trilaterate_points` gives the same answer in any order, and matches the earlier code on
+- [x] The three functions are admitted, with examples and the properties in the CIP
+- [x] `trilaterate_points` gives the same answer in any order, and matches the earlier code on
       exact distances
-- [ ] `mean_last_n` matches the earlier code for every country in the study
-- [ ] The study runs under the restricted profile for these functions, with its copies deleted
-- [ ] No other component's evidence or claims become stale
-- [ ] Ruff, ty and the full test suite pass
+- [x] `mean_last_n` matches the earlier code for every country in the study
+- [x] The study runs under the restricted profile for these functions, with its copies deleted
+- [x] No other component's evidence or claims become stale
+- [x] Ruff, ty and the full test suite pass
 
 ## Related
 
@@ -49,6 +49,14 @@ moves a model by up to 0.96 from the best fit. Change it so that the order does 
 
 ## Progress Updates
 
-### 2027-01-01
+### 2027-01-01 (completed)
 
-Task created.
+- All 64 components load. The evidence of the other 61 is unchanged.
+- Admission refuses the earlier trilateration method, on the example with inexact distances.
+- `mean_last_n` gives the earlier code's position for all 106 countries.
+- The new trilateration moves the five models by 0.005 to 0.095 from the earlier positions.
+- The study runs with vongole's versions, and its own copies are deleted.
+- No claims are recorded yet. `check-determinism` passes for all three, but a claim needs a
+  person to make it.
+
+On the branch `cip0013-economic-functions`. Not yet merged.
