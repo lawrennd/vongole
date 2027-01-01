@@ -1,13 +1,13 @@
 ---
 id: "2027-01-01_reconstruction-refuses-arrays"
 title: "Reconstruction functions fail on array columns, except where quotes are given"
-status: "Proposed"
+status: "In Progress"
 priority: "Low"
 created: "2027-01-01"
 last_updated: "2027-01-01"
 category: "bugs"
 related_cips: ["0006"]
-github_prs: []
+github_prs: [74]
 owner: "lawrennd"
 dependencies: []
 tags:
@@ -30,10 +30,10 @@ Found by ty while adding annotations (CIP-000E phase 4). Nothing is known to dep
 
 ## Acceptance Criteria
 
-- [ ] `run_basis_reconstruction` gives the same result for a list and an array, with and
+- [x] `run_basis_reconstruction` gives the same result for a list and an array, with and
       without `quotes`
-- [ ] The `ty: ignore` that refers to this task is removed
-- [ ] Other uses of `or []` on columns in `vongole.functions` are checked
+- [x] The `ty: ignore` that refers to this task is removed
+- [x] Other uses of `or []` on columns in `vongole.functions` are checked
 
 ## Implementation Notes
 
@@ -49,3 +49,16 @@ Found by ty while adding annotations (CIP-000E phase 4). Nothing is known to dep
 ### 2027-01-01
 
 Task created.
+
+### 2027-01-01 (fix)
+
+`run_kind_reconstruction`, `collapse_basis_labels` and `run_lens_reconstruction` had the
+same fault, so an array of `kinds` failed too. All now go through one helper that only
+treats `None` as missing. Five new tests failed before the fix and pass after it. The
+`ty: ignore` is removed.
+
+The check of other modules found five more functions with the fault. They are in
+`2027-01-01_compare-functions-refuse-arrays`.
+
+Evidence is regenerated for the four components that use `verify.py`. No more claims
+become stale.

@@ -48,8 +48,13 @@ TEXT_SOURCE_LABELS = {
 }
 
 
+def _column(values: Iterable[object] | None) -> list[object]:
+    """A column as a list. ``values or []`` would fail on an array."""
+    return [] if values is None else list(values)
+
+
 def collapse_basis_labels(
-    kinds: Sequence[object] | None, mode: str = "seven"
+    kinds: Iterable[object] | None, mode: str = "seven"
 ) -> list[str]:
     """Map Part B bases to the paper's experience-vs-rest coding.
 
@@ -58,7 +63,7 @@ def collapse_basis_labels(
     ``experience`` and every other non-empty basis to ``other``.
     """
     mode = str(mode or "seven").strip().lower()
-    raw = [str(k).strip() if k is not None else "" for k in list(kinds or [])]
+    raw = [str(k).strip() if k is not None else "" for k in _column(kinds)]
     if mode not in {"experience", "binary"}:
         return raw
     out = []
@@ -264,8 +269,8 @@ def _top_logreg_ngrams(
 
 
 def run_kind_reconstruction(
-    phrases: Sequence[object] | None,
-    kinds: Sequence[object] | None,
+    phrases: Iterable[object] | None,
+    kinds: Iterable[object] | None,
     *,
     groups: Iterable[object] | None = None,
     doc_ids: Sequence[object] | None = None,
@@ -307,8 +312,8 @@ def run_kind_reconstruction(
     text_source = str(_kwargs.get("text_source") or "").strip().lower()
     label_mode = str(_kwargs.get("label_mode") or "").strip().lower()
 
-    raw_phrases = list(phrases or [])
-    raw_kinds = [str(k).strip() if k is not None else "" for k in list(kinds or [])]
+    raw_phrases = _column(phrases)
+    raw_kinds = [str(k).strip() if k is not None else "" for k in _column(kinds)]
 
     verified_list = list(verified) if verified is not None else None
     keep = []
@@ -775,8 +780,8 @@ def _basis_texts(
 
 
 def run_basis_reconstruction(
-    phrases: Sequence[object] | np.ndarray | None,
-    kinds: Sequence[object] | None,
+    phrases: Iterable[object] | None,
+    kinds: Iterable[object] | None,
     *,
     quotes: Iterable[object] | None = None,
     unit_texts: Iterable[object] | None = None,
@@ -807,18 +812,12 @@ def run_basis_reconstruction(
     collapsed = collapse_basis_labels(kinds, mode)
     if mode in {"experience", "binary"}:
         kwargs["label_name"] = "experience"
-    # ty: an array works with quotes or unit_texts, and fails here without them. See
-    # backlog 2027-01-01_reconstruction-refuses-arrays.
-    return run_kind_reconstruction(
-        phrases,  # ty: ignore[invalid-argument-type]
-        collapsed,
-        **kwargs,
-    )
+    return run_kind_reconstruction(phrases, collapsed, **kwargs)
 
 
 def run_lens_reconstruction(
-    phrases: Sequence[object] | None,
-    kinds: Sequence[object] | None = None,
+    phrases: Iterable[object] | None,
+    kinds: Iterable[object] | None = None,
     *,
     responsibilities: ArrayLike | None = None,
     cluster_ids: ArrayLike | None = None,
@@ -846,10 +845,11 @@ def run_lens_reconstruction(
                 f"({exc}). Run 03_vq and 04_grain, then Save."
             )
             return {}, [], [], [], md, 0
-        if len(list(kinds or [])) != len(list(phrases or [])):
+        phrases = _column(phrases)
+        if len(kinds) != len(phrases):
             md = (
-                f"Hard lens length {len(list(kinds or []))} != "
-                f"{len(list(phrases or []))} phrases. Re-Save 02_embed so "
+                f"Hard lens length {len(kinds)} != "
+                f"{len(phrases)} phrases. Re-Save 02_embed so "
                 "pack order matches phrases.yml, then refit 03_vq."
             )
             return {}, [], [], [], md, 0

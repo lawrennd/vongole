@@ -108,3 +108,43 @@ def test_same_result_as_joining_the_text_first():
     )
     assert after == before
     assert after[5] == N
+
+
+def _column(values):
+    return np.array(values, dtype=object)
+
+
+@pytest.mark.parametrize("columns", [{}, {"quotes": QUOTES}])
+def test_basis_columns_can_be_arrays(columns):
+    expected = verify.run_basis_reconstruction(PHRASES, KINDS, **columns, **KWARGS)
+    arrays = {name: _column(values) for name, values in columns.items()}
+    result = verify.run_basis_reconstruction(
+        _column(PHRASES), _column(KINDS), **arrays, **KWARGS
+    )
+    assert result == expected
+    assert result[5] == N
+
+
+def test_kind_columns_can_be_arrays():
+    expected = verify.run_kind_reconstruction(PHRASES, KINDS, **KWARGS)
+    result = verify.run_kind_reconstruction(_column(PHRASES), _column(KINDS), **KWARGS)
+    assert result == expected
+    assert result[5] == N
+
+
+def test_lens_phrases_can_be_an_array():
+    shares = np.eye(2)[[i % 2 for i in range(N)]]
+    expected = verify.run_lens_reconstruction(
+        PHRASES, responsibilities=shares, **KWARGS
+    )
+    result = verify.run_lens_reconstruction(
+        _column(PHRASES), responsibilities=shares, **KWARGS
+    )
+    assert result == expected
+    assert result[5] == N
+
+
+def test_empty_array_columns_give_the_usual_message():
+    *_, markdown, n_kept = verify.run_basis_reconstruction(_column([]), _column([]))
+    assert n_kept == 0
+    assert "07_grounds" in markdown
