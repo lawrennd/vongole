@@ -7,7 +7,7 @@ created: "2027-01-01"
 last_updated: "2027-01-01"
 category: "bugs"
 related_cips: ["0006"]
-github_prs: []
+github_prs: [74]
 owner: "lawrennd"
 dependencies: []
 tags:
