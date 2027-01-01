@@ -73,9 +73,7 @@ SPEC = Spec(
     inputs={"text": "string", "mark": "string"},
     outputs="string",
     effect="pure",
-    properties=[
-        Property("ends_with_mark", lambda text, mark, out: out.endswith(mark))
-    ],
+    properties=[Property("ends_with_mark", lambda text, mark, out: out.endswith(mark))],
 )
 EXAMPLES = [{"text": "a", "mark": "?"}]
 

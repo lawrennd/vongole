@@ -72,13 +72,13 @@ def _qr_stiefel(U: np.ndarray) -> np.ndarray:
 
 def _cluster_cov2(xy: np.ndarray, floor: float) -> np.ndarray:
     if xy.shape[0] < 2:
-        return (floor ** 2) * np.eye(2)
+        return (floor**2) * np.eye(2)
     cov = np.cov(xy, rowvar=False, ddof=0)
     if cov.shape != (2, 2) or not np.isfinite(cov).all():
-        return (floor ** 2) * np.eye(2)
+        return (floor**2) * np.eye(2)
     vals = np.linalg.eigvalsh(cov)
-    if float(np.min(vals)) < 0.25 * floor ** 2:
-        cov = cov + (floor ** 2) * np.eye(2)
+    if float(np.min(vals)) < 0.25 * floor**2:
+        cov = cov + (floor**2) * np.eye(2)
     return cov
 
 
@@ -172,9 +172,7 @@ def vq_projection_walk_plotly_spec(
     if mass.shape[0] < m:
         mass = np.pad(mass, (0, m - mass.shape[0]))
     mass = mass[:m]
-    size = 10.0 + 8.0 * np.sqrt(
-        np.clip(mass, 1.0, None) / max(float(mass.max()), 1.0)
-    )
+    size = 10.0 + 8.0 * np.sqrt(np.clip(mass, 1.0, None) / max(float(mass.max()), 1.0))
 
     U = np.zeros((q, 2), dtype=float)
     U[0, 0] = 1.0
@@ -195,7 +193,7 @@ def vq_projection_walk_plotly_spec(
         cy = Cq @ U
         px, py = xy[:, 0].tolist(), xy[:, 1].tolist()
         cx, cy_l = cy[:, 0].tolist(), cy[:, 1].tolist()
-        rms = float(np.sqrt(np.mean(xy ** 2))) if xy.size else 1.0
+        rms = float(np.sqrt(np.mean(xy**2))) if xy.size else 1.0
         floor = max(0.04 * rms, 1e-4)
         ex: list[float | None] = []
         ey: list[float | None] = []
@@ -285,9 +283,7 @@ def vq_projection_walk_plotly_spec(
                 "marker": {
                     "symbol": "diamond",
                     "size": size.tolist(),
-                    "color": [
-                        _UQ_PALETTE[j % len(_UQ_PALETTE)] for j in range(m)
-                    ],
+                    "color": [_UQ_PALETTE[j % len(_UQ_PALETTE)] for j in range(m)],
                     "line": {"width": 1, "color": "#0b0b0b"},
                 },
                 "text": [f"cluster {j} · n={int(mass[j])}" for j in range(m)],

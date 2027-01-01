@@ -300,9 +300,7 @@ def parse_extraction_payload(
                 parsed = None
         if parsed is None:
             parsed = [
-                _split_phrase_quote(line)
-                for line in text.splitlines()
-                if line.strip()
+                _split_phrase_quote(line) for line in text.splitlines() if line.strip()
             ]
     else:
         parsed = []
@@ -582,7 +580,9 @@ _EMBED_FORWARD_KEYS = frozenset({"dimensions", "user"})
 
 def _embed_forward_kwargs(kwargs: Mapping[str, Any]) -> dict[str, Any]:
     forward = {
-        k: v for k, v in kwargs.items() if k in _EMBED_FORWARD_KEYS and not _is_missing(v)
+        k: v
+        for k, v in kwargs.items()
+        if k in _EMBED_FORWARD_KEYS and not _is_missing(v)
     }
     if "dimensions" in forward:
         forward["dimensions"] = int(float(forward["dimensions"]))
@@ -648,7 +648,9 @@ def _prefetch_embeddings(
             vectors = llm_embed(batch, model=model, embed=embed, **forward)
             with _EMBED_CACHE_LOCK:
                 for text, vec in zip(batch, vectors):
-                    _EMBED_CACHE[(model, ekey, text)] = np.asarray(vec, dtype=np.float32)
+                    _EMBED_CACHE[(model, ekey, text)] = np.asarray(
+                        vec, dtype=np.float32
+                    )
 
         if len(batches) <= 1 or int(workers) <= 1:
             for batch in batches:
@@ -658,7 +660,9 @@ def _prefetch_embeddings(
             # sees requests made on these threads.
             contexts = [contextvars.copy_context() for _ in batches]
             with ThreadPoolExecutor(max_workers=int(workers)) as pool:
-                list(pool.map(lambda ctx, batch: ctx.run(run, batch), contexts, batches))
+                list(
+                    pool.map(lambda ctx, batch: ctx.run(run, batch), contexts, batches)
+                )
         with _EMBED_CACHE_LOCK:
             _PREFETCHED.add(signature)
         return len(todo)

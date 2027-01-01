@@ -56,7 +56,10 @@ def _declared_names(tree: ast.AST) -> tuple[str, ...]:
             called = getattr(call.func, "id", None) or getattr(call.func, "attr", None)
             if called != "candidate":
                 continue
-            given = [*call.args[:1], *(k.value for k in call.keywords if k.arg == "name")]
+            given = [
+                *call.args[:1],
+                *(k.value for k in call.keywords if k.arg == "name"),
+            ]
             names += [
                 arg.value
                 for arg in given
@@ -104,6 +107,8 @@ def study_sources(
             ".".join(parts), path, source.imports, lambda m: study_module_path(m, root)
         )
         pending.extend(
-            found for name in names if (found := study_module_path(name, root)) is not None
+            found
+            for name in names
+            if (found := study_module_path(name, root)) is not None
         )
     return covered

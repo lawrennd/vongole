@@ -37,9 +37,7 @@ def _lens_row_weights(
     if mode in ("", "uniform"):
         return None
     if mode != "mass":
-        raise ValueError(
-            f"lens_weight must be uniform or mass, got {lens_weight!r}"
-        )
+        raise ValueError(f"lens_weight must be uniform or mass, got {lens_weight!r}")
     if method == "agglomerative":
         raise ValueError(
             "lens_weight=mass is not supported with agglomerative clustering "
@@ -47,14 +45,10 @@ def _lens_row_weights(
             "use cluster_method=kmeans or mppca, or lens_weight=uniform"
         )
     if vq_mass is None:
-        raise ValueError(
-            "lens_weight=mass requires vq_mass from the VQ codebook"
-        )
+        raise ValueError("lens_weight=mass requires vq_mass from the VQ codebook")
     w = np.asarray(vq_mass, dtype=float).ravel()
     if w.shape[0] != n:
-        raise ValueError(
-            f"vq_mass length {w.shape[0]} != codebook n={n}"
-        )
+        raise ValueError(f"vq_mass length {w.shape[0]} != codebook n={n}")
     return w
 
 
@@ -63,9 +57,7 @@ def require_soft_method(cluster_method: Any = None) -> None:
     method = str(cluster_method or "mppca").strip().lower()
     if method in SOFT_METHODS:
         return
-    raise ValueError(
-        f"Propose split is MPPCA-only; cluster_method={method!r}"
-    )
+    raise ValueError(f"Propose split is MPPCA-only; cluster_method={method!r}")
 
 
 def _empty_pending() -> tuple[None, None]:
@@ -94,9 +86,7 @@ def _pack_catalogue(
     focus = str(focus_topic) if focus_topic not in (None, "") else keys[0]
     if focus not in keys:
         focus = keys[0]
-    tree = format_topic_tree_markdown(
-        keys, labels, parent, focus, responsibilities=R
-    )
+    tree = format_topic_tree_markdown(keys, labels, parent, focus, responsibilities=R)
     spec = figure_map.get(focus) or next(iter(figure_map.values()), {})
     return {
         "responsibilities": R.tolist(),

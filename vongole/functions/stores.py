@@ -98,9 +98,7 @@ def _store_stat(details: Mapping, base_directory: Any = None) -> dict[str, Any]:
 
 
 def _is_store(value: Any) -> bool:
-    return any(
-        _store_get(value, key) not in (None, "") for key in _STORE_HINTS
-    )
+    return any(_store_get(value, key) not in (None, "") for key in _STORE_HINTS)
 
 
 def _iter_interface_items(interface: Any) -> Iterator[tuple[Any, Any]]:

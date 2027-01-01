@@ -24,11 +24,11 @@ def log_likelihood_ppca(
     diff = centroids - mu
     if U_q.size > 0:
         v = diff @ U_q
-        projected_sq = (v ** 2 / lambdas_q[None, :]).sum(axis=1)
-        residual_sq = (diff ** 2).sum(axis=1) - (v ** 2).sum(axis=1)
+        projected_sq = (v**2 / lambdas_q[None, :]).sum(axis=1)
+        residual_sq = (diff**2).sum(axis=1) - (v**2).sum(axis=1)
     else:
         projected_sq = np.zeros(diff.shape[0])
-        residual_sq = (diff ** 2).sum(axis=1)
+        residual_sq = (diff**2).sum(axis=1)
     mahalanobis_sq = projected_sq + residual_sq / sigma2
     return -0.5 * mahalanobis_sq - 0.5 * log_det
 
@@ -80,9 +80,7 @@ def _logsumexp_rows(log_joint: np.ndarray) -> np.ndarray:
     return out
 
 
-def _ll_converged(
-    ll: float, prev: float | None, n: int, ll_tol: float
-) -> bool:
+def _ll_converged(ll: float, prev: float | None, n: int, ll_tol: float) -> bool:
     if prev is None or ll_tol <= 0 or n <= 0:
         return False
     if not (np.isfinite(ll) and np.isfinite(prev)):
@@ -196,19 +194,13 @@ def weighted_leading_ppca(
             s, Vt = _leading_singular_vectors(
                 Xw, q_req, algorithm="randomized", seed=seed
             )
-            lambdas = (s ** 2) / w_sum if w_sum > 0 else (s ** 2)
-            if (
-                q_req >= q_cap
-                or lambdas.size == 0
-                or float(lambdas[-1]) <= sigma2
-            ):
+            lambdas = (s**2) / w_sum if w_sum > 0 else (s**2)
+            if q_req >= q_cap or lambdas.size == 0 or float(lambdas[-1]) <= sigma2:
                 break
             q_req = min(q_cap, max(q_req * 2, q_req + 1))
     else:
-        s, Vt = _leading_singular_vectors(
-            Xw, q_cap, algorithm="full", seed=seed
-        )
-        lambdas = (s ** 2) / w_sum if w_sum > 0 else (s ** 2)
+        s, Vt = _leading_singular_vectors(Xw, q_cap, algorithm="full", seed=seed)
+        lambdas = (s**2) / w_sum if w_sum > 0 else (s**2)
 
     q = int(np.sum(lambdas > sigma2)) if lambdas.size else 0
     q = max(q, q_min_i)
@@ -321,4 +313,3 @@ def fit_weighted_ppca(
         "q": q,
         "weight_sum": w_sum,
     }
-

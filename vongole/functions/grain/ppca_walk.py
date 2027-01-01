@@ -101,7 +101,9 @@ def ppca_coverage_walk_spec(
         hover.append(f"{names[hard[i]]}: {t[:72]}")
     colours = [_UQ_PALETTE[int(h) % len(_UQ_PALETTE)] for h in hard]
     mass = R.sum(axis=0)
-    size = 10.0 + 8.0 * np.sqrt(np.clip(mass, 1e-6, None) / max(float(mass.max()), 1e-6))
+    size = 10.0 + 8.0 * np.sqrt(
+        np.clip(mass, 1e-6, None) / max(float(mass.max()), 1e-6)
+    )
 
     rng = np.random.default_rng(int(seed))
     U = np.zeros((q, 2))
@@ -122,7 +124,7 @@ def ppca_coverage_walk_spec(
             U = _stiefel_qr(U + z)
             z2 = Cq @ U
         P = V @ U  # (d, 2) plane in ambient space
-        cx = (mus_q @ U)
+        cx = mus_q @ U
         ex: list[float | None] = []
         ey: list[float | None] = []
         inside = np.zeros(m, dtype=bool)
@@ -311,7 +313,9 @@ def ppca_coverage_walk_spec(
         "cover_frames": cover_frames,
         "cover_lens": cover_lens,
         "q_subspace": q,
-        "subspace_variance_share": float(var_q.sum() / max(float((svals ** 2).sum() / max(m, 1)), 1e-12)),
+        "subspace_variance_share": float(
+            var_q.sum() / max(float((svals**2).sum() / max(m, 1)), 1e-12)
+        ),
     }
     return spec, stats
 
@@ -324,12 +328,12 @@ def _variance_explained(C: np.ndarray, w: np.ndarray, fit: dict) -> float:
         return float("nan")
     mu = np.asarray(fit["mu"], float)
     Xc = C - mu
-    total = float((w * (Xc ** 2).sum(axis=1)).sum() / ws)
+    total = float((w * (Xc**2).sum(axis=1)).sum() / ws)
     U = np.asarray(fit.get("U_q"))
     if total <= 0 or U.ndim != 2 or U.shape[1] == 0:
         return 0.0
     proj = Xc @ U
-    return float((w * (proj ** 2).sum(axis=1)).sum() / ws / total)
+    return float((w * (proj**2).sum(axis=1)).sum() / ws / total)
 
 
 def ppca_coverage_walk(
@@ -414,7 +418,9 @@ def ppca_coverage_walk(
             cov_txt = "no hard members"
         else:
             col = cl[:, j]
-            cov_txt = f"{np.nanmin(col):.2f} / {np.nanmean(col):.2f} / {np.nanmax(col):.2f}"
+            cov_txt = (
+                f"{np.nanmin(col):.2f} / {np.nanmean(col):.2f} / {np.nanmax(col):.2f}"
+            )
         rows.append(
             f"| {all_names[j]} | {n_j} | {int(fits[j]['q'])} | {ve:.2f} | {cov_txt} |"
         )

@@ -428,9 +428,7 @@ def run_kind_reconstruction(
     confusion = []
     for i, true in enumerate(class_names):
         for j, pred in enumerate(class_names):
-            confusion.append(
-                {"true": true, "pred": pred, "n": int(cm[i, j])}
-            )
+            confusion.append({"true": true, "pred": pred, "n": int(cm[i, j])})
 
     error_by_format = []
     if groups is not None:
@@ -611,18 +609,14 @@ def run_kind_reconstruction(
         {"measure": "shuffled-label accuracy", "value": perm_acc},
     ]
     if grouped_acc is not None:
-        acc_rows.append(
-            {"measure": "document-grouped accuracy", "value": grouped_acc}
-        )
+        acc_rows.append({"measure": "document-grouped accuracy", "value": grouped_acc})
 
     cm_rows = []
     for true in class_names:
         row = {"true": true}
         for pred in class_names:
             n = next(
-                c["n"]
-                for c in confusion
-                if c["true"] == true and c["pred"] == pred
+                c["n"] for c in confusion if c["true"] == true and c["pred"] == pred
             )
             row[pred] = n
         cm_rows.append(row)

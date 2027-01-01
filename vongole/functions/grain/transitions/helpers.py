@@ -117,7 +117,9 @@ def one_hot_from_labels(labels: Any, n_clusters: int | None = None) -> np.ndarra
     if y.dtype == object or y.dtype.kind in "US":
         y = np.asarray(y, dtype=float)
     y = y.astype(int)
-    k = int(n_clusters if n_clusters is not None else (int(y.max()) + 1 if y.size else 0))
+    k = int(
+        n_clusters if n_clusters is not None else (int(y.max()) + 1 if y.size else 0)
+    )
     if k <= 0:
         raise ValueError("n_clusters must be positive")
     if np.any(y < 0) or np.any(y >= k):

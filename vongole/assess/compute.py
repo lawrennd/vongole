@@ -136,9 +136,7 @@ class Compute(lynguine.assess.compute.Compute):
         existing = {entry["name"] for entry in base}
         admitted = [
             entry
-            for entry in admitted_compute_entries(
-                minimum_level=self._minimum_evidence
-            )
+            for entry in admitted_compute_entries(minimum_level=self._minimum_evidence)
             if entry["name"] not in existing
         ]
         combined = list(base) + admitted
@@ -180,9 +178,7 @@ class Compute(lynguine.assess.compute.Compute):
         return None
 
     @override
-    def gcf_(
-        self, function: str, data: CustomDataFrame | None
-    ) -> Callable[..., Any]:
+    def gcf_(self, function: str, data: CustomDataFrame | None) -> Callable[..., Any]:
         """Preserve lynguine's ``gcf_`` signature; annotate restricted and candidate lookups."""
         try:
             func = super().gcf_(function, data)

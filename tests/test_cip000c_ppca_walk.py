@@ -25,9 +25,7 @@ def _planted(n_per=20, d=16, k=3, seed=0):
 
 def test_walk_shapes_and_coverage_md():
     X, R = _planted()
-    out = ppca_coverage_walk(
-        X, R, sigma2=0.04, vq_walk_frames=6, vq_walk_subspace=4
-    )
+    out = ppca_coverage_walk(X, R, sigma2=0.04, vq_walk_frames=6, vq_walk_subspace=4)
     assert tuple(out) == PPCA_WALK_FIELDS
     spec = json.loads(out["ppca_walk_spec"])
     assert len(spec["frames"]) == 6
@@ -39,9 +37,7 @@ def test_walk_shapes_and_coverage_md():
 
 def test_tight_components_cover_well():
     X, R = _planted()
-    out = ppca_coverage_walk(
-        X, R, sigma2=0.04, vq_walk_frames=8, vq_walk_subspace=6
-    )
+    out = ppca_coverage_walk(X, R, sigma2=0.04, vq_walk_frames=8, vq_walk_subspace=6)
     assert out["ppca_coverage_mean"] > 0.7
 
 

@@ -36,9 +36,7 @@ def check_row_stochastic_and_pi_mean(*, seed: int, k: int) -> None:
     _require(R.shape == (X.shape[0], k), f"R has shape {R.shape}")
     _require(np.allclose(R.sum(axis=1), 1.0, atol=1e-10), "rows of R do not sum to 1")
     _require(np.allclose(fit.pi.sum(), 1.0, atol=1e-10), "pi does not sum to 1")
-    _require(
-        np.allclose(fit.pi, R.mean(axis=0), atol=1e-10), "pi is not the mean of R"
-    )
+    _require(np.allclose(fit.pi, R.mean(axis=0), atol=1e-10), "pi is not the mean of R")
 
 
 def check_em_ll_nondecreasing() -> None:

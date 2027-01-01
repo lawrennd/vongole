@@ -130,8 +130,7 @@ def run_question_type_stress(
         md = (
             f"{n_bot} chatbot units. Experience-question share is the paper's "
             f"0.3% stress-test denominator when the pattern is "
-            f"`asks about own / others' experience`.\n\n"
-            + md
+            f"`asks about own / others' experience`.\n\n" + md
         )
     else:
         md = "No chatbot units in `formats`.\n\n" + md
@@ -200,7 +199,6 @@ def run_wordlist_floor(
         "Word-list floor is a transparent lower bound: it misses much real "
         "experience. The **ratio** of workshop to chatbot hits is what the "
         "paper uses, not the absolute level. Own-words recode (format-blind "
-        "LLM) waits on a later coding pass; it is not this table.\n\n"
-        + md
+        "LLM) waits on a later coding pass; it is not this table.\n\n" + md
     )
     return _jsonable(rows), md

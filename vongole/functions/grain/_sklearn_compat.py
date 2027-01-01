@@ -90,12 +90,7 @@ def _lloyd_kmeans(
                 continue
             w = weights[mask]
             centres[j] = (X[mask] * w[:, None]).sum(axis=0) / max(float(w.sum()), 1e-12)
-    inertia = float(
-        (
-            weights
-            * ((X - centres[labels]) ** 2).sum(axis=1)
-        ).sum()
-    )
+    inertia = float((weights * ((X - centres[labels]) ** 2).sum(axis=1)).sum())
     return labels, centres, inertia
 
 
@@ -133,9 +128,7 @@ class KMeans:
         if self._est is not None:
             self._est.fit(X, sample_weight=sample_weight)
             self.labels_ = np.asarray(self._est.labels_, dtype=int)
-            self.cluster_centers_ = np.asarray(
-                self._est.cluster_centers_, dtype=float
-            )
+            self.cluster_centers_ = np.asarray(self._est.cluster_centers_, dtype=float)
             # ty: scikit-learn infers None here, but ``fit`` has just set it.
             self.inertia_ = float(self._est.inertia_)  # ty: ignore[invalid-argument-type]
             return self

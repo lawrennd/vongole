@@ -44,7 +44,9 @@ def test_every_admitted_entry_emits_its_spec_effect():
 )
 def test_llm_seeds_declare_external(name):
     load_seeds()
-    effects = {e["name"]: e["effect"] for e in admitted_compute_entries(minimum_level="L0")}
+    effects = {
+        e["name"]: e["effect"] for e in admitted_compute_entries(minimum_level="L0")
+    }
     assert effects[name] == "external"
 
 
@@ -52,7 +54,13 @@ def test_existing_entry_keys_are_unchanged():
     load_seeds()
     for entry in admitted_compute_entries(minimum_level="L0"):
         assert set(entry) == {
-            "name", "function", "context", "default_args", "effect", "version", "docstr",
+            "name",
+            "function",
+            "context",
+            "default_args",
+            "effect",
+            "version",
+            "docstr",
         }
         assert entry["context"] is False
         assert entry["default_args"] == {}
@@ -62,7 +70,9 @@ def test_existing_entry_keys_are_unchanged():
 def test_every_admitted_entry_emits_its_spec_version():
     load_seeds()
     registry = get_registry()
-    versions = {e["name"]: e["version"] for e in admitted_compute_entries(minimum_level="L0")}
+    versions = {
+        e["name"]: e["version"] for e in admitted_compute_entries(minimum_level="L0")
+    }
     assert versions == {name: registry[name].spec.version for name in versions}
     # A bumped spec whose implementation version was left at its default.
     component = registry["llm_extract_phrases"]

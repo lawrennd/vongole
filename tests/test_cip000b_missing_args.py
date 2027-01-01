@@ -556,8 +556,7 @@ def test_declared_page_knobs_spec_versions_and_evidence():
             f"{name} evidence spec_version != {spec.version!r}"
         )
         assert any(
-            g["gate_id"] == "spec-signature"
-            and g["artefact"] == f"spec@{spec.version}"
+            g["gate_id"] == "spec-signature" and g["artefact"] == f"spec@{spec.version}"
             for g in rec["gates"]
         )
 
@@ -815,4 +814,3 @@ def test_declared_analysis_and_phrase_page_knobs_nan_fallback():
             model="logreg",
         )
         assert rk_nan[:4] == rk_def[:4]
-

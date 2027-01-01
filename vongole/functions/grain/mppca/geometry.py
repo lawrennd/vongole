@@ -38,9 +38,7 @@ def component_local_plane(
         U_model = np.asarray(component_fit.get("U_q"), float)
         lam_model = np.asarray(component_fit.get("lambdas_q"), float).ravel()
         q_model = int(
-            component_fit.get(
-                "q", U_model.shape[1] if U_model.ndim == 2 else 0
-            )
+            component_fit.get("q", U_model.shape[1] if U_model.ndim == 2 else 0)
         )
         if mu.shape[0] != X.shape[1]:
             mu = None
@@ -62,9 +60,7 @@ def component_local_plane(
                 lams.append(0.0)
     if len(cols) < need:
         sw = np.sqrt(np.clip(w, 0.0, None))
-        Xw = np.nan_to_num(
-            sw[:, None] * Xc, nan=0.0, posinf=0.0, neginf=0.0
-        )
+        Xw = np.nan_to_num(sw[:, None] * Xc, nan=0.0, posinf=0.0, neginf=0.0)
         w_sum = float(w.sum())
         try:
             U_pad, eig = weighted_leading_ppca(
@@ -99,12 +95,18 @@ def component_local_plane(
     w_sum = float(w.sum())
     for j in range(need):
         proj = Xw @ Q[:, j]
-        var = float((proj ** 2).sum() / w_sum) if w_sum > 0 else 0.0
-        if j < len(lams) and lams[j] > 0 and U_model is not None and j < U_model.shape[1]:
+        var = float((proj**2).sum() / w_sum) if w_sum > 0 else 0.0
+        if (
+            j < len(lams)
+            and lams[j] > 0
+            and U_model is not None
+            and j < U_model.shape[1]
+        ):
             if abs(float(np.dot(Q[:, j], U_model[:, j]))) > 0.9:
                 var = max(var, lams[j])
         scales[j] = float(np.sqrt(max(var, 0.0)))
     return mu, Q[:, :need], scales, q_model
+
 
 def rebuild_uq_by_topic(
     embeddings: np.ndarray,

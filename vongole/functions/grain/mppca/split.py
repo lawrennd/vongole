@@ -88,10 +88,7 @@ def propose_split(
             )
         )
         log_lik = np.column_stack(
-            [
-                log_likelihood_ppca(X, cf, sigma2)
-                for cf in local_trial["component_fits"]
-            ]
+            [log_likelihood_ppca(X, cf, sigma2) for cf in local_trial["component_fits"]]
         )
         log_pi = np.log(np.clip(local_trial["pi"], 1e-300, None))
         r_local = _softmax_rows(log_lik + log_pi[None, :])
@@ -115,9 +112,7 @@ def propose_split(
 
     child_order = np.argsort(-child_cols.sum(axis=0))
     child_cols = child_cols[:, child_order]
-    local["component_fits"] = [
-        local["component_fits"][int(j)] for j in child_order
-    ]
+    local["component_fits"] = [local["component_fits"][int(j)] for j in child_order]
     local["pi"] = np.asarray(local["pi"], float)[child_order]
     if "means" in local:
         local["means"] = np.asarray(local["means"], float)[child_order]
@@ -155,9 +150,7 @@ def propose_split(
             pi[i : i + n_children] = pi[i : i + n_children][post_order]
             new_fit["pi"] = pi
         child_cols = child_cols[:, post_order]
-        local["component_fits"] = [
-            local["component_fits"][int(j)] for j in post_order
-        ]
+        local["component_fits"] = [local["component_fits"][int(j)] for j in post_order]
         local["pi"] = np.asarray(local["pi"], float)[post_order]
         child_order = child_order[post_order]
     child_ids = list(range(i, i + n_children))

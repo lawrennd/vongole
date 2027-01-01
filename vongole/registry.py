@@ -22,9 +22,7 @@ EFFECT_CLASSES = frozenset(
 ARG_MODES = frozenset(
     {"args", "row_args", "column_args", "subseries_args", "view_args", "function_args"}
 )
-SCALAR_INPUT_TYPES = frozenset(
-    {"int", "integer", "float", "number", "bool", "boolean"}
-)
+SCALAR_INPUT_TYPES = frozenset({"int", "integer", "float", "number", "bool", "boolean"})
 EVIDENCE_LEVELS = ("L0", "L1", "L2", "L3", "L4")
 LEVEL_RANK = {level: i for i, level in enumerate(EVIDENCE_LEVELS)}
 
@@ -77,9 +75,7 @@ class Spec:
         if not self.inputs:
             raise AdmissionError("Spec.inputs must declare at least one input")
         if self.science_facing and not self.spec_signoff:
-            raise AdmissionError(
-                "Science-facing specs require human spec_signoff"
-            )
+            raise AdmissionError("Science-facing specs require human spec_signoff")
 
 
 @dataclass(frozen=True)
@@ -381,9 +377,7 @@ def register_component(
                     stored=stored_l1,
                 )
             )
-            evidence.extend(
-                attach_stored_higher_gates(name, stored=stored_l1)
-            )
+            evidence.extend(attach_stored_higher_gates(name, stored=stored_l1))
         elif run_l1 is False:
             raise AdmissionError(
                 f"L1 for {name!r} requires stored_l1 evidence when "
@@ -464,9 +458,7 @@ def _run_l1_properties(
     call_kwargs: Mapping[str, Any] | None = None,
 ) -> None:
     if not spec.properties:
-        raise AdmissionError(
-            f"L1 requested for {name!r} but Spec.properties is empty"
-        )
+        raise AdmissionError(f"L1 requested for {name!r} but Spec.properties is empty")
     if not examples:
         raise AdmissionError(f"L1 for {name!r} requires at least one example")
 
@@ -475,8 +467,7 @@ def _run_l1_properties(
     overlap = set(extra) & set(input_names)
     if overlap:
         raise AdmissionError(
-            f"l1_call_kwargs for {name!r} collide with Spec.inputs: "
-            f"{sorted(overlap)}"
+            f"l1_call_kwargs for {name!r} collide with Spec.inputs: {sorted(overlap)}"
         )
     for i, example in enumerate(examples):
         undeclared = set(example) - set(input_names)
@@ -513,9 +504,7 @@ def _invoke_property_check(
     except (TypeError, ValueError):
         return bool(prop.check(*[kwargs[k] for k in input_names], out))
     params = list(sig.parameters.values())
-    accepts_var_keyword = any(
-        p.kind == inspect.Parameter.VAR_KEYWORD for p in params
-    )
+    accepts_var_keyword = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params)
     if accepts_var_keyword or any(
         p.kind == inspect.Parameter.KEYWORD_ONLY for p in params
     ):

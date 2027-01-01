@@ -108,11 +108,13 @@ def test_shadowing_rejected_at_declaration():
         candidate("not_bound_ok", spec)(Holder().bound)
 
     with pytest.raises(AdmissionError, match="admitted vongole"):
+
         @candidate("word_count", spec)
         def _bad_vongole(x: int) -> int:
             return x
 
     with pytest.raises(AdmissionError, match="lynguine access"):
+
         @candidate("today", spec)
         def _bad_access(x: int) -> int:
             return x
@@ -121,6 +123,7 @@ def test_shadowing_rejected_at_declaration():
 def test_signature_mismatch_rejected_at_l0():
     spec = Spec(inputs={"expected_arg": "int"}, outputs="int", effect="pure")
     with pytest.raises(AdmissionError, match="expected_arg"):
+
         @candidate("bad_sig_candidate", spec)
         def _bad_sig(other_arg: int) -> int:
             return other_arg
@@ -148,13 +151,17 @@ def test_path_confinement_refuses_escape_and_external_symlink(tmp_path: Path):
 
 
 def test_interface_cannot_escalate_to_development_or_set_candidate_paths():
-    with pytest.raises(ValueError, match="compute_profile='development' cannot be enabled"):
+    with pytest.raises(
+        ValueError, match="compute_profile='development' cannot be enabled"
+    ):
         Compute({"compute_profile": "development"})
 
     with pytest.raises(ValueError, match="candidate_paths cannot be set in interface"):
         Compute({"candidate_paths": ["_compute"]}, compute_profile=PROFILE_DEVELOPMENT)
 
-    with pytest.raises(ValueError, match="only valid when compute_profile='development'"):
+    with pytest.raises(
+        ValueError, match="only valid when compute_profile='development'"
+    ):
         Compute({}, compute_profile=PROFILE_RESTRICTED, candidate_paths=["_compute"])
 
 
@@ -277,6 +284,7 @@ def test_promotion_rejects_lingering_candidate_as_shadow():
         candidate_compute_entries()
 
     with pytest.raises(AdmissionError, match="shadows an admitted vongole"):
+
         @candidate("promotable_fn", spec, load_seed_components=False)
         def _redeclare(x: int) -> int:
             return x + 1
@@ -330,4 +338,3 @@ def test_load_candidate_paths_reloads_cleanly_from_different_cwd(
     monkeypatch.chdir(sub_dir)
     entries = load_candidate_paths(["_compute_reload"], project_root=tmp_path)
     assert any(e.name == "reload_demo" for e in entries)
-

@@ -27,18 +27,13 @@ class TopicCatalogue:
     def __post_init__(self) -> None:
         R = np.asarray(self.responsibilities, dtype=float)
         if R.ndim != 2:
-            raise ValueError(
-                f"responsibilities must be 2-D, got shape {R.shape}"
-            )
+            raise ValueError(f"responsibilities must be 2-D, got shape {R.shape}")
         if R.shape[1] != len(self.keys):
             raise ValueError(
-                f"responsibilities columns {R.shape[1]} != len(keys) "
-                f"{len(self.keys)}"
+                f"responsibilities columns {R.shape[1]} != len(keys) {len(self.keys)}"
             )
         if self.focus not in self.keys:
-            raise ValueError(
-                f"focus {self.focus!r} not in keys {self.keys}"
-            )
+            raise ValueError(f"focus {self.focus!r} not in keys {self.keys}")
         # Frozen dataclass: assign via object.__setattr__
         object.__setattr__(self, "responsibilities", R)
         object.__setattr__(self, "labels", dict(self.labels))

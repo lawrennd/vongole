@@ -51,9 +51,7 @@ class RecordedResponseStore:
 
     def replay(self, name: str) -> Any:
         if name not in self.responses:
-            raise KeyError(
-                f"No recorded response for external component {name!r}"
-            )
+            raise KeyError(f"No recorded response for external component {name!r}")
         return self.responses[name]
 
 

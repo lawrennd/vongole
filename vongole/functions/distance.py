@@ -134,9 +134,7 @@ def expand_vq_responsibilities(
     ids = np.asarray(cluster_ids, dtype=int).ravel()
     R = np.asarray(codebook_responsibilities, dtype=float)
     if R.ndim != 2:
-        raise ValueError(
-            f"codebook responsibilities must be 2-D, got shape {R.shape}"
-        )
+        raise ValueError(f"codebook responsibilities must be 2-D, got shape {R.shape}")
     if ids.size == 0:
         raise ValueError("cluster_ids must be non-empty")
     if int(ids.min()) < 0 or int(ids.max()) >= R.shape[0]:
@@ -331,8 +329,7 @@ def permanova(
         p_value = 1.0
     else:
         exceed = sum(
-            _pseudo_f(D2, rng.permutation(group_ids))[0] >= f_obs
-            for _ in range(n_perm)
+            _pseudo_f(D2, rng.permutation(group_ids))[0] >= f_obs for _ in range(n_perm)
         )
         p_value = (1 + exceed) / (1 + n_perm)
     return {
@@ -365,12 +362,10 @@ def permdisp(
             return float("nan")
         grand = values.mean()
         ssb = sum(
-            (grp == g).sum() * (values[grp == g].mean() - grand) ** 2
-            for g in labels
+            (grp == g).sum() * (values[grp == g].mean() - grand) ** 2 for g in labels
         )
         ssw = sum(
-            ((values[grp == g] - values[grp == g].mean()) ** 2).sum()
-            for g in labels
+            ((values[grp == g] - values[grp == g].mean()) ** 2).sum() for g in labels
         )
         denom = ssw / (len(values) - len(labels))
         if denom <= 0:
@@ -462,8 +457,7 @@ def distance_tests_markdown(
     if permdisp_res:
         lines.append("### PERMDISP")
         lines.append(
-            f"F = {permdisp_res.get('F', '—')}, "
-            f"p = {permdisp_res.get('p_value', '—')}."
+            f"F = {permdisp_res.get('F', '—')}, p = {permdisp_res.get('p_value', '—')}."
         )
         spread = permdisp_res.get("mean_distance_to_centroid") or {}
         for group, dist in spread.items():
@@ -550,9 +544,7 @@ def _doc_mds_spec(
     for g in grp:
         if g not in uniq:
             uniq.append(g)
-    color_of = {
-        g: _GROUP_PALETTE[i % len(_GROUP_PALETTE)] for i, g in enumerate(uniq)
-    }
+    color_of = {g: _GROUP_PALETTE[i % len(_GROUP_PALETTE)] for i, g in enumerate(uniq)}
     traces = []
     for g in uniq:
         idx = [i for i, val in enumerate(grp) if val == g]
@@ -729,9 +721,7 @@ def run_document_distance_analysis(
                 f"embeddings {X.shape[0]}"
             )
     min_mass = _as_float_knob(min_mass, 1.0)
-    P, docs, mass = document_soft_topic_distributions(
-        doc_ids, R, min_mass=min_mass
-    )
+    P, docs, mass = document_soft_topic_distributions(doc_ids, R, min_mass=min_mass)
     display = [chapter_display_name(d, doc_titles) for d in docs]
     means = topic_means_from_responsibilities(X, R)
     cost = cosine_ground_cost(means)
@@ -777,12 +767,8 @@ def run_document_distance_analysis(
     mds_spec = _doc_mds_spec(
         mds["coords"], docs, groups=group_labels, doc_labels=display
     )
-    heat_spec = _heatmap_spec(
-        P, docs, topic_labels=topic_labels, doc_labels=display
-    )
-    radar_spec = _radar_spec(
-        P, docs, topic_labels=topic_labels, doc_labels=display
-    )
+    heat_spec = _heatmap_spec(P, docs, topic_labels=topic_labels, doc_labels=display)
+    radar_spec = _radar_spec(P, docs, topic_labels=topic_labels, doc_labels=display)
     emd_spec = _square_heatmap(D, docs, title="EMD distances", labels=display)
     cost_spec = _square_heatmap(
         cost,

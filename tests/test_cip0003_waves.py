@@ -99,9 +99,7 @@ def test_identity_and_comment_list():
 
 def test_sentence_split_and_summarizer():
     load_seeds()
-    sents = run_restricted(
-        "sentence_split", text="Hello world. How are you?"
-    ).output
+    sents = run_restricted("sentence_split", text="Hello world. How are you?").output
     assert isinstance(sents, list)
     assert len(sents) >= 2
     summary = run_restricted(
@@ -183,9 +181,7 @@ def test_grain_vq_and_fit_restricted():
         seed=0,
     ).output
     assert isinstance(fit, dict) and "responsibilities" in fit
-    confirm = run_restricted(
-        "subject_grain_confirm_split", pending_proposal={}
-    ).output
+    confirm = run_restricted("subject_grain_confirm_split", pending_proposal={}).output
     assert confirm == {
         "uq_spec": None,
         "uq_by_topic": None,
