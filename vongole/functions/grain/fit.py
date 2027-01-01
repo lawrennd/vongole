@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .agglomerative import fit_agglomerative
 from .kmeans import fit_kmeans
@@ -29,7 +30,9 @@ SOFT_METHODS = frozenset({"mppca"})
 HARD_METHODS = frozenset({"kmeans", "agglomerative"})
 
 
-def _lens_row_weights(n: int, lens_weight: Any, vq_mass: Any, method: str):
+def _lens_row_weights(
+    n: int, lens_weight: Any, vq_mass: Any, method: str
+) -> np.ndarray | None:
     mode = str(lens_weight or "uniform").strip().lower()
     if mode in ("", "uniform"):
         return None
@@ -148,20 +151,20 @@ def _hard_figure_map(
 
 
 def subject_grain_fit(
-    embeddings,
-    phrases=None,
+    embeddings: ArrayLike,
+    phrases: Iterable[object] | None = None,
     cluster_method: str = "mppca",
     n_clusters: int = 8,
     k: int | None = None,
     force_refit: bool = False,  # accepted; ignored (CIP-001F memo replaces it)
-    responsibilities=None,
-    uq_by_topic=None,
-    uq_spec=None,
-    topic_keys_existing=None,
-    topic_labels=None,
-    topic_parent=None,
-    topic_tree=None,
-    focus_topic=None,
+    responsibilities: object = None,
+    uq_by_topic: object = None,
+    uq_spec: object = None,
+    topic_keys_existing: object = None,
+    topic_labels: object = None,
+    topic_parent: object = None,
+    topic_tree: object = None,
+    focus_topic: object = None,
     sigma2: float | None = None,
     sigma2_mode: str = "fixed",
     em_accept: int = 40,
@@ -172,8 +175,8 @@ def subject_grain_fit(
     agglo_linkage: str = "average",
     agglo_metric: str = "cosine",
     lens_weight: str = "uniform",
-    vq_mass=None,
-    **_kwargs,
+    vq_mass: ArrayLike | None = None,
+    **_kwargs: object,
 ) -> Mapping[str, Any]:
     """Fit the grain catalogue for ``cluster_method``.
 
@@ -245,8 +248,8 @@ def subject_grain_fit(
 
 
 def subject_grain_reset(
-    embeddings,
-    phrases=None,
+    embeddings: ArrayLike,
+    phrases: Iterable[object] | None = None,
     cluster_method: str = "mppca",
     n_clusters: int = 8,
     sigma2: float | None = None,
@@ -254,7 +257,7 @@ def subject_grain_reset(
     seed: int = 0,
     kmeans_n_init: int = 10,
     kmeans_max_iter: int = 300,
-    **kwargs,
+    **kwargs: Any,
 ) -> Mapping[str, Any]:
     """Refit: MPPCA returns to k=1; hard methods refit current ``n_clusters``."""
     method = str(cluster_method or "mppca").strip().lower()

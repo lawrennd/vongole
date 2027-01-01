@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import date
 from typing import Any
 
@@ -1040,10 +1040,10 @@ def load_seeds() -> None:
     ]
     _grain_phrases = ["a", "b", "c", "d", "e", "f"]
 
-    def _has_keys(out, keys) -> bool:
+    def _has_keys(out: object, keys: Iterable[str]) -> bool:
         return isinstance(out, Mapping) and all(k in out for k in keys)
 
-    def _charts_drawn(out, **_: Any) -> bool:
+    def _charts_drawn(out: Mapping[str, Any], **_: Any) -> bool:
         """Every topic has a chart, and no chart is empty (CIP-0011)."""
         charts = out["uq_by_topic"] or {}
         return set(out.get("topic_keys", ())) <= set(charts) and all(
@@ -1504,7 +1504,9 @@ def load_seeds() -> None:
         "temperature": 0.2,
     }
 
-    def _names_all_topics(out, topic_labels, **_: Any) -> bool:
+    def _names_all_topics(
+        out: tuple[Any, ...], topic_labels: Mapping[str, str], **_: Any
+    ) -> bool:
         labels, parent, tree = out[:3]
         return (
             len(out) == 6
@@ -1696,7 +1698,7 @@ def load_seeds() -> None:
         "verified_only": False,
     }
 
-    def _recon_tuple(out) -> bool:
+    def _recon_tuple(out: object) -> bool:
         return isinstance(out, tuple) and len(out) == 6 and isinstance(out[5], int)
 
     _admit(
@@ -1977,7 +1979,7 @@ def load_seeds() -> None:
             }
         ]
 
-    def _extract_tuple(out) -> bool:
+    def _extract_tuple(out: object) -> bool:
         return (
             isinstance(out, tuple)
             and len(out) == 2

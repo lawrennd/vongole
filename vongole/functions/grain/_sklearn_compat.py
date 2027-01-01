@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from sklearn.cluster import AgglomerativeClustering as _Agglomerative
 
 try:
     from sklearn.cluster import AgglomerativeClustering as AgglomerativeClustering
@@ -158,7 +161,7 @@ class KMeans:
         return self.labels_
 
 
-def require_agglomerative():
+def require_agglomerative() -> type[_Agglomerative]:
     """Return sklearn AgglomerativeClustering or raise an actionable error."""
     if not HAS_SKLEARN or AgglomerativeClustering is None:
         raise ImportError(

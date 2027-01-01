@@ -7,7 +7,7 @@ falls back to local ``os.stat`` otherwise.
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from typing import Any
 
 __all__ = ["named_store_status", "size_human"]
@@ -103,7 +103,7 @@ def _is_store(value: Any) -> bool:
     )
 
 
-def _iter_interface_items(interface: Any):
+def _iter_interface_items(interface: Any) -> Iterator[tuple[Any, Any]]:
     items = getattr(interface, "items", None)
     if callable(items):
         try:
@@ -139,7 +139,7 @@ def named_store_status(
     interface: Mapping | None = None,
     data: Any = None,
     llm_cache_dir: str | None = None,
-    **_kwargs,
+    **_kwargs: object,
 ) -> dict[str, Any]:
     """Mapping of named Access stores → file facts + catalogue.
 

@@ -7,10 +7,11 @@ engine; ``force_refit`` remains an accepted unused argument for one alpha.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, MutableMapping, Sequence
+from collections.abc import Iterable, Mapping, MutableMapping, Sequence
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from ..fit import require_soft_method
 from ..topic_naming import (
@@ -153,24 +154,24 @@ def _seed_fit_record(
 
 
 def subject_grain_seed_fit(
-    embeddings,
-    phrases=None,
+    embeddings: ArrayLike,
+    phrases: Iterable[object] | None = None,
     sigma2: float | None = None,
     sigma2_mode: str = "fixed",
     em_accept: int = 40,
     k: int = 1,
     force_refit: bool = False,  # accepted; ignored (CIP-001F memo replaces it)
-    responsibilities=None,
-    uq_by_topic=None,
-    uq_spec=None,
-    topic_keys_existing=None,
-    topic_labels=None,
-    topic_parent=None,
-    topic_tree=None,
-    focus_topic=None,
+    responsibilities: object = None,
+    uq_by_topic: object = None,
+    uq_spec: object = None,
+    topic_keys_existing: object = None,
+    topic_labels: object = None,
+    topic_parent: object = None,
+    topic_tree: object = None,
+    focus_topic: object = None,
     seed: int = 0,
-    row_weights=None,
-    **_kwargs,
+    row_weights: np.ndarray | None = None,
+    **_kwargs: object,
 ) -> Mapping[str, Any]:
     """k=1 (or k) MPPCA seed on a packed corpus row (CIP-0015 / CIP-0005).
 
@@ -238,7 +239,7 @@ def subject_grain_propose_split(
     seed: int = 0,
     cluster_method: Any = "mppca",
     topic_keys_existing: Any = None,
-    **_kwargs,
+    **_kwargs: object,
 ) -> Mapping[str, Any]:
     """Propose a soft split via ``grain_propose_split``; pack pending/undo.
 

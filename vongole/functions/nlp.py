@@ -8,12 +8,15 @@ present.
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from spacy.language import Language
 
 _SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
 
-def _spacy_nlp():
+def _spacy_nlp() -> Language | None:
     try:
         import spacy
     except ImportError:

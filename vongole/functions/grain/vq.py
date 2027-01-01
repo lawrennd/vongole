@@ -7,10 +7,11 @@ reads the centroids as its grain. Phrase-to-lens membership is QR.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .kmeans import fit_kmeans
 from .transitions.helpers import as_embedding_matrix, l2_normalize_rows, phrase_list
@@ -45,7 +46,9 @@ def _spec_for_store(spec: Any) -> str:
     return json.dumps(spec)
 
 
-def expand_vq_responsibilities(cluster_ids, codebook_responsibilities) -> np.ndarray:
+def expand_vq_responsibilities(
+    cluster_ids: ArrayLike, codebook_responsibilities: ArrayLike
+) -> np.ndarray:
     """Lift codebook ``R`` (m × L) to phrase rows via one-hot ``Q``: ``QR``."""
     ids = np.asarray(cluster_ids, dtype=int).ravel()
     R = np.asarray(codebook_responsibilities, dtype=float)
@@ -64,15 +67,15 @@ def expand_vq_responsibilities(cluster_ids, codebook_responsibilities) -> np.nda
 
 
 def subject_vq_fit(
-    embeddings,
-    phrases=None,
+    embeddings: ArrayLike,
+    phrases: Iterable[object] | None = None,
     n_vq: int = 64,
     force_refit: bool = False,  # accepted; ignored (CIP-001F memo replaces it)
     seed: int = 0,
     kmeans_init: str = "k-means++",
     kmeans_n_init: int = 10,
     kmeans_max_iter: int = 300,
-    **_kwargs,
+    **_kwargs: object,
 ) -> Mapping[str, Any]:
     """Fit a k-means codebook and return authoritative codebook geometry.
 
@@ -155,16 +158,16 @@ def _is_empty_walk_input(value: Any) -> bool:
 
 
 def vq_walk_figure(
-    embeddings,
-    cluster_ids,
-    phrases=None,
-    vq_mass=None,
+    embeddings: ArrayLike | None,
+    cluster_ids: ArrayLike | None,
+    phrases: Iterable[object] | None = None,
+    vq_mass: ArrayLike | None = None,
     seed: int = 0,
     vq_walk_speed: float = 0.08,
     vq_walk_frames: int = 48,
     vq_walk_subspace: int = 8,
     vq_walk_linger: bool = True,
-    **_kwargs,
+    **_kwargs: object,
 ) -> Mapping[str, Any]:
     """Build the Brownian 2-D projection-walk Plotly spec from VQ geometry.
 

@@ -57,7 +57,7 @@ class Labels:
         self,
         facilitator_names: Sequence[str] | None = None,
         facilitator_patterns: Sequence[str] | None = None,
-    ):
+    ) -> None:
         names = [
             re.escape(str(n).strip())
             for n in (facilitator_names or [])
@@ -247,7 +247,7 @@ def run_rebuild_speaker_turns(
     treat_speaker_1_as_facilitator: bool = True,
     missing_hint: str | None = None,
     example_limit: int = 12,
-    **_kwargs,
+    **_kwargs: object,
 ) -> tuple:
     """Access: labelled workshop speaker turns. Returns turns, markdown, n_turns.
 

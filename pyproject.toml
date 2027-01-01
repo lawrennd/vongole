@@ -85,7 +85,7 @@ markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
 ]
 
-# CIP-000E phases 1 and 2: lint. Phase 4 adds ``ANN``.
+# CIP-000E phases 1, 2 and 4: lint and annotations.
 [tool.ruff]
 target-version = "py312"
 line-length = 88
@@ -93,11 +93,14 @@ src = ["vongole"]
 
 [tool.ruff.lint]
 # Import placement and statement style, syntax errors, all Pyflakes rules, import order,
-# style that newer Python has replaced, defaults shared between calls, and errors raised
-# without their cause.
-select = ["E4", "E7", "E9", "F", "I", "UP", "B006", "B904"]
+# style that newer Python has replaced, missing annotations, defaults shared between
+# calls, and errors raised without their cause.
+select = ["E4", "E7", "E9", "F", "I", "UP", "ANN", "B006", "B904"]
+# Many inputs are ``Any`` on purpose.
+ignore = ["ANN401"]
 
 [tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]
 # Re-exports private names for existing callers.
 "vongole/functions/grain/catalogue.py" = ["F401"]
 
@@ -121,5 +124,5 @@ allowed-unresolved-imports = [
     "matplotlib.**",
     "openai",
     "ot",
-    "spacy",
+    "spacy.**",
 ]

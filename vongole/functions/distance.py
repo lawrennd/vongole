@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 __all__ = [
     "as_embedding_matrix",
@@ -125,7 +127,9 @@ def as_embedding_matrix(X: Any) -> np.ndarray:
     return out
 
 
-def expand_vq_responsibilities(cluster_ids, codebook_responsibilities) -> np.ndarray:
+def expand_vq_responsibilities(
+    cluster_ids: ArrayLike, codebook_responsibilities: ArrayLike
+) -> np.ndarray:
     """Lift codebook ``R`` (m × L) to phrase rows via cluster index: ``R[ids]``."""
     ids = np.asarray(cluster_ids, dtype=int).ravel()
     R = np.asarray(codebook_responsibilities, dtype=float)
@@ -143,7 +147,7 @@ def expand_vq_responsibilities(cluster_ids, codebook_responsibilities) -> np.nda
     return R[ids]
 
 
-def _require_ot():
+def _require_ot() -> ModuleType:
     try:
         import ot
     except ImportError as exc:
@@ -153,7 +157,7 @@ def _require_ot():
     return ot
 
 
-def _as_2d(name: str, value) -> np.ndarray:
+def _as_2d(name: str, value: ArrayLike) -> np.ndarray:
     arr = np.asarray(value, dtype=float)
     if arr.ndim != 2:
         raise ValueError(f"{name} must be 2-D, got shape {arr.shape}")
@@ -181,7 +185,7 @@ def _jsonable(value: Any) -> Any:
 
 def document_soft_topic_distributions(
     doc_ids: Sequence,
-    responsibilities,
+    responsibilities: ArrayLike,
     *,
     min_mass: float = 50.0,
 ) -> tuple[np.ndarray, list[str], list[float]]:
@@ -219,7 +223,7 @@ def document_soft_topic_distributions(
 
 
 def topic_means_from_responsibilities(
-    embeddings, responsibilities
+    embeddings: ArrayLike, responsibilities: ArrayLike
 ) -> np.ndarray:
     """Responsibility-weighted topic means, L2-normalised (k × d)."""
     X = _as_2d("embeddings", embeddings)
@@ -233,7 +237,7 @@ def topic_means_from_responsibilities(
     return _l2_rows(means)
 
 
-def cosine_ground_cost(topic_means) -> np.ndarray:
+def cosine_ground_cost(topic_means: ArrayLike) -> np.ndarray:
     """Cosine distance between topic means (k × k, zero diagonal, ≥ 0)."""
     C = _l2_rows(_as_2d("topic_means", topic_means))
     M = 1.0 - C @ C.T
@@ -241,7 +245,7 @@ def cosine_ground_cost(topic_means) -> np.ndarray:
     return np.clip(M, 0.0, None)
 
 
-def emd_distance_matrix(P, ground_cost) -> np.ndarray:
+def emd_distance_matrix(P: ArrayLike, ground_cost: ArrayLike) -> np.ndarray:
     """Pairwise Earth Mover's Distance between rows of *P* under *ground_cost*."""
     ot = _require_ot()
     P = np.ascontiguousarray(_as_2d("P", P), dtype=np.float64)
@@ -256,7 +260,7 @@ def emd_distance_matrix(P, ground_cost) -> np.ndarray:
     return D
 
 
-def classical_mds(emd_matrix, n_components: int = 2) -> dict[str, Any]:
+def classical_mds(emd_matrix: ArrayLike, n_components: int = 2) -> dict[str, Any]:
     """Classical (Torgerson) MDS / principal coordinates analysis."""
     D = _as_2d("emd_matrix", emd_matrix)
     n = D.shape[0]
@@ -315,7 +319,7 @@ def _pseudo_f(D2: np.ndarray, groups: np.ndarray) -> tuple[float, float]:
 
 
 def permanova(
-    emd_matrix, groups: Sequence, n_perm: int = 999, seed: int = 0
+    emd_matrix: ArrayLike, groups: Sequence, n_perm: int = 999, seed: int = 0
 ) -> dict[str, float]:
     """One-way PERMANOVA on a distance matrix."""
     group_ids = np.asarray(list(groups))
@@ -342,7 +346,7 @@ def permanova(
 
 
 def permdisp(
-    emd_matrix, groups: Sequence, n_perm: int = 999, seed: int = 0
+    emd_matrix: ArrayLike, groups: Sequence, n_perm: int = 999, seed: int = 0
 ) -> dict[str, Any]:
     """Test whether groups differ in multivariate dispersion."""
     group_ids = np.asarray(list(groups))
@@ -356,7 +360,7 @@ def permdisp(
         centroid = X[idx].mean(axis=0) if idx.any() else 0.0
         z[idx] = np.linalg.norm(X[idx] - centroid, axis=1)
 
-    def _anova_f(values, grp):
+    def _anova_f(values: np.ndarray, grp: np.ndarray) -> float:
         if len(labels) < 2 or len(values) <= len(labels):
             return float("nan")
         grand = values.mean()
@@ -394,8 +398,8 @@ def permdisp(
 
 
 def axis_correlates(
-    mds_coords,
-    P,
+    mds_coords: ArrayLike,
+    P: ArrayLike,
     topic_labels: Mapping | None = None,
     top: int = 5,
 ) -> list[dict[str, Any]]:
@@ -489,8 +493,8 @@ def _topic_names(labels: Mapping | None, n: int) -> list[str]:
 def _groups_for_docs(
     docs_kept: Sequence[str],
     *,
-    groups=None,
-    doc_ids=None,
+    groups: Iterable[object] | None = None,
+    doc_ids: Sequence[object] | None = None,
     doc_group: Mapping | None = None,
     group_field: str | None = None,
     display_names: Sequence[str] | None = None,
@@ -516,7 +520,13 @@ def _groups_for_docs(
     return None
 
 
-def _doc_mds_spec(mds_coords, doc_ids, *, groups=None, doc_labels=None) -> dict:
+def _doc_mds_spec(
+    mds_coords: ArrayLike,
+    doc_ids: Iterable[object],
+    *,
+    groups: Iterable[object] | None = None,
+    doc_labels: Sequence[object] | None = None,
+) -> dict:
     coords = np.asarray(mds_coords, float)
     docs = [str(d) for d in doc_ids]
     labels = (
@@ -569,7 +579,13 @@ def _doc_mds_spec(mds_coords, doc_ids, *, groups=None, doc_labels=None) -> dict:
     }
 
 
-def _heatmap_spec(P, doc_ids, *, topic_labels=None, doc_labels=None) -> dict:
+def _heatmap_spec(
+    P: ArrayLike,
+    doc_ids: Iterable[object],
+    *,
+    topic_labels: Mapping | None = None,
+    doc_labels: Sequence[object] | None = None,
+) -> dict:
     arr = np.asarray(P, float)
     docs = [str(d) for d in doc_ids]
     labels = (
@@ -592,7 +608,13 @@ def _heatmap_spec(P, doc_ids, *, topic_labels=None, doc_labels=None) -> dict:
     }
 
 
-def _radar_spec(P, doc_ids, *, topic_labels=None, doc_labels=None) -> dict:
+def _radar_spec(
+    P: ArrayLike,
+    doc_ids: Iterable[object],
+    *,
+    topic_labels: Mapping | None = None,
+    doc_labels: Sequence[object] | None = None,
+) -> dict:
     arr = np.asarray(P, float)
     docs = [str(d) for d in doc_ids]
     labels = (
@@ -622,7 +644,13 @@ def _radar_spec(P, doc_ids, *, topic_labels=None, doc_labels=None) -> dict:
     }
 
 
-def _square_heatmap(distances, ids, *, title: str, labels=None) -> dict:
+def _square_heatmap(
+    distances: ArrayLike,
+    ids: Iterable[object],
+    *,
+    title: str,
+    labels: Sequence[object] | None = None,
+) -> dict:
     arr = np.asarray(distances, float)
     docs = [str(d) for d in ids]
     disp = (
@@ -661,11 +689,11 @@ def _bars_spec(correlates: Sequence[Mapping]) -> dict:
 
 
 def run_document_distance_analysis(
-    embeddings,
-    doc_ids,
-    responsibilities,
+    embeddings: ArrayLike,
+    doc_ids: Sequence[object],
+    responsibilities: ArrayLike,
     *,
-    groups=None,
+    groups: Iterable[object] | None = None,
     doc_group: Mapping | None = None,
     topic_labels: Mapping | None = None,
     min_mass: float = 1.0,
@@ -673,9 +701,9 @@ def run_document_distance_analysis(
     seed: int = 0,
     n_components: int = 2,
     group_field: str | None = None,
-    cluster_ids=None,
+    cluster_ids: ArrayLike | None = None,
     doc_titles: Mapping | None = None,
-    **_kwargs,
+    **_kwargs: object,
 ) -> tuple:
     """Façade: histograms → cost → EMD → MDS → tests → Plotly-like specs.
 
@@ -693,7 +721,8 @@ def run_document_distance_analysis(
             )
         if isinstance(cluster_ids, str):
             cluster_ids = json.loads(cluster_ids)
-        R = expand_vq_responsibilities(cluster_ids, R)
+        # ty: cluster_ids_missing has ruled out None.
+        R = expand_vq_responsibilities(cluster_ids, R)  # ty: ignore[invalid-argument-type]
         if R.shape[0] != X.shape[0]:
             raise ValueError(
                 f"expanded responsibilities rows {R.shape[0]} != "
