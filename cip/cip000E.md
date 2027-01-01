@@ -4,7 +4,7 @@ created: "2026-12-27"
 id: "000E"
 last_updated: "2027-01-01"
 status: "In Progress"
-branch: "cip000E-annotations"
+branch: "cip000E-py-typed"
 compressed: false
 related_requirements: []
 related_cips: ["0005", "0007", "000D"]
