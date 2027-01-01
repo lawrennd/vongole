@@ -4,7 +4,7 @@ title: "CIP-0009: Update study pages and check the empty store"
 status: "In Progress"
 priority: "Medium"
 created: "2026-12-20"
-last_updated: "2026-12-20"
+last_updated: "2027-01-01"
 category: "features"
 related_cips: ["0009", "000B"]
 owner: "lawrennd"
@@ -65,3 +65,32 @@ Smoke tests used a temporary copy of each study with real data, vongole 0.1.0a11
 Bug found by the smoke test, fixed upstream: lynguine's CIP-001F coercer rejected `numpy.bool_`, so a declared `bool` knob read from the data frame (`vq_walk_linger`) failed and `03_cluster` returned 503. CIP-000B's declared knobs switch that coercion on for them. Fix: lawrennd/lynguine#108. Until it is merged, pages need a lynguine main that contains it.
 
 Remaining: validation by the owner, then close CIP-0009. Not yet tested: the NaN `n_vq` -> 64 and NaN `vq_walk_linger` -> `True` fallback at page level; both are covered by the vongole unit tests through the emitted entries.
+
+### 2027-01-01 (blank knobs checked; CIP-0009 not closed yet)
+
+Checked with vongole 0.1.0a13 on copies of both studies (500 phrases, no
+codebook, real pages driven through `TestClient`). `03_cluster` ran under the
+development profile, which loads the study's own functions.
+
+With every fit and walk knob blank (`null` or NaN), on both pages:
+
+- the page opens with a blank figure, and fit, draw, save and reload work
+- the fit has 64 cells and is identical to a direct call with the defaults
+- the saved or displayed walk has 48 frames and equals `vq_walk_linger=True`,
+  not `False`
+
+So the two fallbacks that were untested on 2026-12-21 work.
+
+Found on dods-ai-dialogue `03_vq`: with `n_vq: 40` in `parameters.yml` and no
+codebook, the fit makes **64** cells. The page also lists `n_vq` as an output
+column, so the empty output hides the parameter, and CIP-000B then replaces
+that blank with the default. Before CIP-000B this was an error; now it is a
+silent wrong size. Once a codebook is saved, its own `n_vq` keeps hiding the
+parameter. `03_cluster` is not affected: it does not save `n_vq`.
+
+Tried on a copy: removing `n_vq` from the page's output columns and from the
+fit's fields gives 40 cells, still gives 64 when the knob is blank, and saves a
+changed size to `parameters.yml`. A codebook that already holds `n_vq` goes on
+hiding the parameter, so the change must deal with that too.
+
+Remaining: fix `03_vq` in dods-ai-dialogue, then close CIP-0009.
