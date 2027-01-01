@@ -56,7 +56,10 @@ def _digest_value(value: Any) -> Any:
     if isinstance(value, set):
         return sorted(_digest_value(v) for v in value)
     if isinstance(value, dict):
-        return {str(k): _digest_value(v) for k, v in sorted(value.items(), key=lambda kv: str(kv[0]))}
+        return {
+            str(k): _digest_value(v)
+            for k, v in sorted(value.items(), key=lambda kv: str(kv[0]))
+        }
     if isinstance(value, (list, tuple)):
         return [_digest_value(v) for v in value]
     if hasattr(value, "tolist") and callable(value.tolist):
@@ -207,8 +210,7 @@ def _evidence_from_gate(
         gate_version=str(gate.get("gate_version") or "1"),
         recorded=recorded,
         artefact=str(
-            gate.get("artefact")
-            or f"stored:{stored.get('examples_sha256', '')[:12]}"
+            gate.get("artefact") or f"stored:{stored.get('examples_sha256', '')[:12]}"
         ),
     )
 
@@ -225,9 +227,10 @@ def attach_stored_l1(
 ) -> Evidence:
     """Validate a stored L1 record against the live implementation + examples."""
     ident = implementation_identity(implementation)
-    if stored.get("module") != ident["module"] or stored.get("qualname") != ident[
-        "qualname"
-    ]:
+    if (
+        stored.get("module") != ident["module"]
+        or stored.get("qualname") != ident["qualname"]
+    ):
         raise AdmissionError(
             f"Stored evidence for {name!r} does not match implementation "
             f"{ident['module']}.{ident['qualname']} "

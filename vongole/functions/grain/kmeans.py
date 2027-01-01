@@ -44,9 +44,7 @@ def fit_kmeans(
     if k < 1:
         raise ValueError(f"n_clusters must be >= 1, got {n_clusters!r}")
     if k > X.shape[0]:
-        raise ValueError(
-            f"n_clusters={k} exceeds n={X.shape[0]} embeddings"
-        )
+        raise ValueError(f"n_clusters={k} exceeds n={X.shape[0]} embeddings")
     est = KMeans(
         n_clusters=k,
         init=str(init),

@@ -357,7 +357,9 @@ def _run_policy_check(args: argparse.Namespace) -> int:
         if signed:
             print("Only claims signed by someone the policy trusts were counted.")
         else:
-            print("Signatures were not checked, so nothing confirms who made the claims.")
+            print(
+                "Signatures were not checked, so nothing confirms who made the claims."
+            )
     return int(failed > 0 and policy.mode == "enforce")
 
 

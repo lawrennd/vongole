@@ -40,9 +40,7 @@ def fit_agglomerative(
     if k < 1:
         raise ValueError(f"n_clusters must be >= 1, got {n_clusters!r}")
     if k > X.shape[0]:
-        raise ValueError(
-            f"n_clusters={k} exceeds n={X.shape[0]} embeddings"
-        )
+        raise ValueError(f"n_clusters={k} exceeds n={X.shape[0]} embeddings")
     link = str(linkage).strip().lower()
     met = str(metric).strip().lower()
     if link == "ward" and met not in _EUCLIDEAN:

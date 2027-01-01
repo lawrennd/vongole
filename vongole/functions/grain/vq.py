@@ -53,9 +53,7 @@ def expand_vq_responsibilities(
     ids = np.asarray(cluster_ids, dtype=int).ravel()
     R = np.asarray(codebook_responsibilities, dtype=float)
     if R.ndim != 2:
-        raise ValueError(
-            f"codebook responsibilities must be 2-D, got shape {R.shape}"
-        )
+        raise ValueError(f"codebook responsibilities must be 2-D, got shape {R.shape}")
     if ids.size == 0:
         raise ValueError("cluster_ids must be non-empty")
     if int(ids.min()) < 0 or int(ids.max()) >= R.shape[0]:
@@ -91,9 +89,7 @@ def subject_vq_fit(
     del force_refit
     X = as_embedding_matrix(embeddings)
     if X.ndim != 2 or X.shape[0] == 0:
-        raise ValueError(
-            f"VQ embeddings must be non-empty 2-D, got shape {X.shape}"
-        )
+        raise ValueError(f"VQ embeddings must be non-empty 2-D, got shape {X.shape}")
     n = int(X.shape[0])
     m = min(64 if n_vq is None else int(n_vq), n)
     if m < 1:
@@ -112,7 +108,9 @@ def subject_vq_fit(
     if centres.ndim != 2 or centres.shape[0] != m:
         centres = np.vstack(
             [
-                X[labels == j].mean(axis=0) if np.any(labels == j) else np.zeros(X.shape[1])
+                X[labels == j].mean(axis=0)
+                if np.any(labels == j)
+                else np.zeros(X.shape[1])
                 for j in range(m)
             ]
         )
@@ -201,9 +199,7 @@ def vq_walk_figure(
         return {"vq_spec": ""}
 
     present_ids = np.unique(labels)
-    centres = np.vstack(
-        [X[labels == int(c)].mean(axis=0) for c in present_ids]
-    )
+    centres = np.vstack([X[labels == int(c)].mean(axis=0) for c in present_ids])
     labels_compact = np.searchsorted(present_ids, labels)
 
     masses_use: np.ndarray | None = None
@@ -222,9 +218,7 @@ def vq_walk_figure(
             labels_compact, minlength=int(present_ids.size)
         ).astype(float)
 
-    phrase_vals = phrase_list(
-        None if _is_empty_walk_input(phrases) else phrases, n
-    )
+    phrase_vals = phrase_list(None if _is_empty_walk_input(phrases) else phrases, n)
     from .figures import vq_projection_walk_plotly_spec
 
     spec = vq_projection_walk_plotly_spec(

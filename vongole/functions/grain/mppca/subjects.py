@@ -93,12 +93,7 @@ def _catalogue_from_fields(
         raise ValueError(f"responsibilities must be 2-D, got shape {R.shape}")
     existing = topic_keys_existing
     keys = tuple(
-        str(x)
-        for x in (
-            existing
-            if existing is not None
-            else topic_keys(R.shape[1])
-        )
+        str(x) for x in (existing if existing is not None else topic_keys(R.shape[1]))
     )
     if len(keys) != R.shape[1]:
         keys = tuple(topic_keys(R.shape[1]))
@@ -467,7 +462,9 @@ def subject_grain_undo_split(
             s2 = float(sigma2)
             if X.ndim == 2 and cat.responsibilities.shape[0] == len(X):
                 uq_by_topic = dict(
-                    topic_local_planes(cat, X, sigma2=s2, phrases=_phrase_list(phrases, len(X)))
+                    topic_local_planes(
+                        cat, X, sigma2=s2, phrases=_phrase_list(phrases, len(X))
+                    )
                 )
                 uq_spec = uq_by_topic.get(cat.focus) or next(
                     iter(uq_by_topic.values()), {}

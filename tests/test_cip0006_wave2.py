@@ -33,8 +33,7 @@ def test_llm_extract_phrases_tuple_with_stub():
     payload, out = phrases.llm_extract_phrases(
         "People worried about battery life and liked fast charging.",
         prompt_template=(
-            "Extract {{ kind }} phrases from:\n<<TEXT>>\n"
-            "If none, reply {{ sentinel }}."
+            "Extract {{ kind }} phrases from:\n<<TEXT>>\nIf none, reply {{ sentinel }}."
         ),
         kinds=["concern", "benefit"],
         complete=complete,

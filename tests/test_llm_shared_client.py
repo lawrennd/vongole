@@ -23,7 +23,9 @@ class _FakeOpenAI:
         message = SimpleNamespace(content="ok")
         self.chat = SimpleNamespace(
             completions=SimpleNamespace(
-                create=lambda **kw: SimpleNamespace(choices=[SimpleNamespace(message=message)])
+                create=lambda **kw: SimpleNamespace(
+                    choices=[SimpleNamespace(message=message)]
+                )
             )
         )
         self.embeddings = SimpleNamespace(
@@ -88,6 +90,8 @@ def test_default_complete_and_embed_reuse_the_client():
 
 
 def test_injected_callables_do_not_build_a_client():
-    assert llm.llm_complete("hi", complete=lambda prompt, **kw: "injected") == "injected"
+    assert (
+        llm.llm_complete("hi", complete=lambda prompt, **kw: "injected") == "injected"
+    )
     assert llm.llm_embed("hi", embed=lambda payload, **kw: [[1.0]]) == [[1.0]]
     assert _FakeOpenAI.instances == []

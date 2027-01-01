@@ -31,13 +31,15 @@ _EMBED_RETRY_WAIT_RE = re.compile(
     re.IGNORECASE,
 )
 
-_PLACEHOLDER_API_KEYS = frozenset({
-    "",
-    "REPLACE_ME",
-    "your-openai-api-key-here",
-    "your-openai-key-here",
-    "your-key-here",
-})
+_PLACEHOLDER_API_KEYS = frozenset(
+    {
+        "",
+        "REPLACE_ME",
+        "your-openai-api-key-here",
+        "your-openai-key-here",
+        "your-key-here",
+    }
+)
 
 try:
     from dotenv import find_dotenv, load_dotenv
@@ -64,7 +66,12 @@ except ImportError:
 
 type CompleteFn = Callable[..., str]
 
-_CLIENT_ENV = ("OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_ORG_ID", "OPENAI_PROJECT_ID")
+_CLIENT_ENV = (
+    "OPENAI_API_KEY",
+    "OPENAI_BASE_URL",
+    "OPENAI_ORG_ID",
+    "OPENAI_PROJECT_ID",
+)
 _client_lock = threading.Lock()
 _client_cache: tuple[tuple[str | None, ...], Any] | None = None
 
@@ -327,7 +334,7 @@ def _embeddings_create_with_retry(
         except Exception as exc:
             if attempt >= attempts - 1 or not _embed_error_is_retryable(exc):
                 raise
-            wait = _embed_retry_wait(exc, fallback=_EMBED_RETRY_BACKOFF ** attempt)
+            wait = _embed_retry_wait(exc, fallback=_EMBED_RETRY_BACKOFF**attempt)
             logger.warning(
                 "Embedding call failed (%s/%s): %s; retrying in %.2fs",
                 attempt + 1,

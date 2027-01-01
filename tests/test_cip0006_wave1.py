@@ -52,9 +52,7 @@ def test_rebuild_speaker_turns_tuple():
     from vongole.functions import sequence
 
     turns, markdown, n_turns = sequence.run_rebuild_speaker_turns(
-        documents=[
-            {"filename": "a.docx", "format": "workshop", "round": "spring"}
-        ],
+        documents=[{"filename": "a.docx", "format": "workshop", "round": "spring"}],
         paragraphs_by_filename={
             "a.docx": [
                 "Speaker 1: Hello.",

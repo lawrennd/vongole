@@ -17,6 +17,7 @@ _COMMENT_RE = re.compile(
     re.DOTALL | re.VERBOSE,
 )
 
+
 def comment_list(text: str) -> tuple:
     """Extract pandoc-style comment spans from ``text``.
 

@@ -49,36 +49,20 @@ _DROPPED_WAVE_E_UX: dict[str, str] = {
 }
 
 _OUT_OF_SCOPE_LYNGUINE: dict[str, str] = {
-    "ascending": (
-        "CIP-0003 Close: remain lynguine.util.dataframe (DataFrame-wide)"
-    ),
-    "descending": (
-        "CIP-0003 Close: remain lynguine.util.dataframe (DataFrame-wide)"
-    ),
+    "ascending": ("CIP-0003 Close: remain lynguine.util.dataframe (DataFrame-wide)"),
+    "descending": ("CIP-0003 Close: remain lynguine.util.dataframe (DataFrame-wide)"),
     "columncontains": (
         "CIP-0003 Close: remain lynguine.util.dataframe (DataFrame filter)"
     ),
-    "columnis": (
-        "CIP-0003 Close: remain lynguine.util.dataframe (DataFrame filter)"
-    ),
+    "columnis": ("CIP-0003 Close: remain lynguine.util.dataframe (DataFrame filter)"),
     "remove_nan": (
         "CIP-0003 Close: remain lynguine.util.misc (dict helper, not scalar)"
     ),
-    "current": (
-        "CIP-0003 Close: remain lynguine.util.dataframe (date-range filter)"
-    ),
-    "former": (
-        "CIP-0003 Close: remain lynguine.util.dataframe (date-range filter)"
-    ),
-    "recent": (
-        "CIP-0003 Close: remain lynguine.util.dataframe (year filter)"
-    ),
-    "onbool": (
-        "CIP-0003 Close: remain lynguine.util.dataframe (bool filter)"
-    ),
-    "map": (
-        "CIP-0003 Close: no free-function boundary; not admitted to vongole"
-    ),
+    "current": ("CIP-0003 Close: remain lynguine.util.dataframe (date-range filter)"),
+    "former": ("CIP-0003 Close: remain lynguine.util.dataframe (date-range filter)"),
+    "recent": ("CIP-0003 Close: remain lynguine.util.dataframe (year filter)"),
+    "onbool": ("CIP-0003 Close: remain lynguine.util.dataframe (bool filter)"),
+    "map": ("CIP-0003 Close: no free-function boundary; not admitted to vongole"),
 }
 
 OUT_OF_SCOPE_SEEDS: dict[str, str] = {
@@ -284,9 +268,13 @@ def load_seeds() -> None:
         outputs="number",
         examples=[{"a": 2, "b": 3}, {"a": [1, 2], "b": [3, 4]}],
         properties=[
-            Property("commutative_scalars", lambda a, b, out: not (
-                isinstance(a, (int, float)) and isinstance(b, (int, float))
-            ) or out == numeric.add(b, a)),
+            Property(
+                "commutative_scalars",
+                lambda a, b, out: (
+                    not (isinstance(a, (int, float)) and isinstance(b, (int, float)))
+                    or out == numeric.add(b, a)
+                ),
+            ),
         ],
     )
     _admit(
@@ -331,8 +319,8 @@ def load_seeds() -> None:
         properties=[
             Property(
                 "consistent_with_gte_flip",
-                lambda value, threshold, out: bool(out) == bool(
-                    numeric.gte(threshold, value)
+                lambda value, threshold, out: (
+                    bool(out) == bool(numeric.gte(threshold, value))
                 ),
             ),
         ],
@@ -546,9 +534,9 @@ def load_seeds() -> None:
         properties=[
             Property(
                 "has_data_layout",
-                lambda manifest, out: isinstance(out, dict)
-                and "data" in out
-                and "layout" in out,
+                lambda manifest, out: (
+                    isinstance(out, dict) and "data" in out and "layout" in out
+                ),
             ),
         ],
         effect="pure",
@@ -582,8 +570,9 @@ def load_seeds() -> None:
         properties=[
             Property(
                 "markdown_table",
-                lambda manifest, stage_id, out: isinstance(out, str)
-                and "| Parameter |" in out,
+                lambda manifest, stage_id, out: (
+                    isinstance(out, str) and "| Parameter |" in out
+                ),
             ),
         ],
         effect="pure",
@@ -729,9 +718,9 @@ def load_seeds() -> None:
         properties=[
             Property(
                 "march",
-                lambda value, out: out == "March"
-                if getattr(value, "month", None) == 3
-                else True,
+                lambda value, out: (
+                    out == "March" if getattr(value, "month", None) == 3 else True
+                ),
             ),
         ],
     )
@@ -794,7 +783,11 @@ def load_seeds() -> None:
         fn=misc_text.comment_list,
         inputs={"text": "str"},
         outputs="tuple",
-        examples=[{"text": 'x[c]{.comment-start id="1" author="a" date="d"}y[]{.comment-end id="1"}z'}],
+        examples=[
+            {
+                "text": 'x[c]{.comment-start id="1" author="a" date="d"}y[]{.comment-end id="1"}z'
+            }
+        ],
         properties=[
             Property(
                 "tuple_len_7",
@@ -853,8 +846,9 @@ def load_seeds() -> None:
         properties=[
             Property(
                 "path_str",
-                lambda x, filename, directory, out: isinstance(out, str)
-                and filename in out,
+                lambda x, filename, directory, out: (
+                    isinstance(out, str) and filename in out
+                ),
             ),
         ],
         effect="read-io",
@@ -987,8 +981,9 @@ def load_seeds() -> None:
             ),
             Property(
                 "length_preserved",
-                lambda extraction_phrases, out, **_: len(out)
-                == len(phrases._as_phrase_items(extraction_phrases)),
+                lambda extraction_phrases, out, **_: (
+                    len(out) == len(phrases._as_phrase_items(extraction_phrases))
+                ),
             ),
             Property(
                 "embedding_on_text_items",
@@ -1123,9 +1118,7 @@ def load_seeds() -> None:
         properties=[
             Property(
                 "vq_record",
-                lambda n_vq, out, **_: (
-                    _has_keys(out, _vq_out) and out["n_vq"] == n_vq
-                ),
+                lambda n_vq, out, **_: _has_keys(out, _vq_out) and out["n_vq"] == n_vq,
             )
         ],
         effect=_grain_effect,
@@ -1187,10 +1180,7 @@ def load_seeds() -> None:
                 lambda embeddings, cluster_ids, out, **_: (
                     out == {"vq_spec": ""}
                     if (not embeddings or not cluster_ids)
-                    else (
-                        isinstance(out.get("vq_spec"), str)
-                        and out["vq_spec"] != ""
-                    )
+                    else (isinstance(out.get("vq_spec"), str) and out["vq_spec"] != "")
                 ),
             ),
             Property(
@@ -1952,7 +1942,9 @@ def load_seeds() -> None:
             ),
             Property(
                 "report_has_no_quotes",
-                lambda out, point_quotes, **_: not any(q in out[1] for q in point_quotes),
+                lambda out, point_quotes, **_: (
+                    not any(q in out[1] for q in point_quotes)
+                ),
             ),
         ],
         effect="pure-seeded",
@@ -2080,13 +2072,16 @@ def load_seeds() -> None:
             Property("list_result", lambda lists, out: isinstance(out, list)),
             Property(
                 "length_is_sum",
-                lambda lists, out: len(out)
-                == sum(len(phrases._as_phrase_items(x)) for x in lists),
+                lambda lists, out: (
+                    len(out) == sum(len(phrases._as_phrase_items(x)) for x in lists)
+                ),
             ),
             Property(
                 "order_preserved",
-                lambda lists, out: [o["phrase_id"] for o in out]
-                == [i["phrase_id"] for x in lists for i in x],
+                lambda lists, out: (
+                    [o["phrase_id"] for o in out]
+                    == [i["phrase_id"] for x in lists for i in x]
+                ),
             ),
         ],
         effect="pure",

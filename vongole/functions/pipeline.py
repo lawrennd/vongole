@@ -62,9 +62,7 @@ def pipeline_dag_figure(manifest: Mapping[str, Any]) -> dict[str, Any]:
             for k in n.get("parameters") or []
             if k.get("multiverse_eligible") and k.get("cost_class") == "aggregate"
         )
-        texts.append(
-            f"{n['title']}<br>aggregate axes: {n_agg}<br>{n.get('permalink')}"
-        )
+        texts.append(f"{n['title']}<br>aggregate axes: {n_agg}<br>{n.get('permalink')}")
 
     return {
         "data": [
@@ -138,7 +136,5 @@ def pipeline_stage_params_md(
         if isinstance(val, (list, dict)):
             val = json.dumps(val, sort_keys=True)
         elig = "yes" if k.get("multiverse_eligible") else "no"
-        lines.append(
-            f"| `{key}` | {k.get('cost_class')} | {elig} | {val} |"
-        )
+        lines.append(f"| `{key}` | {k.get('cost_class')} | {elig} | {val} |")
     return "\n".join(lines)

@@ -34,7 +34,9 @@ def {name}(x=""):
 def _forget_study_modules() -> None:
     """Other tests load a ``_compute`` too, and a package with no file is easily missed."""
     for name in list(sys.modules):
-        if name.split(".")[0] in ("_compute", "extra") or name.startswith(("study_", "_vongole_candidate_")):
+        if name.split(".")[0] in ("_compute", "extra") or name.startswith(
+            ("study_", "_vongole_candidate_")
+        ):
             del sys.modules[name]
 
 
@@ -86,7 +88,13 @@ def test_imports_are_followed_through_helpers_and_cycles(root):
 def test_a_package_init_is_left_out_unless_a_name_comes_from_it(root):
     (root / "pkg").mkdir()
     (root / "pkg/__init__.py").write_text("from .other import thing\nname = 1")
-    _write(root, pkg__one="", pkg__other="thing = 1", a="from pkg import one", b="from pkg import name")
+    _write(
+        root,
+        pkg__one="",
+        pkg__other="thing = 1",
+        a="from pkg import one",
+        b="from pkg import name",
+    )
     assert _covered(root, "a.py") == {"a.py", "pkg/one.py"}
     assert _covered(root, "b.py") == {"b.py", "pkg/__init__.py", "pkg/other.py"}
 
@@ -115,18 +123,31 @@ def test_a_file_that_cannot_be_parsed_still_has_a_digest(root):
 def test_the_reader_can_be_replaced(root):
     _write(root, a="import b", b="")
     read = []
-    study_sources(root / "a.py", root, read=lambda p: read.append(p.name) or read_study_source(p))
+    study_sources(
+        root / "a.py", root, read=lambda p: read.append(p.name) or read_study_source(p)
+    )
     assert read == ["a.py", "b.py"]
 
 
 def test_combined_digest_depends_on_names_and_digests_only():
     one = combined_digest({"a": "1", "b": "2"})
     assert one == combined_digest({"b": "2", "a": "1"})
-    assert len({one, combined_digest({"a": "2", "b": "2"}), combined_digest({"c": "1", "b": "2"})}) == 3
+    assert (
+        len(
+            {
+                one,
+                combined_digest({"a": "2", "b": "2"}),
+                combined_digest({"c": "1", "b": "2"}),
+            }
+        )
+        == 3
+    )
 
 
 def test_declared_candidates_are_read_without_importing(root):
-    _write(root, a="""\
+    _write(
+        root,
+        a="""\
 import vongole
 raise RuntimeError("imported")
 
@@ -140,7 +161,8 @@ async def g(): ...
 
 @candidate(NAME, spec)
 def h(): ...
-""")
+""",
+    )
     assert read_study_source(root / "a.py").candidates == ("one", "two")
 
 
@@ -154,10 +176,16 @@ def test_candidate_files_lists_what_is_loaded(root):
         _compute__sub__two=CANDIDATE.format(name="study_two", imports=""),
         extra=CANDIDATE.format(name="study_three", imports=""),
     )
-    files = [p.relative_to(root).as_posix() for p in candidate_files(["_compute", "extra.py"], project_root=root)]
+    files = [
+        p.relative_to(root).as_posix()
+        for p in candidate_files(["_compute", "extra.py"], project_root=root)
+    ]
     assert files == [
-        "_compute/__init__.py", "_compute/one.py", "_compute/sub/__init__.py",
-        "_compute/sub/two.py", "extra.py",
+        "_compute/__init__.py",
+        "_compute/one.py",
+        "_compute/sub/__init__.py",
+        "_compute/sub/two.py",
+        "extra.py",
     ]
     load_candidate_paths(["_compute", "extra.py"], project_root=root)
     assert set(get_candidates()) == {"study_one", "study_two", "study_three"}
@@ -168,7 +196,9 @@ def test_loaded_sources_are_those_the_process_is_using(root):
     """Loading again reloads a candidate's file, but not the helpers it imports."""
     _write(
         root,
-        _compute__cand=CANDIDATE.format(name="study_one", imports="from study_helpers import tags"),
+        _compute__cand=CANDIDATE.format(
+            name="study_one", imports="from study_helpers import tags"
+        ),
         study_helpers__tags="tag = 1",
     )
     load_candidate_paths(["_compute"], project_root=root)
@@ -176,14 +206,27 @@ def test_loaded_sources_are_those_the_process_is_using(root):
     assert before == study_sources(root / "_compute/cand.py", root)
     _write(
         root,
-        _compute__cand=CANDIDATE.format(name="study_one", imports="from study_helpers import tags\n"),
+        _compute__cand=CANDIDATE.format(
+            name="study_one", imports="from study_helpers import tags\n"
+        ),
         study_helpers__tags="tag = 2",
     )
     assert loaded_study_sources(root) == before
     load_candidate_paths(["_compute"], project_root=root)
-    after, on_disk = loaded_study_sources(root), study_sources(root / "_compute/cand.py", root)
-    assert after["_compute/cand.py"] == on_disk["_compute/cand.py"] != before["_compute/cand.py"]
-    assert after["study_helpers/tags.py"] == before["study_helpers/tags.py"] != on_disk["study_helpers/tags.py"]
+    after, on_disk = (
+        loaded_study_sources(root),
+        study_sources(root / "_compute/cand.py", root),
+    )
+    assert (
+        after["_compute/cand.py"]
+        == on_disk["_compute/cand.py"]
+        != before["_compute/cand.py"]
+    )
+    assert (
+        after["study_helpers/tags.py"]
+        == before["study_helpers/tags.py"]
+        != on_disk["study_helpers/tags.py"]
+    )
 
 
 def test_a_file_whose_folder_is_not_a_module_name(root):

@@ -100,9 +100,7 @@ def subject_grain_keys_needing_names(
         else (keys[0] if keys else "T0")
     )
     provisionals = [
-        key
-        for key in keys
-        if _is_provisional_label(labels.get(key, key), key)
+        key for key in keys if _is_provisional_label(labels.get(key, key), key)
     ]
     if not provisionals:
         # Nothing provisional — still name the focus on an explicit click.
@@ -230,7 +228,9 @@ def subject_grain_stub_label(exemplars: Sequence[str], focus_key: str = "T0") ->
     return f"{focus_key} (unnamed)"
 
 
-def subject_grain_parse_label_reply(raw: Any, exemplars: Sequence[str] | None = None) -> str:
+def subject_grain_parse_label_reply(
+    raw: Any, exemplars: Sequence[str] | None = None
+) -> str:
     """Parse an LLM naming reply into a short label string."""
     text = (raw if isinstance(raw, str) else str(raw or "")).strip()
     if not text:

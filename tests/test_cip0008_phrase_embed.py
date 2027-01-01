@@ -27,15 +27,23 @@ class StubEmbed:
 
     def __call__(self, texts, model=None, **_):
         self.calls.append(list(texts))
-        return [
-            [float(len(t) + j) for j in range(self.dim)] for t in texts
-        ]
+        return [[float(len(t) + j) for j in range(self.dim)] for t in texts]
 
 
 def _phrases():
     return [
-        {"phrase": "battery life", "phrase_id": "u:concern:0", "kind": "concern", "doc_id": "d"},
-        {"phrase": "fast charging", "phrase_id": "u:benefit:0", "kind": "benefit", "doc_id": "d"},
+        {
+            "phrase": "battery life",
+            "phrase_id": "u:concern:0",
+            "kind": "concern",
+            "doc_id": "d",
+        },
+        {
+            "phrase": "fast charging",
+            "phrase_id": "u:benefit:0",
+            "kind": "benefit",
+            "doc_id": "d",
+        },
     ]
 
 
@@ -136,9 +144,7 @@ def test_embed_pca_missing_forms_mean_no_reduction(dim):
 
 def test_embed_pca_reduces_when_several_phrases():
     items = [{"phrase": w * (k + 1)} for k, w in enumerate("abc")]
-    out = phrases.llm_embed_extraction_phrases(
-        items, embed=StubEmbed(dim=4), pca_dim=2
-    )
+    out = phrases.llm_embed_extraction_phrases(items, embed=StubEmbed(dim=4), pca_dim=2)
     assert len(out[0]["embedding"]) == 2
 
 
@@ -182,9 +188,7 @@ def test_merge_lists_keyword_is_sequence_of_lists():
 def test_merge_handles_ndarray_and_missing():
     arr = np.empty(1, dtype=object)
     arr[0] = {"phrase": "x", "phrase_id": "a"}
-    out = phrases.merge_phrase_lists(
-        concern_phrases=arr, benefit_phrases=float("nan")
-    )
+    out = phrases.merge_phrase_lists(concern_phrases=arr, benefit_phrases=float("nan"))
     assert [o["phrase_id"] for o in out] == ["a"]
     assert phrases.merge_phrase_lists() == []
 
@@ -268,9 +272,7 @@ def test_prefetch_is_single_flight_under_concurrency(_clean_cache):
         thread.join()
     assert errors == []
     sent = [text for call in stub.calls for text in call]
-    assert sorted(sent) == sorted(
-        {"battery life", "heat", "fast charging", "cheap"}
-    )
+    assert sorted(sent) == sorted({"battery life", "heat", "fast charging", "cheap"})
 
 
 def test_prefetch_dedupes_and_batches(_clean_cache):
@@ -296,7 +298,10 @@ def test_prefetched_rows_make_no_further_calls(_clean_cache):
     kw = dict(embed=stub, prefetch_concern=concern, prefetch_benefit=benefit)
     phrases.llm_embed_extraction_phrases([{"phrase": "heat"}], **kw)
     n = len(stub.calls)
-    for row in ([{"phrase": "cheap"}, {"phrase": "battery life"}], [{"phrase": "heat"}]):
+    for row in (
+        [{"phrase": "cheap"}, {"phrase": "battery life"}],
+        [{"phrase": "heat"}],
+    ):
         out = phrases.llm_embed_extraction_phrases(row, **kw)
         assert all("embedding" in item for item in out)
     assert len(stub.calls) == n

@@ -53,9 +53,13 @@ def test_propose_admitted_and_seed_naming_still_dropped():
     assert get_registry()["subject_grain_propose_split"].spec.effect == "state-passing"
     assert get_registry()["subject_grain_seed_fit"].spec.effect == "state-passing"
     assert get_registry()["subject_grain_seed_fit"].highest_evidence_level() == "L2"
-    assert get_registry()["subject_grain_propose_split"].highest_evidence_level() == "L2"
+    assert (
+        get_registry()["subject_grain_propose_split"].highest_evidence_level() == "L2"
+    )
     assert get_registry()["subject_grain_fit"].highest_evidence_level() == "L2"
-    assert get_registry()["subject_grain_confirm_split"].highest_evidence_level() == "L1"
+    assert (
+        get_registry()["subject_grain_confirm_split"].highest_evidence_level() == "L1"
+    )
     seed_spec = get_registry()["subject_grain_seed_fit"].spec
     assert isinstance(seed_spec.outputs, Mapping)
     assert set(seed_spec.outputs) == set(SEED_FIT_FIELDS)
@@ -83,8 +87,13 @@ def test_propose_restricted_harness():
         n_children=2,
     ).output
     assert isinstance(out, Mapping) and len(out) == 10
-    assert isinstance(out["pending_proposal"], dict) and out["pending_proposal"].get("kind") == "split"
-    assert isinstance(out["split_undo"], dict) and "responsibilities" in out["split_undo"]
+    assert (
+        isinstance(out["pending_proposal"], dict)
+        and out["pending_proposal"].get("kind") == "split"
+    )
+    assert (
+        isinstance(out["split_undo"], dict) and "responsibilities" in out["split_undo"]
+    )
 
 
 def test_adapter_round_trip_seed_fields():

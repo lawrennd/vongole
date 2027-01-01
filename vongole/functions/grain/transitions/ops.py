@@ -126,9 +126,7 @@ def _remap_labels(
             new_key = keys_new[old_i]
         else:
             new_key = keys_new[old_i + n_ch - 1]
-        labels_out[str(new_key)] = old_labels.get(
-            str(old_key), f"Topic {old_i}"
-        )
+        labels_out[str(new_key)] = old_labels.get(str(old_key), f"Topic {old_i}")
     for t, ck in enumerate(child_keys):
         labels_out[str(ck)] = f"«{parent_label}» → (unnamed {t})"
     return labels_out
@@ -149,9 +147,7 @@ def grain_propose_split(
     X = as_embedding_matrix(X)
     R = np.asarray(cat.responsibilities, dtype=float)
     if R.shape[0] != X.shape[0]:
-        raise ValueError(
-            f"catalogue rows {R.shape[0]} != embeddings rows {X.shape[0]}"
-        )
+        raise ValueError(f"catalogue rows {R.shape[0]} != embeddings rows {X.shape[0]}")
     s2 = float(sigma2)
     focus_key = str(focus) if focus is not None else str(cat.focus)
     focus_idx = _topic_index(cat.keys, focus_key)

@@ -17,9 +17,7 @@ from .ppca import (
 from .types import MPPCAFit
 
 
-def _ll_converged(
-    ll: float, prev: float | None, n: int, ll_tol: float
-) -> bool:
+def _ll_converged(ll: float, prev: float | None, n: int, ll_tol: float) -> bool:
     if prev is None or ll_tol <= 0 or n <= 0:
         return False
     if not (np.isfinite(ll) and np.isfinite(prev)):
@@ -103,9 +101,7 @@ def mppca_fit(
     else:
         w = np.asarray(row_weights, dtype=float).ravel()
         if w.shape[0] != n:
-            raise ValueError(
-                f"row_weights length {w.shape[0]} != n={n}"
-            )
+            raise ValueError(f"row_weights length {w.shape[0]} != n={n}")
         w = np.clip(w, 0.0, None)
         if float(w.sum()) <= 0:
             raise ValueError("row_weights must sum to a positive mass")

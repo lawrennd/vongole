@@ -79,7 +79,9 @@ def test_missing_pot_raises_instead_of_returning_zeros(monkeypatch, groups):
         "responsibilities": [[1.0, 0.0], [0.0, 1.0]],
         "groups": groups,
     }
-    with pytest.raises(ImportError, match=r"POT is required for EMD.*vongole\[distance\]"):
+    with pytest.raises(
+        ImportError, match=r"POT is required for EMD.*vongole\[distance\]"
+    ):
         run_document_distance_analysis(**inputs)
     with pytest.raises(ImportError, match="POT is required for EMD"):
         run_restricted("run_document_distance_analysis", **inputs)

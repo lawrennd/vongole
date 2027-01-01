@@ -173,9 +173,7 @@ def _document_soft_topic_distributions(
     return np.vstack(rows), kept_ids, mass
 
 
-def _first_group_per_doc(
-    doc_ids: Sequence, groups: Sequence | None
-) -> dict[str, str]:
+def _first_group_per_doc(doc_ids: Sequence, groups: Sequence | None) -> dict[str, str]:
     first: dict[str, str] = {}
     if groups is None:
         return first
@@ -299,9 +297,7 @@ def run_format_share_compare(
     min_gap = float(min_gap) if min_gap not in (None, "") else 3.0
     rng = np.random.default_rng(seed)
 
-    P, docs, _mass = _document_soft_topic_distributions(
-        ids, R, min_mass=min_mass
-    )
+    P, docs, _mass = _document_soft_topic_distributions(ids, R, min_mass=min_mass)
     names = _topic_names(topic_labels, P.shape[1] if P.size else R.shape[1])
     grp_map = _first_group_per_doc(ids, groups)
     doc_groups = [grp_map.get(d, "") for d in docs]
@@ -473,12 +469,9 @@ def run_basis_share_compare(
         min_gap=min_gap,
     )
 
-    exp_labels = [
-        "experience" if str(b) in exp_set else "other" for b in bases
-    ]
+    exp_labels = ["experience" if str(b) in exp_set else "other" for b in bases]
     prof_labels = [
-        "professional" if str(b) == str(professional_basis) else "other"
-        for b in bases
+        "professional" if str(b) == str(professional_basis) else "other" for b in bases
     ]
     exp_rows = [
         r
@@ -522,9 +515,7 @@ def run_basis_share_compare(
         basis_cols += [("w−c", "difference"), ("clear", "clear")]
         gap_cols += [("w−c", "difference"), ("clear", "clear")]
 
-    basis_mix_md = (
-        _md_table(basis_mix, basis_cols) if basis_mix else "_No basis mix._"
-    )
+    basis_mix_md = _md_table(basis_mix, basis_cols) if basis_mix else "_No basis mix._"
     experience_gap_md = (
         _md_table(experience_gap, gap_cols)
         if experience_gap

@@ -253,7 +253,9 @@ def test_vq_walk_figure_admitted_deterministic_and_empty_safe(monkeypatch):
         rng = np.random.default_rng(11)
         # Unnormalised embeddings with non-unit radial scale so member means
         # visibly differ from L2-normalised codebook_embeddings.
-        emb = (rng.normal(size=(18, 5)) * 5.0 + np.array([10.0, -4.0, 2.0, 0.0, 1.0])).tolist()
+        emb = (
+            rng.normal(size=(18, 5)) * 5.0 + np.array([10.0, -4.0, 2.0, 0.0, 1.0])
+        ).tolist()
         ids = [0] * 8 + [1] * 6 + [2] * 4
         phrases = [f"phrase {i}" for i in range(18)]
 
@@ -360,9 +362,7 @@ def test_vq_walk_figure_admitted_deterministic_and_empty_safe(monkeypatch):
         seeds_mod._SEEDS_LOADED = False
 
 
-def test_subject_vq_fit_geometry_only_and_legacy_parquet_compat(
-    tmp_path, monkeypatch
-):
+def test_subject_vq_fit_geometry_only_and_legacy_parquet_compat(tmp_path, monkeypatch):
     import vongole.seeds as seeds_mod
     from vongole.functions.grain.vq import VQ_FIT_FIELDS, VQ_WALK_FIELDS
     from vongole.harness import run_restricted
@@ -653,4 +653,3 @@ def test_vq_walk_and_embedding_matrix_accept_tall_pandas_series():
     )
     assert status["input"]["n_rows"] == 12
     assert status["output"]["n_rows"] == 1
-

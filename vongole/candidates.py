@@ -115,13 +115,11 @@ def _check_not_shadowing(name: str, *, origin: str | None = None) -> None:
     loc = f" (origin {origin!r})" if origin else ""
     if name in get_registry():
         raise AdmissionError(
-            f"Refusing candidate {name!r}{loc}: "
-            "shadows an admitted vongole component"
+            f"Refusing candidate {name!r}{loc}: shadows an admitted vongole component"
         )
     if name in lynguine_access_names():
         raise AdmissionError(
-            f"Refusing candidate {name!r}{loc}: "
-            "shadows a lynguine access name"
+            f"Refusing candidate {name!r}{loc}: shadows a lynguine access name"
         )
 
 
@@ -159,9 +157,7 @@ def candidate(
 
         existing = _CANDIDATES.get(name)
         if existing is not None and existing.callable is not fn:
-            existing_src = (
-                inspect.getsourcefile(existing.callable) or existing.origin
-            )
+            existing_src = inspect.getsourcefile(existing.callable) or existing.origin
             new_src = inspect.getsourcefile(fn) or origin
             if Path(existing_src).resolve() != Path(new_src).resolve():
                 raise AdmissionError(
@@ -270,8 +266,7 @@ def candidate_compute_entries(
                 "effect": entry.spec.effect,
                 "version": entry.spec.version,
                 "docstr": (
-                    f"vongole-candidate ({entry.spec.effect}); "
-                    f"origin={entry.origin}"
+                    f"vongole-candidate ({entry.spec.effect}); origin={entry.origin}"
                 ),
             }
         )
@@ -362,9 +357,7 @@ def candidate_files(
     for target in targets:
         if target.is_file():
             if target.suffix != ".py":
-                raise ValueError(
-                    f"Candidate file {str(target)!r} must be a .py module"
-                )
+                raise ValueError(f"Candidate file {str(target)!r} must be a .py module")
             files.append(target)
             continue
 
@@ -494,9 +487,7 @@ def format_candidates_report(
 
     lines = [f"Candidates loaded: {len(items)}"]
     for entry in items:
-        inputs_desc = ", ".join(
-            f"{k}: {v}" for k, v in entry.spec.inputs.items()
-        )
+        inputs_desc = ", ".join(f"{k}: {v}" for k, v in entry.spec.inputs.items())
         if isinstance(entry.spec.outputs, Mapping):
             outputs_desc = (
                 "{"
@@ -513,8 +504,7 @@ def format_candidates_report(
         if entry.note:
             lines.append(f"  note: {entry.note}")
         lines.append(
-            "  promotion requires: "
-            + "; ".join(entry.promotion_requirements())
+            "  promotion requires: " + "; ".join(entry.promotion_requirements())
         )
     return "\n".join(lines)
 
