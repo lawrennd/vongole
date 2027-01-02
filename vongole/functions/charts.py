@@ -90,3 +90,89 @@ def scatter_figure(
             "hovermode": "closest",
         },
     }
+
+
+def grouped_bar_figure(
+    categories: Sequence[Any] | np.ndarray,
+    series: Mapping[str, Sequence[Any] | np.ndarray],
+    colours: Mapping[str, str] | None = None,
+    horizontal: bool = False,
+    show_values: bool = False,
+    title: str = "",
+    value_title: str = "",
+) -> dict[str, Any] | None:
+    """``series`` maps a name to one value for each category.
+
+    Categories run from left to right, or from top to bottom if ``horizontal``.
+    Missing values have no bar. Returns None if there is nothing to draw.
+    """
+    names = [str(c) for c in categories]
+    if len(set(names)) < len(names):
+        raise ValueError("a category appears more than once")
+    colours = dict(colours or {})
+
+    traces = []
+    drawn: list[float] = []
+    for name, given in dict(series).items():
+        values = [np.nan if v is None else float(v) for v in given]
+        if len(values) != len(names):
+            raise ValueError(
+                f"{name} has {len(values)} values for {len(names)} categories"
+            )
+        rows = [i for i, value in enumerate(values) if np.isfinite(value)]
+        if not rows:
+            continue
+        at, size = [names[i] for i in rows], [values[i] for i in rows]
+        point = "%{y}<br>%{x:.2f}" if horizontal else "%{x}<br>%{y:.2f}"
+        trace = {
+            "type": "bar",
+            "name": str(name),
+            "orientation": "h" if horizontal else "v",
+            "x": size if horizontal else at,
+            "y": at if horizontal else size,
+            "marker": {"color": colours.get(name, _GREY)},
+            "hovertemplate": point + "<extra>%{fullData.name}</extra>",
+        }
+        if show_values:
+            trace["texttemplate"] = "%{x:.2f}" if horizontal else "%{y:.2f}"
+            trace["textposition"] = "outside"
+        traces.append(trace)
+        drawn += size
+    if not traces:
+        return None
+
+    category_axis: dict[str, Any] = {
+        "type": "category",
+        "categoryorder": "array",
+        "categoryarray": names,
+        "automargin": True,
+    }
+    if horizontal:
+        category_axis["autorange"] = "reversed"
+    value_axis: dict[str, Any] = {
+        "title": {"text": value_title},
+        "zeroline": True,
+        "automargin": True,
+    }
+    if show_values:
+        # Labels sit outside the bars, and plotly does not leave room for them
+        low, high = min(0.0, *drawn), max(0.0, *drawn)
+        room = 0.15 * (high - low)
+        if room:
+            value_axis["range"] = [
+                low - room if low < 0 else 0.0,
+                high + room if high > 0 else 0.0,
+            ]
+    return {
+        "data": traces,
+        "layout": {
+            "title": {"text": title},
+            "barmode": "group",
+            "bargap": 0.3,
+            "bargroupgap": 0.08,
+            "xaxis": value_axis if horizontal else category_axis,
+            "yaxis": category_axis if horizontal else value_axis,
+            "showlegend": len(traces) > 1,
+            "legend": {"orientation": "h", "y": 1.02, "yanchor": "bottom", "x": 0},
+        },
+    }
