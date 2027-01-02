@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import os
@@ -16,6 +17,7 @@ from vongole.functions import (
     distance,
     geometry,
     grain,
+    growth,
     llm,
     misc_text,
     nlp,
@@ -2248,6 +2250,352 @@ def load_seeds() -> None:
             Property("saves_as_json", _saves_as_json),
         ],
         provenance=_cip0013_prov,
+    )
+
+    # --- CIP-0013 wave 2: the productivity gap study ---
+    _cip0013_wave2 = {**_cip0013_prov, "seed": "cip0013-wave2"}
+
+    def _rate(start: float | None, end: float | None, years: float) -> float:
+        if not start or not end:
+            return math.nan
+        return (end / start) ** (1 / years) - 1
+
+    def _all_same(found: list, expected: list) -> bool:
+        return len(found) == len(expected) and all(map(_same, found, expected))
+
+    def _each_rate(start: Any, end: Any, years: float, out: Any) -> bool:
+        if not isinstance(start, list):
+            return _same(start * (1 + out) ** years, end)
+        rates = [_rate(a, b, years) for a, b in zip(start, end, strict=True)]
+        return _all_same(out, rates)
+
+    def _mean_of_complete_pairs(values: list, weights: list, out: float) -> bool:
+        pairs = [
+            (value, weight)
+            for value, weight in zip(values, weights, strict=True)
+            if value is not None and weight is not None
+        ]
+        total = sum(weight for _, weight in pairs)
+        mean = sum(v * w for v, w in pairs) / total if total else math.nan
+        return _same(out, mean)
+
+    def _contributions_follow_method(out: list, **given: Any) -> bool:
+        years = given["years"]
+        if given["method"] == "endpoints":
+            # The shares in the example are of hours, and no industry is left out
+            total = _rate(given["total_start"], given["total_end"], years)
+            return _same(sum(out), total)
+        rows = zip(
+            given["share_start"],
+            given["share_end"],
+            given["productivity_start"],
+            given["productivity_end"],
+            strict=True,
+        )
+        return _all_same(out, [(a + b) / 2 * _rate(p, q, years) for a, b, p, q in rows])
+
+    def _growth_of_what_is_left(out: float, **given: Any) -> bool:
+        left = {
+            key: given[f"total_{key}"] - sum(given[f"excluded_{key}"])
+            for key in ("output_start", "output_end", "hours_start", "hours_end")
+        }
+        start = left["output_start"] / left["hours_start"]
+        end = left["output_end"] / left["hours_end"]
+        return _same(out, _rate(start, end, given["years"]))
+
+    def _reference_year_does_not_matter(out: float, **given: Any) -> bool:
+        rebased = {
+            **given,
+            "total_output": [3 * v for v in given["total_output"]],
+            "excluded_output": [
+                [(20 + i) * v for v in row]
+                for i, row in enumerate(given["excluded_output"])
+            ],
+        }
+        return _same(out, growth.chained_residual_growth(**rebased))
+
+    def _known_growth_of_the_rest(out: float, excluded_output: list, **_: Any) -> bool:
+        # The part left in quadruples in two years. The total grows eightfold.
+        known = {0: math.sqrt(8) - 1, 1: 1.0}
+        return _same(out, known.get(len(excluded_output), out))
+
+    _gap_levels = ("output_start", "output_end", "hours_start", "hours_end")
+
+    def _gap_of(group: tuple[int, ...], given: Mapping[str, Any]) -> float:
+        def rate(side: str) -> float:
+            o0, o1, h0, h1 = (
+                sum(given[side + key][i] for i in group) for key in _gap_levels
+            )
+            return _rate(o0 / h0, o1 / h1, given["years"])
+
+        return rate("") - rate("other_") if group else 0.0
+
+    def _average_over_every_order(out: list, **given: Any) -> bool:
+        orders = list(itertools.permutations(range(len(out))))
+        shares = [0.0] * len(out)
+        for order in orders:
+            for i, industry in enumerate(order):
+                added = _gap_of(order[: i + 1], given) - _gap_of(order[:i], given)
+                shares[industry] += added / len(orders)
+        return _all_same(out, shares)
+
+    def _adds_up_to_the_gap(out: list, **given: Any) -> bool:
+        return _same(sum(out), _gap_of(tuple(range(len(out))), given))
+
+    def _swapping_changes_the_sign(out: list, **given: Any) -> bool:
+        swapped = {"years": given["years"]}
+        for key in _gap_levels:
+            swapped[key], swapped[f"other_{key}"] = given[f"other_{key}"], given[key]
+        return _all_same(growth.shapley_growth_gap(**swapped), [-v for v in out])
+
+    def _draws_each_bar(
+        categories: list, series: dict, horizontal: bool, out: dict | None, **_: Any
+    ) -> bool:
+        given = [
+            (name, category, float(value))
+            for name, values in series.items()
+            for category, value in zip(categories, values, strict=True)
+            if value is not None
+        ]
+        at, size = ("y", "x") if horizontal else ("x", "y")
+        drawn = [
+            (trace["name"], category, value)
+            for trace in (out or {"data": []})["data"]
+            for category, value in zip(trace[at], trace[size], strict=True)
+        ]
+        return sorted(drawn) == sorted(given)
+
+    _admit(
+        "growth_rate",
+        fn=growth.growth_rate,
+        # A number or a list
+        inputs={"start": "any", "end": "any", "years": "float"},
+        outputs="any",
+        examples=[
+            {"start": 50.0, "end": 80.0, "years": 19.0},
+            {
+                "start": [1.0, 2.0, 0.0, None],
+                "end": [4.0, 1.0, 1.0, 1.0],
+                "years": 2.0,
+            },
+        ],
+        properties=[Property("compounds_from_start_to_end", _each_rate)],
+        provenance=_cip0013_wave2,
+    )
+    _admit(
+        "weighted_mean",
+        fn=growth.weighted_mean,
+        inputs={"values": "sequence", "weights": "sequence"},
+        outputs="float",
+        examples=[
+            {"values": [1.0, 2.0, 6.0], "weights": [1.0, 1.0, 1.0]},
+            {"values": [1.0, None, 4.0, 9.0], "weights": [2.0, 5.0, 1.0, None]},
+            {"values": [None], "weights": [1.0]},
+        ],
+        properties=[
+            Property("mean_of_complete_pairs", _mean_of_complete_pairs),
+            Property(
+                "scale_of_weights_does_not_matter",
+                lambda values, weights, out: _same(
+                    out,
+                    growth.weighted_mean(
+                        values, [None if w is None else 10 * w for w in weights]
+                    ),
+                ),
+            ),
+        ],
+        provenance=_cip0013_wave2,
+    )
+    _contribution_levels = {
+        "share_start": [0.5, 0.5],
+        "share_end": [0.25, 0.75],
+        "productivity_start": [1.0, 2.0],
+        "productivity_end": [4.0, 2.0],
+        "total_start": 1.5,
+        "total_end": 2.5,
+        "years": 2.0,
+    }
+    _admit(
+        "growth_contributions",
+        fn=growth.growth_contributions,
+        inputs={
+            "share_start": "sequence",
+            "share_end": "sequence",
+            "productivity_start": "sequence",
+            "productivity_end": "sequence",
+            "total_start": "float",
+            "total_end": "float",
+            "years": "float",
+            "method": "str",
+        },
+        outputs="sequence",
+        examples=[
+            {**_contribution_levels, "method": "share_x_growth"},
+            {**_contribution_levels, "method": "endpoints"},
+        ],
+        properties=[
+            Property("contributions_follow_the_method", _contributions_follow_method)
+        ],
+        provenance=_cip0013_wave2,
+    )
+    _residual_totals = {
+        "total_output_start": 10.0,
+        "total_output_end": 15.0,
+        "total_hours_start": 5.0,
+        "total_hours_end": 6.0,
+        "years": 2.0,
+    }
+    _admit(
+        "residual_growth",
+        fn=growth.residual_growth,
+        inputs={
+            "total_output_start": "float",
+            "total_output_end": "float",
+            "total_hours_start": "float",
+            "total_hours_end": "float",
+            "excluded_output_start": "sequence",
+            "excluded_output_end": "sequence",
+            "excluded_hours_start": "sequence",
+            "excluded_hours_end": "sequence",
+            "years": "float",
+        },
+        outputs="float",
+        examples=[
+            {
+                **_residual_totals,
+                "excluded_output_start": [1.0, 1.0],
+                "excluded_output_end": [4.0, 2.0],
+                "excluded_hours_start": [0.5, 0.5],
+                "excluded_hours_end": [1.0, 0.5],
+            },
+            # Nothing is excluded, so the answer is the growth of the total
+            {
+                **_residual_totals,
+                "excluded_output_start": [],
+                "excluded_output_end": [],
+                "excluded_hours_start": [],
+                "excluded_hours_end": [],
+            },
+        ],
+        properties=[Property("growth_of_what_is_left", _growth_of_what_is_left)],
+        provenance=_cip0013_wave2,
+    )
+    _admit(
+        "chained_residual_growth",
+        fn=growth.chained_residual_growth,
+        inputs={
+            "total_output": "sequence",
+            "total_hours": "sequence",
+            "total_value": "sequence",
+            "excluded_output": "sequence",
+            "excluded_hours": "sequence",
+            "excluded_value": "sequence",
+        },
+        outputs="float",
+        examples=[
+            # Two parts with equal shares of value, so the total is their geometric
+            # mean. The part left in is 1, 1, 4.
+            {
+                "total_output": [1.0, 2.0, 8.0],
+                "total_hours": [2.0, 2.0, 2.0],
+                "total_value": [2.0, 2.0, 2.0],
+                "excluded_output": [[1.0, 4.0, 16.0]],
+                "excluded_hours": [[1.0, 1.0, 1.0]],
+                "excluded_value": [[1.0, 1.0, 1.0]],
+            },
+            {
+                "total_output": [1.0, 2.0, 8.0],
+                "total_hours": [2.0, 2.0, 2.0],
+                "total_value": [2.0, 2.0, 2.0],
+                "excluded_output": [],
+                "excluded_hours": [],
+                "excluded_value": [],
+            },
+            {
+                "total_output": [10.0, 11.0, 13.0],
+                "total_hours": [5.0, 5.5, 5.0],
+                "total_value": [9.0, 11.0, 14.0],
+                "excluded_output": [[1.0, 1.5, 2.5], [2.0, 1.8, 2.1]],
+                "excluded_hours": [[0.5, 0.6, 0.6], [1.0, 1.0, 0.8]],
+                "excluded_value": [[2.0, 2.5, 3.0], [1.0, 1.5, 1.2]],
+            },
+        ],
+        properties=[
+            Property("known_growth_of_the_rest", _known_growth_of_the_rest),
+            Property("reference_year_does_not_matter", _reference_year_does_not_matter),
+        ],
+        provenance=_cip0013_wave2,
+    )
+    _admit(
+        "shapley_growth_gap",
+        fn=growth.shapley_growth_gap,
+        inputs={
+            **{key: "sequence" for key in _gap_levels},
+            **{f"other_{key}": "sequence" for key in _gap_levels},
+            "years": "float",
+        },
+        outputs="sequence",
+        examples=[
+            {
+                "output_start": [1.0, 2.0, 3.0],
+                "output_end": [4.0, 2.5, 3.0],
+                "hours_start": [1.0, 1.0, 2.0],
+                "hours_end": [1.0, 1.5, 2.0],
+                "other_output_start": [1.0, 3.0, 2.0],
+                "other_output_end": [1.5, 3.5, 2.5],
+                "other_hours_start": [1.0, 2.0, 1.0],
+                "other_hours_end": [1.0, 2.0, 1.5],
+                "years": 2.0,
+            },
+        ],
+        properties=[
+            Property("average_over_every_order", _average_over_every_order),
+            Property("adds_up_to_the_gap", _adds_up_to_the_gap),
+            Property("swapping_changes_the_sign", _swapping_changes_the_sign),
+        ],
+        provenance=_cip0013_wave2,
+    )
+    _admit(
+        "grouped_bar_figure",
+        fn=charts.grouped_bar_figure,
+        inputs={
+            "categories": "sequence",
+            "series": "mapping",
+            "colours": "mapping",
+            "horizontal": "bool",
+            "show_values": "bool",
+            "title": "str",
+            "value_title": "str",
+        },
+        outputs="mapping",
+        examples=[
+            {
+                "categories": ["a", "b"],
+                "series": {"p": [1.0, None], "q": [-2, 3.0]},
+                "colours": {"p": "#1C7BB3"},
+                "horizontal": horizontal,
+                "show_values": horizontal,
+                "title": "Bars",
+                "value_title": "Size",
+            }
+            for horizontal in (False, True)
+        ]
+        + [
+            {
+                "categories": [],
+                "series": {},
+                "colours": None,
+                "horizontal": False,
+                "show_values": False,
+                "title": "",
+                "value_title": "",
+            }
+        ],
+        properties=[
+            Property("draws_each_bar_once", _draws_each_bar),
+            Property("saves_as_json", _saves_as_json),
+        ],
+        provenance=_cip0013_wave2,
     )
 
     if (
