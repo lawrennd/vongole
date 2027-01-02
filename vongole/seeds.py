@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import itertools
 import json
 import math
@@ -3033,6 +3034,219 @@ def load_seeds() -> None:
             Property("ranks_ignore_a_rising_function", _ranks_ignore_a_rising_function),
         ],
         provenance=_cip0013_wave3,
+    )
+
+    # --- CIP-0013 wave 4: the inference price study ---
+    _cip0013_wave4 = {**_cip0013_prov, "seed": "cip0013-wave4"}
+
+    def _priced(dates: list, prices: list) -> list[tuple[str, float, int]]:
+        """Each entry with a price. ISO dates sort as text."""
+        entries = zip(dates, prices, range(len(dates)), strict=True)
+        return sorted(
+            (date, price, at)
+            for date, price, at in entries
+            if price is not None and not math.isnan(price)
+        )
+
+    def _cheapest_up_to_each_date(dates: list, prices: list, out: dict) -> bool:
+        known = _priced(dates, prices)
+        expected = [
+            min((p for when, p, _ in known if when <= date), default=math.nan)
+            for date in dates
+        ]
+        return _all_same(out["frontier"], expected)
+
+    def _falls_are_the_new_lows(dates: list, prices: list, out: dict) -> bool:
+        known = _priced(dates, prices)
+        # Sorted by date, then price, then position, so that ties go to the first
+        return out["falls"] == [
+            at
+            for n, (_, price, at) in enumerate(known)
+            if all(price < earlier for _, earlier, _ in known[:n])
+        ]
+
+    def _years_since_first(dates: list) -> list[float]:
+        days = [datetime.date.fromisoformat(date).toordinal() for date in dates]
+        return [(day - min(days)) / 365.25 for day in days]
+
+    def _is_the_least_squares_line(dates: list, values: list, out: dict) -> bool:
+        known = [(d, v) for d, v in zip(dates, values, strict=True) if v is not None]
+        first = min((d for d, _ in known), default=None)
+        if (out["n"], out["start"]) != (len(known), first):
+            return False
+        if len({d for d, _ in known}) < 2:
+            return all(
+                math.isnan(out[key])
+                for key in ("slope", "fold_change", "r_squared", "start_value")
+            )
+        years = _years_since_first([d for d, _ in known])
+        logs = [math.log10(v) for _, v in known]
+        slope, intercept = statistics.linear_regression(years, logs)
+        fit = math.nan
+        if len(set(logs)) > 1:
+            fit = statistics.correlation(years, logs) ** 2
+        return _all_same(
+            [out["slope"], math.log10(out["start_value"]), out["r_squared"]],
+            [slope, intercept, fit],
+        )
+
+    def _a_year_multiplies_by_the_fold_change(
+        dates: list, values: list, out: dict
+    ) -> bool:
+        """Exact where the values change at a steady rate, so that the fit is perfect."""
+        if math.isnan(out["r_squared"]) or not _same(out["r_squared"], 1):
+            return True
+        return all(
+            math.isclose(out["start_value"] * out["fold_change"] ** year, value)
+            for year, value in zip(_years_since_first(dates), values, strict=True)
+        )
+
+    def _draws_each_step_once(
+        series: dict,
+        trends: dict | None,
+        end: Any,
+        log_y: bool,
+        out: dict | None,
+        **_: Any,
+    ) -> bool:
+        def shown(given: dict) -> list[tuple[Any, float]]:
+            return [
+                (x, y)
+                for x, y in zip(given["x"], given["y"], strict=True)
+                if y is not None and (y > 0 or not log_y)
+            ]
+
+        expected = {name: shown(given) for name, given in series.items()}
+        expected = {name: points for name, points in expected.items() if points}
+        if out is None:
+            return not expected
+        for points in expected.values():
+            if end is not None and end > points[-1][0]:
+                points.append((end, points[-1][1]))
+        lines = {name: shown(given) for name, given in (trends or {}).items()}
+        drawn = {
+            trace["name"]: list(zip(trace["x"], trace["y"], strict=True))
+            for trace in out["data"]
+        }
+        steps = {t["name"] for t in out["data"] if t["line"].get("shape") == "hv"}
+        return drawn == {**expected, **lines} and steps == set(expected)
+
+    def _every_series_can_be_told_apart(
+        show_names: bool, out: dict | None, **_: Any
+    ) -> bool:
+        if out is None or len(out["data"]) < 2 or out["layout"]["showlegend"]:
+            return True
+        return show_names and all(
+            trace["text"][0].startswith(trace["name"])
+            for trace in out["data"]
+            if "text" in trace
+        )
+
+    _admit(
+        "price_frontier",
+        fn=series.price_frontier,
+        inputs={"dates": "sequence", "prices": "sequence"},
+        outputs={"frontier": "sequence", "falls": "sequence"},
+        examples=[
+            # Out of order, with a missing price, a tie and two prices on one day
+            {
+                "dates": [
+                    "2024-03-01",
+                    "2023-11-30",
+                    "2024-01-15",
+                    "2024-03-01",
+                    "2024-02-01",
+                    "2024-10-01",
+                    "2024-12-01",
+                ],
+                "prices": [4.0, None, 10.0, 3.0, 12.0, 3.0, 0.5],
+            },
+            {"dates": ["2024-01-01", "2024-01-02"], "prices": [None, None]},
+            {"dates": [], "prices": []},
+        ],
+        properties=[
+            Property("cheapest_up_to_each_date", _cheapest_up_to_each_date),
+            Property("falls_are_the_new_lows", _falls_are_the_new_lows),
+        ],
+        provenance=_cip0013_wave4,
+    )
+    _admit(
+        "log_linear_trend",
+        fn=series.log_linear_trend,
+        inputs={"dates": "sequence", "values": "sequence"},
+        outputs="mapping",
+        examples=[
+            # Ten times smaller each year. Four years are 1461 days.
+            {
+                "dates": ["2000-01-01", "2004-01-01", "2008-01-01"],
+                "values": [1e4, 1.0, 1e-4],
+            },
+            {
+                "dates": ["2024-06-01", "2023-01-01", "2023-08-15", "2024-01-01"],
+                "values": [2.0, 9.0, 5.0, None],
+            },
+            {"dates": ["2023-01-01", "2024-01-01"], "values": [2.0, 2.0]},
+            {"dates": ["2023-01-01", "2024-01-01"], "values": [2.0, None]},
+            {"dates": [], "values": []},
+        ],
+        properties=[
+            Property("is_the_least_squares_line", _is_the_least_squares_line),
+            Property(
+                "a_year_multiplies_by_the_fold_change",
+                _a_year_multiplies_by_the_fold_change,
+            ),
+        ],
+        provenance=_cip0013_wave4,
+    )
+    _steps = {
+        "series": {
+            "p": {"x": [1, 2, 9], "y": [8.0, None, 2.0], "labels": ["a", "b", "c"]},
+            "q": {"x": [2, 4], "y": [3.0, 0.0]},
+            "empty": {"x": [1], "y": [None]},
+        },
+        "colours": {"p": "#1C7BB3"},
+        "trends": {"fit": {"x": [1, 9], "y": [7.0, 2.5]}},
+        "end": 10,
+        "show_labels": False,
+        "show_names": False,
+        "log_y": False,
+        "title": "Steps",
+        "x_title": "When",
+        "y_title": "Price",
+    }
+    _admit(
+        "step_series_figure",
+        fn=charts.step_series_figure,
+        inputs={
+            "series": "mapping",
+            "colours": "mapping",
+            "trends": "mapping",
+            "end": "any",
+            "show_labels": "bool",
+            "show_names": "bool",
+            "log_y": "bool",
+            "title": "str",
+            "x_title": "str",
+            "y_title": "str",
+        },
+        outputs="mapping",
+        examples=[
+            _steps,
+            {**_steps, "show_names": True, "show_labels": True, "log_y": True},
+            {
+                **_steps,
+                "series": {"p": {"x": ["2024-01-01", "2024-05-01"], "y": [2.0, 1.0]}},
+                "trends": None,
+                "end": "2024-06-01",
+            },
+            {**_steps, "series": {}, "colours": None, "trends": None, "end": None},
+        ],
+        properties=[
+            Property("draws_each_step_once", _draws_each_step_once),
+            Property("every_series_can_be_told_apart", _every_series_can_be_told_apart),
+            Property("saves_as_json", _saves_as_json),
+        ],
+        provenance=_cip0013_wave4,
     )
 
     if (
