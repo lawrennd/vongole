@@ -1,7 +1,7 @@
 ---
 id: "2027-01-02_cip0013-price-functions"
 title: "CIP-0013: Admit the inference price study's functions"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2027-01-02"
 last_updated: "2027-01-02"
@@ -31,12 +31,12 @@ the notebook's own list of price falls.
 
 ## Acceptance Criteria
 
-- [ ] The three functions are admitted, with examples and the properties in the CIP
-- [ ] Admission refuses wrong versions of each
-- [ ] The study gives the same numbers with vongole's versions, with its copies deleted
-- [ ] No other component's evidence or claims become stale, apart from those in `series.py` and
+- [x] The three functions are admitted, with examples and the properties in the CIP
+- [x] Admission refuses wrong versions of each
+- [x] The study gives the same numbers with vongole's versions, with its copies deleted
+- [x] No other component's evidence or claims become stale, apart from those in `series.py` and
       `charts.py`
-- [ ] Ruff, ty and the full test suite pass
+- [x] Ruff, ty and the full test suite pass
 
 ## Related
 
@@ -45,6 +45,18 @@ the notebook's own list of price falls.
 
 ## Progress Updates
 
-### 2027-01-02
+### 2027-01-02 (completed)
 
-Task created.
+- All 81 components load. Of the existing ones, only `mean_last_n`, `correlation_table`,
+  `scatter_figure` and `grouped_bar_figure` have new evidence, because they share a file with the
+  new functions.
+- Admission refuses 21 wrong versions.
+- The study gives the same values with vongole's versions. Four of its five stores are byte for
+  byte the same. In the fifth, two fields of each trend have changed places. Its own copies are
+  deleted.
+- `step_series_figure` compared its end point as text in the study, which is wrong for numbers.
+  This is corrected here.
+- No claims are recorded yet. `check-determinism` passes for all three, but a claim needs a
+  person to make it.
+
+On the branch `cip0013-economic-functions`.
