@@ -7,6 +7,7 @@ created: "2027-01-02"
 last_updated: "2027-01-02"
 category: "features"
 related_cips: ["0013"]
+github_prs: [77]
 owner: "lawrennd"
 dependencies: []
 tags:
@@ -57,4 +58,4 @@ ECI, and on R's test cases they match `economiccomplexity`.
 - No claims are recorded yet. `check-determinism` passes for all seven, but a claim needs a
   person to make it.
 
-On the branch `cip0013-economic-functions`.
+On the branch `cip0013-economic-functions`, PR 77.
