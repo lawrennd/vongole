@@ -150,6 +150,31 @@
       "qualname": "augmentyear",
       "spec_version": "1"
     },
+    "bipartite_conductance": {
+      "example_count": 3,
+      "examples_sha256": "5f47f0afb2e0f51cafac34ff813bca7b78bfd539adb54c365d4df17fd6058e8f",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "3 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "2a181aaf26b779283a11482f4fde981c9a11fb864ea27772bd729b1db2d9216b",
+      "module": "vongole.functions.networks",
+      "name": "bipartite_conductance",
+      "qualname": "bipartite_conductance",
+      "spec_version": "1"
+    },
     "chained_residual_growth": {
       "example_count": 3,
       "examples_sha256": "23f98772bd435d709aa6f37114770132ebb24fe213dd0382ff03afcbd3b01c52",
@@ -200,6 +225,31 @@
       "qualname": "comment_list",
       "spec_version": "1"
     },
+    "correlation_table": {
+      "example_count": 2,
+      "examples_sha256": "1d48828ed0c9c9c9134848af0b1d90238fca39fd41e4646ef18247f4bc5541f9",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "2 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "b55380e4ac6c1640a94b6518091a2798de4dc0f2254a687cf45f123b8ef4a167",
+      "module": "vongole.functions.series",
+      "name": "correlation_table",
+      "qualname": "correlation_table",
+      "spec_version": "1"
+    },
     "dot": {
       "example_count": 1,
       "examples_sha256": "59fa2cd2e67b4119e25670af210a823b8505e7d3670de1a8f9e598e74edcfd2b",
@@ -223,6 +273,81 @@
       "module": "vongole.functions.numeric",
       "name": "dot",
       "qualname": "dot",
+      "spec_version": "1"
+    },
+    "economic_complexity_index": {
+      "example_count": 3,
+      "examples_sha256": "4016248aa597192c1b476d984240524c16c4ecefe473a943e73c11d4272d9faa",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "3 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "2a181aaf26b779283a11482f4fde981c9a11fb864ea27772bd729b1db2d9216b",
+      "module": "vongole.functions.networks",
+      "name": "economic_complexity_index",
+      "qualname": "economic_complexity_index",
+      "spec_version": "1"
+    },
+    "filter_bipartite_support": {
+      "example_count": 3,
+      "examples_sha256": "7d77ca85519a04c32ef46f102060c181535decce93ee404820a69c69d45d68f3",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "3 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "2a181aaf26b779283a11482f4fde981c9a11fb864ea27772bd729b1db2d9216b",
+      "module": "vongole.functions.networks",
+      "name": "filter_bipartite_support",
+      "qualname": "filter_bipartite_support",
+      "spec_version": "1"
+    },
+    "fitness_complexity": {
+      "example_count": 2,
+      "examples_sha256": "0b7337fd1cdc8baf67fb423385cc4df7cec9a637534e0a5c7012ac37e4e3e91b",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "2 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "2a181aaf26b779283a11482f4fde981c9a11fb864ea27772bd729b1db2d9216b",
+      "module": "vongole.functions.networks",
+      "name": "fitness_complexity",
+      "qualname": "fitness_complexity",
       "spec_version": "1"
     },
     "grouped_bar_figure": {
@@ -734,17 +859,17 @@
           "gate_id": "spec-signature",
           "gate_version": "1",
           "level": "L0",
-          "recorded": "2027-01-01"
+          "recorded": "2027-01-02"
         },
         {
           "artefact": "3 examples",
           "gate_id": "property-examples",
           "gate_version": "1",
           "level": "L1",
-          "recorded": "2027-01-01"
+          "recorded": "2027-01-02"
         }
       ],
-      "implementation_sha256": "a52289a29b4a8f13d194b951301a38cf2ca23b595068907ac5f98d5943cf1e1d",
+      "implementation_sha256": "b55380e4ac6c1640a94b6518091a2798de4dc0f2254a687cf45f123b8ef4a167",
       "module": "vongole.functions.series",
       "name": "mean_last_n",
       "qualname": "mean_last_n",
@@ -1048,6 +1173,31 @@
       "module": "vongole.functions.text",
       "name": "return_shortest",
       "qualname": "return_shortest",
+      "spec_version": "1"
+    },
+    "revealed_comparative_advantage": {
+      "example_count": 2,
+      "examples_sha256": "f97e9e15ed3b20524503ab05f50e49cf4da2e58f008ca0d7ac21c953cbdc9583",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "2 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "2a181aaf26b779283a11482f4fde981c9a11fb864ea27772bd729b1db2d9216b",
+      "module": "vongole.functions.networks",
+      "name": "revealed_comparative_advantage",
+      "qualname": "revealed_comparative_advantage",
       "spec_version": "1"
     },
     "run_basis_reconstruction": {
@@ -1398,6 +1548,31 @@
       "module": "vongole.functions.growth",
       "name": "shapley_growth_gap",
       "qualname": "shapley_growth_gap",
+      "spec_version": "1"
+    },
+    "sinkhorn_scaling": {
+      "example_count": 3,
+      "examples_sha256": "727305763dad6314453db10252e705277fdca9515d24917ac00df6e81151c8d3",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "3 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "2a181aaf26b779283a11482f4fde981c9a11fb864ea27772bd729b1db2d9216b",
+      "module": "vongole.functions.networks",
+      "name": "sinkhorn_scaling",
+      "qualname": "sinkhorn_scaling",
       "spec_version": "1"
     },
     "subject_grain_confirm_split": {
