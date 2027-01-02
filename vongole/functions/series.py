@@ -1,8 +1,9 @@
-"""Summaries of ordered series of numbers (CIP-0013)."""
+"""Summaries of series of numbers (CIP-0013)."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import itertools
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -48,3 +49,45 @@ def mean_last_n(
             f"so the last {n} could be chosen in different ways"
         )
     return float(found[ranked[-n:]].mean())
+
+
+def _ranks(values: np.ndarray) -> np.ndarray:
+    """Ranks from 1, where equal values share the average of theirs."""
+    _, at, count = np.unique(values, return_inverse=True, return_counts=True)
+    last = count.cumsum()
+    return (last - (count - 1) / 2)[at.reshape(-1)]
+
+
+def _pearson(a: np.ndarray, b: np.ndarray) -> float:
+    if a.size < 2 or np.ptp(a) == 0 or np.ptp(b) == 0:
+        return float("nan")
+    return float(np.clip(np.corrcoef(a, b)[0, 1], -1, 1))
+
+
+def correlation_table(
+    columns: Mapping[str, Sequence[Any] | np.ndarray],
+) -> list[dict[str, Any]]:
+    """One row for each pair, in the order of ``columns``, which maps names to lists.
+
+    Each pair uses the places where both have a finite number, and ``n`` is how many
+    there are. NaN with fewer than two, or if a column does not vary.
+    """
+    data = {str(name): _floats(values) for name, values in columns.items()}
+    if len({a.size for a in data.values()}) > 1:
+        raise ValueError(
+            "lengths differ: " + ", ".join(f"{k} {a.size}" for k, a in data.items())
+        )
+    table = []
+    for (first, a), (second, b) in itertools.combinations(data.items(), 2):
+        both = np.isfinite(a) & np.isfinite(b)
+        x, y = a[both], b[both]
+        table.append(
+            {
+                "first": first,
+                "second": second,
+                "pearson": _pearson(x, y),
+                "spearman": _pearson(_ranks(x), _ranks(y)),
+                "n": int(both.sum()),
+            }
+        )
+    return table

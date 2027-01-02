@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import os
+import statistics
 from collections.abc import Iterable, Mapping
 from datetime import date
 from typing import Any
@@ -16,8 +18,10 @@ from vongole.functions import (
     distance,
     geometry,
     grain,
+    growth,
     llm,
     misc_text,
+    networks,
     nlp,
     numeric,
     phrases,
@@ -2248,6 +2252,787 @@ def load_seeds() -> None:
             Property("saves_as_json", _saves_as_json),
         ],
         provenance=_cip0013_prov,
+    )
+
+    # --- CIP-0013 wave 2: the productivity gap study ---
+    _cip0013_wave2 = {**_cip0013_prov, "seed": "cip0013-wave2"}
+
+    def _rate(start: float | None, end: float | None, years: float) -> float:
+        if not start or not end:
+            return math.nan
+        return (end / start) ** (1 / years) - 1
+
+    def _all_same(found: list, expected: list) -> bool:
+        return len(found) == len(expected) and all(map(_same, found, expected))
+
+    def _each_rate(start: Any, end: Any, years: float, out: Any) -> bool:
+        if not isinstance(start, list):
+            return _same(start * (1 + out) ** years, end)
+        rates = [_rate(a, b, years) for a, b in zip(start, end, strict=True)]
+        return _all_same(out, rates)
+
+    def _mean_of_complete_pairs(values: list, weights: list, out: float) -> bool:
+        pairs = [
+            (value, weight)
+            for value, weight in zip(values, weights, strict=True)
+            if value is not None and weight is not None
+        ]
+        total = sum(weight for _, weight in pairs)
+        mean = sum(v * w for v, w in pairs) / total if total else math.nan
+        return _same(out, mean)
+
+    def _contributions_follow_method(out: list, **given: Any) -> bool:
+        years = given["years"]
+        if given["method"] == "endpoints":
+            # The shares in the example are of hours, and no industry is left out
+            total = _rate(given["total_start"], given["total_end"], years)
+            return _same(sum(out), total)
+        rows = zip(
+            given["share_start"],
+            given["share_end"],
+            given["productivity_start"],
+            given["productivity_end"],
+            strict=True,
+        )
+        return _all_same(out, [(a + b) / 2 * _rate(p, q, years) for a, b, p, q in rows])
+
+    def _growth_of_what_is_left(out: float, **given: Any) -> bool:
+        left = {
+            key: given[f"total_{key}"] - sum(given[f"excluded_{key}"])
+            for key in ("output_start", "output_end", "hours_start", "hours_end")
+        }
+        start = left["output_start"] / left["hours_start"]
+        end = left["output_end"] / left["hours_end"]
+        return _same(out, _rate(start, end, given["years"]))
+
+    def _reference_year_does_not_matter(out: float, **given: Any) -> bool:
+        rebased = {
+            **given,
+            "total_output": [3 * v for v in given["total_output"]],
+            "excluded_output": [
+                [(20 + i) * v for v in row]
+                for i, row in enumerate(given["excluded_output"])
+            ],
+        }
+        return _same(out, growth.chained_residual_growth(**rebased))
+
+    def _known_growth_of_the_rest(out: float, excluded_output: list, **_: Any) -> bool:
+        # The part left in quadruples in two years. The total grows eightfold.
+        known = {0: math.sqrt(8) - 1, 1: 1.0}
+        return _same(out, known.get(len(excluded_output), out))
+
+    _gap_levels = ("output_start", "output_end", "hours_start", "hours_end")
+
+    def _gap_of(group: tuple[int, ...], given: Mapping[str, Any]) -> float:
+        def rate(side: str) -> float:
+            o0, o1, h0, h1 = (
+                sum(given[side + key][i] for i in group) for key in _gap_levels
+            )
+            return _rate(o0 / h0, o1 / h1, given["years"])
+
+        return rate("") - rate("other_") if group else 0.0
+
+    def _average_over_every_order(out: list, **given: Any) -> bool:
+        orders = list(itertools.permutations(range(len(out))))
+        shares = [0.0] * len(out)
+        for order in orders:
+            for i, industry in enumerate(order):
+                added = _gap_of(order[: i + 1], given) - _gap_of(order[:i], given)
+                shares[industry] += added / len(orders)
+        return _all_same(out, shares)
+
+    def _adds_up_to_the_gap(out: list, **given: Any) -> bool:
+        return _same(sum(out), _gap_of(tuple(range(len(out))), given))
+
+    def _swapping_changes_the_sign(out: list, **given: Any) -> bool:
+        swapped = {"years": given["years"]}
+        for key in _gap_levels:
+            swapped[key], swapped[f"other_{key}"] = given[f"other_{key}"], given[key]
+        return _all_same(growth.shapley_growth_gap(**swapped), [-v for v in out])
+
+    def _draws_each_bar(
+        categories: list, series: dict, horizontal: bool, out: dict | None, **_: Any
+    ) -> bool:
+        given = [
+            (name, category, float(value))
+            for name, values in series.items()
+            for category, value in zip(categories, values, strict=True)
+            if value is not None
+        ]
+        at, size = ("y", "x") if horizontal else ("x", "y")
+        drawn = [
+            (trace["name"], category, value)
+            for trace in (out or {"data": []})["data"]
+            for category, value in zip(trace[at], trace[size], strict=True)
+        ]
+        return sorted(drawn) == sorted(given)
+
+    _admit(
+        "growth_rate",
+        fn=growth.growth_rate,
+        # A number or a list
+        inputs={"start": "any", "end": "any", "years": "float"},
+        outputs="any",
+        examples=[
+            {"start": 50.0, "end": 80.0, "years": 19.0},
+            {
+                "start": [1.0, 2.0, 0.0, None],
+                "end": [4.0, 1.0, 1.0, 1.0],
+                "years": 2.0,
+            },
+        ],
+        properties=[Property("compounds_from_start_to_end", _each_rate)],
+        provenance=_cip0013_wave2,
+    )
+    _admit(
+        "weighted_mean",
+        fn=growth.weighted_mean,
+        inputs={"values": "sequence", "weights": "sequence"},
+        outputs="float",
+        examples=[
+            {"values": [1.0, 2.0, 6.0], "weights": [1.0, 1.0, 1.0]},
+            {"values": [1.0, None, 4.0, 9.0], "weights": [2.0, 5.0, 1.0, None]},
+            {"values": [None], "weights": [1.0]},
+        ],
+        properties=[
+            Property("mean_of_complete_pairs", _mean_of_complete_pairs),
+            Property(
+                "scale_of_weights_does_not_matter",
+                lambda values, weights, out: _same(
+                    out,
+                    growth.weighted_mean(
+                        values, [None if w is None else 10 * w for w in weights]
+                    ),
+                ),
+            ),
+        ],
+        provenance=_cip0013_wave2,
+    )
+    _contribution_levels = {
+        "share_start": [0.5, 0.5],
+        "share_end": [0.25, 0.75],
+        "productivity_start": [1.0, 2.0],
+        "productivity_end": [4.0, 2.0],
+        "total_start": 1.5,
+        "total_end": 2.5,
+        "years": 2.0,
+    }
+    _admit(
+        "growth_contributions",
+        fn=growth.growth_contributions,
+        inputs={
+            "share_start": "sequence",
+            "share_end": "sequence",
+            "productivity_start": "sequence",
+            "productivity_end": "sequence",
+            "total_start": "float",
+            "total_end": "float",
+            "years": "float",
+            "method": "str",
+        },
+        outputs="sequence",
+        examples=[
+            {**_contribution_levels, "method": "share_x_growth"},
+            {**_contribution_levels, "method": "endpoints"},
+        ],
+        properties=[
+            Property("contributions_follow_the_method", _contributions_follow_method)
+        ],
+        provenance=_cip0013_wave2,
+    )
+    _residual_totals = {
+        "total_output_start": 10.0,
+        "total_output_end": 15.0,
+        "total_hours_start": 5.0,
+        "total_hours_end": 6.0,
+        "years": 2.0,
+    }
+    _admit(
+        "residual_growth",
+        fn=growth.residual_growth,
+        inputs={
+            "total_output_start": "float",
+            "total_output_end": "float",
+            "total_hours_start": "float",
+            "total_hours_end": "float",
+            "excluded_output_start": "sequence",
+            "excluded_output_end": "sequence",
+            "excluded_hours_start": "sequence",
+            "excluded_hours_end": "sequence",
+            "years": "float",
+        },
+        outputs="float",
+        examples=[
+            {
+                **_residual_totals,
+                "excluded_output_start": [1.0, 1.0],
+                "excluded_output_end": [4.0, 2.0],
+                "excluded_hours_start": [0.5, 0.5],
+                "excluded_hours_end": [1.0, 0.5],
+            },
+            # Nothing is excluded, so the answer is the growth of the total
+            {
+                **_residual_totals,
+                "excluded_output_start": [],
+                "excluded_output_end": [],
+                "excluded_hours_start": [],
+                "excluded_hours_end": [],
+            },
+        ],
+        properties=[Property("growth_of_what_is_left", _growth_of_what_is_left)],
+        provenance=_cip0013_wave2,
+    )
+    _admit(
+        "chained_residual_growth",
+        fn=growth.chained_residual_growth,
+        inputs={
+            "total_output": "sequence",
+            "total_hours": "sequence",
+            "total_value": "sequence",
+            "excluded_output": "sequence",
+            "excluded_hours": "sequence",
+            "excluded_value": "sequence",
+        },
+        outputs="float",
+        examples=[
+            # Two parts with equal shares of value, so the total is their geometric
+            # mean. The part left in is 1, 1, 4.
+            {
+                "total_output": [1.0, 2.0, 8.0],
+                "total_hours": [2.0, 2.0, 2.0],
+                "total_value": [2.0, 2.0, 2.0],
+                "excluded_output": [[1.0, 4.0, 16.0]],
+                "excluded_hours": [[1.0, 1.0, 1.0]],
+                "excluded_value": [[1.0, 1.0, 1.0]],
+            },
+            {
+                "total_output": [1.0, 2.0, 8.0],
+                "total_hours": [2.0, 2.0, 2.0],
+                "total_value": [2.0, 2.0, 2.0],
+                "excluded_output": [],
+                "excluded_hours": [],
+                "excluded_value": [],
+            },
+            {
+                "total_output": [10.0, 11.0, 13.0],
+                "total_hours": [5.0, 5.5, 5.0],
+                "total_value": [9.0, 11.0, 14.0],
+                "excluded_output": [[1.0, 1.5, 2.5], [2.0, 1.8, 2.1]],
+                "excluded_hours": [[0.5, 0.6, 0.6], [1.0, 1.0, 0.8]],
+                "excluded_value": [[2.0, 2.5, 3.0], [1.0, 1.5, 1.2]],
+            },
+        ],
+        properties=[
+            Property("known_growth_of_the_rest", _known_growth_of_the_rest),
+            Property("reference_year_does_not_matter", _reference_year_does_not_matter),
+        ],
+        provenance=_cip0013_wave2,
+    )
+    _admit(
+        "shapley_growth_gap",
+        fn=growth.shapley_growth_gap,
+        inputs={
+            **{key: "sequence" for key in _gap_levels},
+            **{f"other_{key}": "sequence" for key in _gap_levels},
+            "years": "float",
+        },
+        outputs="sequence",
+        examples=[
+            {
+                "output_start": [1.0, 2.0, 3.0],
+                "output_end": [4.0, 2.5, 3.0],
+                "hours_start": [1.0, 1.0, 2.0],
+                "hours_end": [1.0, 1.5, 2.0],
+                "other_output_start": [1.0, 3.0, 2.0],
+                "other_output_end": [1.5, 3.5, 2.5],
+                "other_hours_start": [1.0, 2.0, 1.0],
+                "other_hours_end": [1.0, 2.0, 1.5],
+                "years": 2.0,
+            },
+        ],
+        properties=[
+            Property("average_over_every_order", _average_over_every_order),
+            Property("adds_up_to_the_gap", _adds_up_to_the_gap),
+            Property("swapping_changes_the_sign", _swapping_changes_the_sign),
+        ],
+        provenance=_cip0013_wave2,
+    )
+    _admit(
+        "grouped_bar_figure",
+        fn=charts.grouped_bar_figure,
+        inputs={
+            "categories": "sequence",
+            "series": "mapping",
+            "colours": "mapping",
+            "horizontal": "bool",
+            "show_values": "bool",
+            "title": "str",
+            "value_title": "str",
+        },
+        outputs="mapping",
+        examples=[
+            {
+                "categories": ["a", "b"],
+                "series": {"p": [1.0, None], "q": [-2, 3.0]},
+                "colours": {"p": "#1C7BB3"},
+                "horizontal": horizontal,
+                "show_values": horizontal,
+                "title": "Bars",
+                "value_title": "Size",
+            }
+            for horizontal in (False, True)
+        ]
+        + [
+            {
+                "categories": [],
+                "series": {},
+                "colours": None,
+                "horizontal": False,
+                "show_values": False,
+                "title": "",
+                "value_title": "",
+            }
+        ],
+        properties=[
+            Property("draws_each_bar_once", _draws_each_bar),
+            Property("saves_as_json", _saves_as_json),
+        ],
+        provenance=_cip0013_wave2,
+    )
+
+    # --- CIP-0013 wave 3: the economic fitness study ---
+    _cip0013_wave3 = {**_cip0013_prov, "seed": "cip0013-wave3"}
+
+    def _near(a: float, b: float) -> bool:
+        """Equal as far as an iteration with a tolerance can show."""
+        return math.isclose(a, b, abs_tol=1e-6)
+
+    def _totals(labels: Iterable[str], values: Iterable[float]) -> dict[str, float]:
+        found: dict[str, float] = {}
+        for label, value in zip(labels, values, strict=True):
+            found[label] = found.get(label, 0.0) + value
+        return found
+
+    def _share_over_share_of_the_whole(
+        rows: list, cols: list, values: list, out: list
+    ) -> bool:
+        known = [v or 0.0 for v in values]
+        by_row, by_col = _totals(rows, known), _totals(cols, known)
+        return all(
+            math.isnan(found)
+            if value is None
+            else _same(found * by_row[r] * by_col[c], value * sum(known))
+            for r, c, value, found in zip(rows, cols, values, out, strict=True)
+        )
+
+    def _averages_one_over_trade(
+        rows: list, cols: list, values: list, out: list
+    ) -> bool:
+        if None in values:
+            return True
+        by_col = _totals(cols, values)
+        weighted = [v * by_col[c] / sum(values) for c, v in zip(cols, out, strict=True)]
+        return all(_same(v, 1) for v in _totals(rows, weighted).values())
+
+    def _peeled_one_at_a_time(
+        rows: list, cols: list, min_row_links: int, min_col_links: int, out: dict
+    ) -> bool:
+        left = list(zip(rows, cols, strict=True))
+        while True:
+            # A different order from the function, which drops all it can in each round
+            short = [
+                (side, label)
+                for side, limit in ((1, min_col_links), (0, min_row_links))
+                for label in sorted({link[side] for link in left})
+                if sum(link[side] == label for link in left) < limit
+            ]
+            if not short:
+                return left == list(zip(out["rows"], out["cols"], strict=True))
+            side, label = short[0]
+            left = [link for link in left if link[side] != label]
+
+    def _filtering_again_changes_nothing(
+        min_row_links: int, min_col_links: int, out: dict, **_: Any
+    ) -> bool:
+        again = networks.filter_bipartite_support(
+            out["rows"], out["cols"], min_row_links, min_col_links
+        )
+        return again == {**out, "rounds": 0}
+
+    def _scores(out: dict, *names: str) -> list[dict[str, float]]:
+        labels = ("row_labels", "col_labels")
+        return [
+            dict(zip(out[label], out[name], strict=True))
+            for label, name in zip(labels, names, strict=True)
+        ]
+
+    def _one_more_step_changes_nothing(
+        rows: list, cols: list, max_iterations: int, out: dict, **_: Any
+    ) -> bool:
+        if not out["converged"]:
+            return out["iterations"] == max_iterations
+        fitness, complexity = _scores(out, "fitness", "complexity")
+        step_f = _totals(rows, [complexity[c] for c in cols])
+        step_q = _totals(cols, [1 / fitness[r] for r in rows])
+        mean_f = statistics.fmean(step_f.values())
+        mean_q = statistics.fmean(1 / v for v in step_q.values())
+        return all(_near(fitness[r], v / mean_f) for r, v in step_f.items()) and all(
+            _near(complexity[c], 1 / v / mean_q) for c, v in step_q.items()
+        )
+
+    def _second_eigenvector_of_the_projection(
+        rows: list, cols: list, out: dict, **_: Any
+    ) -> bool:
+        names, links = out["row_labels"], set(zip(rows, cols, strict=True))
+        by_row, by_col = (
+            _totals(rows, [1.0] * len(rows)),
+            _totals(cols, [1.0] * len(cols)),
+        )
+        projection = [
+            [
+                sum(
+                    1 / by_row[a] / by_col[c]
+                    for c in by_col
+                    if (a, c) in links and (b, c) in links
+                )
+                for b in names
+            ]
+            for a in names
+        ]
+        # The index has had a constant added, which belongs to the first eigenvector
+        centre = sum(by_row[a] * v for a, v in zip(names, out["eci"], strict=True))
+        raw = [v - centre / len(rows) for v in out["eci"]]
+        values = out["eigenvalues"]
+        # Every eigenvalue is given here, so these two sums identify them
+        trace = sum(projection[i][i] for i in range(len(names)))
+        square = sum(
+            projection[i][j] * projection[j][i]
+            for i in range(len(names))
+            for j in range(len(names))
+        )
+        return (
+            _same(values[0], 1)
+            and values == sorted(values, reverse=True)
+            and _same(sum(values), trace)
+            and _same(sum(v * v for v in values), square)
+            and all(
+                _same(
+                    sum(p * v for p, v in zip(row, raw, strict=True)), values[1] * own
+                )
+                for row, own in zip(projection, raw, strict=True)
+            )
+        )
+
+    def _pci_is_the_mean_eci(rows: list, cols: list, out: dict, **_: Any) -> bool:
+        eci, pci = _scores(out, "eci", "pci")
+        count = _totals(cols, [1.0] * len(cols))
+        mean = {
+            c: v / count[c] for c, v in _totals(cols, [eci[r] for r in rows]).items()
+        }
+        centre, spread = (
+            statistics.fmean(mean.values()),
+            statistics.pstdev(mean.values()),
+        )
+        return all(_same(pci[c], (v - centre) / spread) for c, v in mean.items())
+
+    def _eci_rises_with_links(rows: list, out: dict, **_: Any) -> bool:
+        (eci, _pci), links = (
+            _scores(out, "eci", "pci"),
+            _totals(rows, [1.0] * len(rows)),
+        )
+        values = list(eci.values())
+        tilt = sum(eci[r] * n for r, n in links.items())
+        return (
+            _same(statistics.fmean(values), 0)
+            and _same(statistics.pstdev(values), 1)
+            and (tilt > 1e-9 or (abs(tilt) <= 1e-9 and values[0] > 0))
+        )
+
+    def _reaches_the_totals(
+        rows: list,
+        cols: list,
+        row_totals: dict | None,
+        col_totals: dict | None,
+        tolerance: float,
+        out: dict,
+        **_: Any,
+    ) -> bool:
+        errors = []
+        for labels, totals in ((rows, row_totals), (cols, col_totals)):
+            reached = _totals(labels, out["weights"])
+            wanted = totals or dict.fromkeys(reached, 1.0)
+            whole = sum(wanted.values())
+            errors += [abs(v * whole / wanted[k] - 1) for k, v in reached.items()]
+        return _same(max(errors), out["largest_error"]) and out["converged"] == (
+            out["largest_error"] < tolerance
+        )
+
+    def _only_rows_and_columns_are_scaled(
+        rows: list, cols: list, out: dict, **_: Any
+    ) -> bool:
+        """Of all weights with these totals, only the right ones have this form."""
+        weight = dict(zip(zip(rows, cols, strict=True), out["weights"], strict=True))
+        return all(
+            _same(weight[a, c] * weight[b, d], weight[a, d] * weight[b, c])
+            for a, b in itertools.combinations(sorted(set(rows)), 2)
+            for c, d in itertools.combinations(sorted(set(cols)), 2)
+            if {(a, c), (b, d), (a, d), (b, c)} <= weight.keys()
+        )
+
+    def _links_out_over_link_ends(
+        rows: list, cols: list, row_groups: dict, col_groups: dict, out: dict
+    ) -> bool:
+        ends = [(row_groups[r], col_groups[c]) for r, c in zip(rows, cols, strict=True)]
+        for group in {g for pair in ends for g in pair}:
+            leaving = sum(pair.count(group) == 1 for pair in ends)
+            inside = sum(pair.count(group) for pair in ends)
+            outside = 2 * len(ends) - inside
+            expected = leaving / min(inside, outside) if outside else math.nan
+            if not _same(out[group], expected):
+                return False
+        return all(math.isnan(v) or 0 <= v <= 1 for v in out.values())
+
+    def _correlates_each_pair(columns: dict, out: list) -> bool:
+        pairs = list(itertools.combinations(columns, 2))
+        if [(row["first"], row["second"]) for row in out] != pairs:
+            return False
+        for row, (first, second) in zip(out, pairs, strict=True):
+            both = [
+                (a, b)
+                for a, b in zip(columns[first], columns[second], strict=True)
+                if a is not None and b is not None
+            ]
+            x, y = [a for a, _ in both], [b for _, b in both]
+            expected = [math.nan, math.nan]
+            if len(set(x)) > 1 and len(set(y)) > 1:
+                expected = [
+                    statistics.correlation(x, y),
+                    statistics.correlation(x, y, method="ranked"),
+                ]
+            if row["n"] != len(both) or not _all_same(
+                [row["pearson"], row["spearman"]], expected
+            ):
+                return False
+        return True
+
+    def _ranks_ignore_a_rising_function(columns: dict, out: list) -> bool:
+        bent = {
+            name: [None if v is None else math.exp(v) for v in values]
+            for name, values in columns.items()
+        }
+        return _all_same(
+            [row["spearman"] for row in out],
+            [row["spearman"] for row in series.correlation_table(bent)],
+        )
+
+    def _network(**cols_of: str) -> dict[str, list[str]]:
+        """A network of single letters: ``a="wx"`` links a to w and to x."""
+        return {
+            "rows": [row for row, cols in cols_of.items() for _ in cols],
+            "cols": [col for cols in cols_of.values() for col in cols],
+        }
+
+    _mixed = _network(a="wxyz", b="wxy", c="wx", d="wz")
+    # Every row has two links, so they do not settle the sign of the ECI
+    _even = _network(a="wx", b="wx", c="xy", d="yz")
+    # b needs a third of the total, and its one column takes a quarter
+    _short = _network(a="wxyz", b="w", c="xyz")
+
+    _admit(
+        "revealed_comparative_advantage",
+        fn=networks.revealed_comparative_advantage,
+        inputs={"rows": "sequence", "cols": "sequence", "values": "sequence"},
+        outputs="sequence",
+        examples=[
+            {**_mixed, "values": [4, 1, 3, 2, 9, 0, 5, 7, 6, 8, 1.5]},
+            {**_network(a="xy", b="xy"), "values": [1, None, 1, 2]},
+        ],
+        properties=[
+            Property("share_over_share_of_the_whole", _share_over_share_of_the_whole),
+            Property("averages_one_over_trade", _averages_one_over_trade),
+        ],
+        provenance=_cip0013_wave3,
+    )
+    _admit(
+        "filter_bipartite_support",
+        fn=networks.filter_bipartite_support,
+        inputs={
+            "rows": "sequence",
+            "cols": "sequence",
+            "min_row_links": "int",
+            "min_col_links": "int",
+        },
+        outputs={"rows": "sequence", "cols": "sequence", "rounds": "int"},
+        examples=[
+            # A chain hangs from a block. Each round takes one link of it.
+            {
+                **_network(a="xyz", b="xyz", c="zv", d="vw", e="w"),
+                "min_row_links": 2,
+                "min_col_links": 2,
+            },
+            {**_mixed, "min_row_links": 3, "min_col_links": 1},
+            {**_mixed, "min_row_links": 5, "min_col_links": 1},
+        ],
+        properties=[
+            Property("same_as_dropping_one_at_a_time", _peeled_one_at_a_time),
+            Property(
+                "filtering_again_changes_nothing", _filtering_again_changes_nothing
+            ),
+        ],
+        provenance=_cip0013_wave3,
+    )
+    _admit(
+        "fitness_complexity",
+        fn=networks.fitness_complexity,
+        inputs={
+            "rows": "sequence",
+            "cols": "sequence",
+            "tolerance": "float",
+            "max_iterations": "int",
+        },
+        outputs={
+            "row_labels": "sequence",
+            "fitness": "sequence",
+            "col_labels": "sequence",
+            "complexity": "sequence",
+            "iterations": "int",
+            "converged": "bool",
+        },
+        examples=[
+            {**_mixed, "tolerance": 1e-10, "max_iterations": 10000},
+            {**_mixed, "tolerance": 1e-10, "max_iterations": 2},
+        ],
+        properties=[
+            Property("one_more_step_changes_nothing", _one_more_step_changes_nothing),
+            Property(
+                "both_average_one",
+                lambda out, **_: (
+                    _same(statistics.fmean(out["fitness"]), 1)
+                    and _same(statistics.fmean(out["complexity"]), 1)
+                ),
+            ),
+        ],
+        provenance=_cip0013_wave3,
+    )
+    _admit(
+        "economic_complexity_index",
+        fn=networks.economic_complexity_index,
+        inputs={"rows": "sequence", "cols": "sequence", "n_eigenvalues": "int"},
+        outputs={
+            "row_labels": "sequence",
+            "eci": "sequence",
+            "col_labels": "sequence",
+            "pci": "sequence",
+            "eigenvalues": "sequence",
+        },
+        examples=[
+            {**_mixed, "n_eigenvalues": 4},
+            {**_even, "n_eigenvalues": 4},
+            # Two parts that share nothing, where the eigenvalue 1 is repeated
+            {**_network(a="wx", b="wx", c="w", d="yz"), "n_eigenvalues": 4},
+        ],
+        properties=[
+            Property(
+                "second_eigenvector_of_the_projection",
+                _second_eigenvector_of_the_projection,
+            ),
+            Property("pci_is_the_mean_eci", _pci_is_the_mean_eci),
+            Property("eci_rises_with_links", _eci_rises_with_links),
+        ],
+        provenance=_cip0013_wave3,
+    )
+    _equal_totals = {
+        "row_totals": None,
+        "col_totals": None,
+        "tolerance": 1e-9,
+        "max_iterations": 10000,
+    }
+    _admit(
+        "sinkhorn_scaling",
+        fn=networks.sinkhorn_scaling,
+        inputs={
+            "rows": "sequence",
+            "cols": "sequence",
+            "row_totals": "mapping",
+            "col_totals": "mapping",
+            "tolerance": "float",
+            "max_iterations": "int",
+        },
+        outputs={
+            "weights": "sequence",
+            "largest_error": "float",
+            "iterations": "int",
+            "converged": "bool",
+        },
+        examples=[
+            {**_mixed, **_equal_totals},
+            {
+                **_mixed,
+                **_equal_totals,
+                "row_totals": {"a": 4, "b": 3, "c": 2, "d": 1},
+                "col_totals": {"w": 3, "x": 3, "y": 3, "z": 1},
+            },
+            {**_short, **_equal_totals, "max_iterations": 50},
+        ],
+        properties=[
+            Property("reaches_the_totals", _reaches_the_totals),
+            Property(
+                "only_rows_and_columns_are_scaled", _only_rows_and_columns_are_scaled
+            ),
+            Property(
+                "converges_where_it_can",
+                lambda rows, out, **_: out["converged"] == (rows != _short["rows"]),
+            ),
+        ],
+        provenance=_cip0013_wave3,
+    )
+    _admit(
+        "bipartite_conductance",
+        fn=networks.bipartite_conductance,
+        inputs={
+            "rows": "sequence",
+            "cols": "sequence",
+            "row_groups": "mapping",
+            "col_groups": "mapping",
+        },
+        outputs="mapping",
+        examples=[
+            {
+                **_mixed,
+                "row_groups": {"a": "p", "b": "p", "c": "q", "d": "r"},
+                "col_groups": {"w": "p", "x": "q", "y": "p", "z": "r"},
+            },
+            # Two parts that share nothing
+            {
+                **_network(a="wx", b="wx", c="yz"),
+                "row_groups": {"a": "p", "b": "p", "c": "q"},
+                "col_groups": {"w": "p", "x": "p", "y": "q", "z": "q"},
+            },
+            {**_network(a="w"), "row_groups": {"a": "p"}, "col_groups": {"w": "p"}},
+        ],
+        properties=[Property("links_out_over_link_ends", _links_out_over_link_ends)],
+        provenance=_cip0013_wave3,
+    )
+    _admit(
+        "correlation_table",
+        fn=series.correlation_table,
+        inputs={"columns": "mapping"},
+        outputs="sequence",
+        examples=[
+            {
+                "columns": {
+                    "p": [1.0, 2.0, 2.0, 5.0, None],
+                    "q": [3.0, 1.0, 2.0, 9.0, 4.0],
+                    "same": [1.0, 1.0, 1.0, 1.0, 1.0],
+                }
+            },
+            {"columns": {"p": [1.0, 2.0]}},
+        ],
+        properties=[
+            Property("correlates_each_pair", _correlates_each_pair),
+            Property("ranks_ignore_a_rising_function", _ranks_ignore_a_rising_function),
+        ],
+        provenance=_cip0013_wave3,
     )
 
     if (
