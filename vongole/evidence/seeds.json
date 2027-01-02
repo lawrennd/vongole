@@ -244,7 +244,7 @@
           "recorded": "2027-01-02"
         }
       ],
-      "implementation_sha256": "b55380e4ac6c1640a94b6518091a2798de4dc0f2254a687cf45f123b8ef4a167",
+      "implementation_sha256": "41e3283cae36f284a7dbf25c21dc0a10e90eb03175829fb3ff2529eb2bc1ab4a",
       "module": "vongole.functions.series",
       "name": "correlation_table",
       "qualname": "correlation_table",
@@ -369,7 +369,7 @@
           "recorded": "2027-01-02"
         }
       ],
-      "implementation_sha256": "b8293e314599bdc7a3688838bf7ce0e68c00d612367c64b78ed60b7758c7d4dc",
+      "implementation_sha256": "e4a6522a5d6de8923e4b159b715208aa8fba77d0e46b7474692db3014a90d7a3",
       "module": "vongole.functions.charts",
       "name": "grouped_bar_figure",
       "qualname": "grouped_bar_figure",
@@ -775,6 +775,31 @@
       "qualname": "llm_summarise",
       "spec_version": "1"
     },
+    "log_linear_trend": {
+      "example_count": 5,
+      "examples_sha256": "55361caed7ea966939b22116186b523ca130373402589212c6c4a527de9813a8",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "5 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "41e3283cae36f284a7dbf25c21dc0a10e90eb03175829fb3ff2529eb2bc1ab4a",
+      "module": "vongole.functions.series",
+      "name": "log_linear_trend",
+      "qualname": "log_linear_trend",
+      "spec_version": "1"
+    },
     "lte": {
       "example_count": 1,
       "examples_sha256": "687a566109d3f2238106757e12939ec3186e4390fe150dc4866852af883afc90",
@@ -869,7 +894,7 @@
           "recorded": "2027-01-02"
         }
       ],
-      "implementation_sha256": "b55380e4ac6c1640a94b6518091a2798de4dc0f2254a687cf45f123b8ef4a167",
+      "implementation_sha256": "41e3283cae36f284a7dbf25c21dc0a10e90eb03175829fb3ff2529eb2bc1ab4a",
       "module": "vongole.functions.series",
       "name": "mean_last_n",
       "qualname": "mean_last_n",
@@ -1098,6 +1123,31 @@
       "module": "vongole.functions.grain.ppca_walk",
       "name": "ppca_coverage_walk",
       "qualname": "ppca_coverage_walk",
+      "spec_version": "1"
+    },
+    "price_frontier": {
+      "example_count": 3,
+      "examples_sha256": "3bcfcf9eef8c577f124745568be3a06c3ba14dcec2b96937085a4927bb569900",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "3 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "41e3283cae36f284a7dbf25c21dc0a10e90eb03175829fb3ff2529eb2bc1ab4a",
+      "module": "vongole.functions.series",
+      "name": "price_frontier",
+      "qualname": "price_frontier",
       "spec_version": "1"
     },
     "residual_growth": {
@@ -1469,7 +1519,7 @@
           "recorded": "2027-01-02"
         }
       ],
-      "implementation_sha256": "b8293e314599bdc7a3688838bf7ce0e68c00d612367c64b78ed60b7758c7d4dc",
+      "implementation_sha256": "e4a6522a5d6de8923e4b159b715208aa8fba77d0e46b7474692db3014a90d7a3",
       "module": "vongole.functions.charts",
       "name": "scatter_figure",
       "qualname": "scatter_figure",
@@ -1573,6 +1623,31 @@
       "module": "vongole.functions.networks",
       "name": "sinkhorn_scaling",
       "qualname": "sinkhorn_scaling",
+      "spec_version": "1"
+    },
+    "step_series_figure": {
+      "example_count": 4,
+      "examples_sha256": "e5022999a7febe52841db35cbd480fb38a5e9ae2164aacbcc41ef1315349e37e",
+      "gates": [
+        {
+          "artefact": "spec@1",
+          "gate_id": "spec-signature",
+          "gate_version": "1",
+          "level": "L0",
+          "recorded": "2027-01-02"
+        },
+        {
+          "artefact": "4 examples",
+          "gate_id": "property-examples",
+          "gate_version": "1",
+          "level": "L1",
+          "recorded": "2027-01-02"
+        }
+      ],
+      "implementation_sha256": "e4a6522a5d6de8923e4b159b715208aa8fba77d0e46b7474692db3014a90d7a3",
+      "module": "vongole.functions.charts",
+      "name": "step_series_figure",
+      "qualname": "step_series_figure",
       "spec_version": "1"
     },
     "subject_grain_confirm_split": {

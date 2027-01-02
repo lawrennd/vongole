@@ -176,3 +176,114 @@ def grouped_bar_figure(
             "legend": {"orientation": "h", "y": 1.02, "yanchor": "bottom", "x": 0},
         },
     }
+
+
+def _points(
+    name: str, given: Mapping[str, Sequence[Any] | np.ndarray], log_y: bool
+) -> list[tuple[Any, float, str]]:
+    """The x, y and label of each point that can be drawn."""
+    x = [v.item() if isinstance(v, np.generic) else v for v in given["x"]]
+    y = _floats(given["y"]).tolist()
+    labels = [str(v) for v in given.get("labels", [""] * len(x))]
+    if not len(x) == len(y) == len(labels):
+        raise ValueError(f"{name} has {len(x)} x, {len(y)} y and {len(labels)} labels")
+    return [
+        point
+        for point in zip(x, y, labels, strict=True)
+        if np.isfinite(point[1]) and (point[1] > 0 or not log_y)
+    ]
+
+
+def step_series_figure(
+    series: Mapping[str, Mapping[str, Sequence[Any] | np.ndarray]],
+    colours: Mapping[str, str] | None = None,
+    trends: Mapping[str, Mapping[str, Sequence[Any] | np.ndarray]] | None = None,
+    end: Any = None,
+    show_labels: bool = False,
+    show_names: bool = False,
+    log_y: bool = False,
+    title: str = "",
+    x_title: str = "",
+    y_title: str = "",
+) -> dict[str, Any] | None:
+    """Values that hold until the next one, as steps.
+
+    ``series`` maps a name to its ``x`` and ``y``, in order, and its ``labels`` if any.
+    ``x`` and ``end`` are numbers, or dates as ISO text. The last value holds until
+    ``end`` if that is given. ``trends`` maps a name to the ``x`` and ``y`` of a dashed
+    line.
+
+    Labels appear on hover, and are also printed if ``show_labels``. ``show_names``
+    prints each series' name where it starts, instead of a legend.
+
+    Points with a missing value, or that a logarithmic axis cannot show, are left out.
+    Returns None if no series has anything to draw.
+    """
+    colours = dict(colours or {})
+    traces = []
+    for name, given in dict(series).items():
+        points = _points(name, given, log_y)
+        if not points:
+            continue
+        sizes = [8] * len(points)
+        if end is not None and end > points[-1][0]:
+            points.append((end, points[-1][1], ""))
+            sizes.append(0)
+        labels = [label for _, _, label in points]
+        printed = labels if show_labels else [""] * len(points)
+        if show_names:
+            printed = [f"{name} {printed[0]}".strip(), *printed[1:]]
+        colour = colours.get(name, _GREY)
+        traces.append(
+            {
+                "type": "scatter",
+                "mode": "lines+markers+text" if any(printed) else "lines+markers",
+                "name": str(name),
+                "x": [x for x, _, _ in points],
+                "y": [y for _, y, _ in points],
+                "text": printed,
+                "hovertext": labels,
+                "textposition": "top right",
+                "textfont": {"size": 10},
+                "line": {"shape": "hv", "width": 2, "color": colour},
+                "marker": {
+                    "size": sizes,
+                    "color": colour,
+                    "opacity": 1,
+                    "line": {"width": 0},
+                },
+                "hovertemplate": (
+                    "%{hovertext}<br>%{x}, %{y:.3g}<extra>%{fullData.name}</extra>"
+                ),
+            }
+        )
+    if not traces:
+        return None
+    for name, line in dict(trends or {}).items():
+        points = _points(name, line, log_y)
+        traces.append(
+            {
+                "type": "scatter",
+                "mode": "lines",
+                "name": str(name),
+                "x": [x for x, _, _ in points],
+                "y": [y for _, y, _ in points],
+                "line": {"dash": "dash", "width": 2, "color": colours.get(name, _GREY)},
+                "hoverinfo": "skip",
+            }
+        )
+    return {
+        "data": traces,
+        "layout": {
+            "title": {"text": title},
+            "xaxis": {"title": {"text": x_title}, "automargin": True},
+            "yaxis": {
+                "title": {"text": y_title},
+                **({"type": "log", "dtick": "D2"} if log_y else {"type": "linear"}),
+                "automargin": True,
+            },
+            "showlegend": len(traces) > 1 and not show_names,
+            "legend": {"orientation": "h", "y": 1.02, "yanchor": "bottom", "x": 0},
+            "hovermode": "closest",
+        },
+    }
